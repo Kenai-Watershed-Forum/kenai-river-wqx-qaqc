@@ -1,12 +1,12 @@
 # Kenai River WQX QAQC: Project Memory (core)
 
-Core memory loads every session; keep it short (target 11 KB, now about 8 KB). Details live in `other/agent_context/topics/` (read the relevant file on demand, see "Topic index"). Put new detail in a topic file, not here; put test-fixture counts and validation narratives in topic files or the session log. Pre-trim copy: `other/agent_context/archive/AGENTS_2026-12-02_pre-trim.md`.
+Core memory loads every session; keep it short (target 11 KB, now about 10 KB). Details live in `other/agent_context/topics/` (read the relevant file on demand, see "Topic index"). Put new detail in a topic file, not here; put test-fixture counts and validation narratives in topic files or the session log. Pre-trim copy: `other/agent_context/archive/AGENTS_2026-12-02_pre-trim.md`.
 
 ## Next steps (updated 2026-12-02)
 
 Read `topics/pending_tasks.md` first (section "Status snapshot moved from AGENTS.md" has the full status, decisions and open items).
 
-1. Phase C (`qaqc.qmd`): Q17-Q42 done (Q42 written 2026-12-02 but NOT yet rendered: run `quarto render qaqc.qmd` first; the 2025 fixture is expected to stop in the pipeline at the Q42 decision check until Y/N rows are recorded). NEXT, strictly in order, one question at a time, never skip: Q3, then Q1-Q9 (mostly manual prose). Field-meter corrections now go in the workbook's `Corrected Value` column (reason in QC Notes); `ysi_corrections.csv` is retired (deletion uncommitted). Uncommitted work since Q39: a commit is due.
+1. Phase C (`qaqc.qmd`): Q1-Q3 and Q17-Q42 written. Q1, Q2, Q3 and Q42 (written 2026-12-02) are NOT yet rendered end to end: the 2025 fixture stops in the pipeline at the Q42 decision check until the user records Y/N rows in `year_files/2025_data_flag_decisions.csv` (blank-zinc related primaries); then the user runs `quarto render qaqc.qmd`. NEXT, strictly in order, one question at a time, never skip: Q4, then Q5-Q9 (mostly manual prose; propose a design first). Q1 uses `reference/qapp_methods.csv` + `check_methods.R` (informational); Q2 uses `check_sampling_plan.R`; Q3 reuses `planned_cmp`, now built at the end of the `pipeline` chunk. Field-meter corrections go in the workbook's `Corrected Value` column (reason in QC Notes). Q1/Q2 and the new files may be uncommitted: remind the user to commit.
 2. Open: trial WQX import to confirm blank non-detect values with units, `Practical Quantitation Limit`, and mixed-case units; older years' YSI Parameter name (`Specific Conductivity` vs `Conductivity`) to be assessed in the historical scan. `year_files/sampled_locations.csv` exists only on the other computer (add, commit, push it there). The CDX step is skipped here (`other/input/WQX_downloads/` missing), so `results_activities.csv`, `project.csv`, `station.csv` and the intermediate CSVs are STALE: do not upload.
 3. Waiting on the user: historical 2014-2024 data scan (prompt for it), CDX lessons step 3 remainder, 2014-2018 PDF reconcile Decision 2 (`topics/pdf_extraction.md`), WQX trial import questions.
 4. Where we interpolate from the QAPP, say so in the report text and add a row to `topics/qapp_revision_notes.md`. Delete `project_year/####.qmd` once the template design is complete.
@@ -38,8 +38,8 @@ Never include the `KENAI_WQX-` prefix in any ID column (WQX Web prepends it; WQP
 kenai-river-wqx-qaqc/
 ├── config.yml        # Year settings (dates, lab files, FC/TSS run/receipt, qc, wqx, cdx, completeness)
 ├── data/             # One year's raw lab files
-├── functions/        # ingest_*.R, format_wqx.R, apply_qaqc_flags.R, generate_cdx_export.R, check_*.R, planned_samples.R, plausible_ranges.R, pdf_extract/
-├── reference/        # dat_contract.md, wqx_templates/, wqx_domains/, baseline_sites.csv, plausible_ranges.csv, master_reg_limits.xlsx
+├── functions/        # ingest_*.R, format_wqx.R, apply_qaqc_flags.R, generate_cdx_export.R, check_*.R (incl. check_methods, check_sampling_plan, check_blanks), planned_samples.R, plausible_ranges.R, pdf_extract/
+├── reference/        # dat_contract.md, wqx_templates/, wqx_domains/, baseline_sites.csv, plausible_ranges.csv, qapp_methods.csv, master_reg_limits.xlsx
 ├── year_files/       # Working-year inputs: flag decisions, planned_samples.xlsx, sampled_locations.csv, AWQMS file
 ├── output/           # Working-year outputs, intermediate/, report/
 ├── qaqc.qmd          # Active pipeline and QA/QC report (target); project_year/2025.qmd is the legacy version
@@ -78,6 +78,7 @@ Governance PDFs stay in the report repo; text versions are in `other/documents/m
 - All ingest scripts emit `mg/L` (WQX capitalization). Pipes: base `|>` only; no magrittr.
 - Line endings: all text files are LF (`.gitattributes`, `.editorconfig`). If an edit fails on a multi-line match, check for CRs (`git ls-files --eol`).
 - testthat or readxl from the R session: `reporter = "silent"` and `as.data.frame(results)`.
-- After each `qaqc.qmd` edit, check `head -5 qaqc.qmd` (an edit once landed at the top and broke the YAML) and verify by rendering from bash (`quarto render qaqc.qmd`). Back up to the scratch dir before any bulk deletion.
+- After each `qaqc.qmd` edit, check `head -5 qaqc.qmd`. The `edit` tool has misplaced multi-line insertions at the top of the file twice (YAML broken); to replace a stub chunk, rewrite by line index from R (`readLines`, splice, `writeLines(sep = "\n")` on a `wb` connection) and verify chunk fences pair, labels are unique and each chunk parses. The user renders (`quarto render qaqc.qmd`); bash cannot. Back up to the scratch dir before any bulk deletion.
+- `test_file()` can leave `tests/_problems/` or `testthat-problems.rds` after a failure; delete them with `unlink()` from R.
 - Corrections to hand-entered data go in a separate `<name>_corrected.xlsx` beside the original (changes shaded, logged on a `corrections_log` sheet); never modify the original.
 - Lessons learned: each year repo keeps `other/agent_context/lessons_learned/{year}_lessons_learned.md`; when the user points to one, follow `lessons_learned/README.md` to triage and apply it to the template.

@@ -123,19 +123,59 @@ write.csv(lab_qc, here("output/lab_qc_assessed.csv"), row.names = FALSE)
 
 **1.) Were the appropriate analytical methods used for all parameters?**
 
-```{r q01}
-#| eval: false
-# MANUAL: not yet ported from project_year/2025.qmd
+The QAPP names an analytical method for each parameter (Tables 2 to 5). `reference/qapp_methods.csv` holds those methods, one row per parameter, with the spellings accepted as the same method (case and punctuation are ignored when comparing). Edit that file when a new QAPP is approved. The table below compares the method recorded for every result with the QAPP. This check is informational and never stops the run: a method that differs from the QAPP needs a written reason, which is a judgment call for the project, not a data defect. `analytical_method` is the cleaned value; `analytical_method_raw` is what the lab file reported (see Q22 for any renaming).
+
+```{r q01-methods}
+source(here("functions", "check_methods.R"))
+qapp_ref <- read_qapp_methods(here("reference/qapp_methods.csv"))
+
+check_methods(dat, qapp_ref)
 ```
+
+`differs from QAPP` means the QAPP names another method for that parameter and fraction. `not in QAPP table` means the QAPP has no row for that parameter and fraction in the reference file (the QAPP may not list it, or the reference file may need a row).
+
+QAPP parameters with no result this year (informational; whether each planned result arrived is assessed in Q23).
+
+```{r q01-missing}
+qapp_without_results(dat, qapp_ref)
+```
+
+The table above is empty when every QAPP parameter has at least one result.
+
+MANUAL: yes or no, were the appropriate methods used for all parameters? For every `differs from QAPP` or `not in QAPP table` row give the reason (for example, a lab's current equivalent method or a method change approved by the QAPP addendum), and note any change of laboratory or method during the season (not yet written for this year).
 
 <br>
 
 **2.) Were there any deviations from the sampling plan?**
 
-```{r q02}
-#| eval: false
-# MANUAL: not yet ported from project_year/2025.qmd
+Q2 shows the deviations that Q23 and Q3 do not: when samples were collected and which sites were sampled. Missing results by analyte are in Q23 and the field QC samples are in Q3, so neither is repeated here. Both tables below use primary results only and are informational; they never stop the run.
+
+Collection dates found in the data, by sampling event (the event nearest each date), against the planned date in `config.yml`. `matches_plan` is FALSE for a collection date other than the planned one.
+
+```{r q02-dates}
+source(here("functions", "check_sampling_plan.R"))
+
+check_sampling_dates(dat, config$sampling$spring_date, config$sampling$summer_date)
 ```
+
+Site coverage against the plan's site list (the `site_list` sheet of `year_files/planned_samples.xlsx`). A site counts as sampled in an event when it has at least one primary result that season; a shortfall in some analytes at a sampled site is shown in Q23. Q28 compares the reference site list with the results, whereas this table uses the plan.
+
+```{r q02-sites}
+site_cover <- check_site_coverage(
+  dat, planned_plan$sites, config$sampling$spring_date, config$sampling$summer_date
+)
+site_cover$summary
+```
+
+Sites planned but not sampled, and sites sampled that are not on the plan.
+
+```{r q02-site-deviations}
+site_cover$deviations
+```
+
+The table above is empty when every planned site was sampled at each event and no other site was sampled.
+
+MANUAL: deviations the data cannot show, such as schedule changes, sites moved or unreachable, changes of method or equipment, and crew or access issues; if there were none, say so explicitly. Reasons for the missing results and sites above belong here or in Q23 (not yet written for this year).
 
 <br>
 

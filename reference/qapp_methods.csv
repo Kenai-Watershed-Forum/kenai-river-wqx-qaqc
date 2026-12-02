@@ -1,0 +1,25 @@
+analyte,sample_fraction,qapp_method,accepted_methods,qapp_table,note
+Calcium,Unfiltered,EPA 200.7,EPA 200.7|200.7,Table 4,"QAPP lists ""Calcium, total""; Unfiltered is the WQX fraction for total metals"
+Iron,Unfiltered,EPA 200.7,EPA 200.7|200.7,Table 4,"QAPP lists ""Iron, total"""
+Magnesium,Unfiltered,EPA 200.7,EPA 200.7|200.7,Table 4,"QAPP lists ""Magnesium, total"""
+Arsenic,Dissolved,EPA 200.8,EPA 200.8|200.8|EP200.8,Table 4,
+Cadmium,Dissolved,EPA 200.8,EPA 200.8|200.8|EP200.8,Table 4,
+Chromium,Dissolved,EPA 200.8,EPA 200.8|200.8|EP200.8,Table 4,
+Copper,Dissolved,EPA 200.8,EPA 200.8|200.8|EP200.8,Table 4,
+Lead,Dissolved,EPA 200.8,EPA 200.8|200.8|EP200.8,Table 4,
+Zinc,Dissolved,EPA 200.8,EPA 200.8|200.8|EP200.8,Table 4,
+Total Phosphorus,,"SM21 4500-P-B,E","SM21 4500-P-B,E|4500-P-B,E",Table 5,
+Total Nitrate/Nitrite-N,,SM21 4500-NO3-F,SM21 4500-NO3-F|4500-NO3-F,Table 5,
+Total suspended solids,,SM21-2540-+D,SM21-2540-+D|SM21 2540-D|SM 2540-D|2540-D,Table 5,
+Fecal Coliform,,SM 9222D-1997 membrane filtration,SM 9222D-1997|SM 9222D|9222D,Table 5,
+Benzene,,EPA 602 by GC/PID or EPA 624,EPA 602|EPA 624|602|624,Table 3,
+Ethylbenzene,,EPA 602 by GC/PID or EPA 624,EPA 602|EPA 624|602|624,Table 3,
+Toluene,,EPA 602 by GC/PID or EPA 624,EPA 602|EPA 624|602|624,Table 3,
+P & M -Xylene,,EPA 602 by GC/PID or EPA 624,EPA 602|EPA 624|602|624,Table 3,"QAPP lists ""m,p-Xylene (total)"""
+o-Xylene,,EPA 602 by GC/PID or EPA 624,EPA 602|EPA 624|602|624,Table 3,
+Xylenes (total),,EPA 602 by GC/PID,EPA 602|602,Table 3,Table 3 lists EPA 602 only for total xylenes
+pH,,SM H+ B-2000 (Hydrolab pH probe),SM H+ B-2000|SM H+ B,Table 2,
+Turbidity,,ISO 7027 (probe) or EPA 180.1 Rev 2.0 (Hach 2100 P),ISO 7027|EPA 180.1|180.1,Table 2,
+Water Temperature,,SM 2550 B-2000,SM 2550 B-2000|SM 2550 B|2550 B,Table 2,
+Specific Conductance,,EPA 120.1 (Hydrolab probe),EPA 120.1|120.1,Table 2,
+Dissolved Oxygen,,SM 4500 O C-2000 (Micro Winkler) or ASTM D888-09 (A) (LDO probe),SM 4500 O C-2000|SM 4500 O C|ASTM D888-09 (A)|ASTM D888-09,Table 2,

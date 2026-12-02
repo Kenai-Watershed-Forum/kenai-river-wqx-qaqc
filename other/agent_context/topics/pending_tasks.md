@@ -41,6 +41,14 @@ DONE 2026-11-25: Q24 (sampling dates table plus MANUAL prompt); Q25 and Q26 writ
 
 Remaining at that time: Q27 (manual prompt), Q3 (QC sheet vs `dat`), Q28-Q42. Do the questions in order; do not skip any.
 
+### Q2 (written 2026-12-02, not yet rendered)
+
+`functions/check_sampling_plan.R` (`check_sampling_dates`, `check_site_coverage`) with `tests/test_check_sampling_plan.R` (13 expectations pass). Chunks `q02-dates`, `q02-sites` (summary), `q02-site-deviations`, generic MANUAL line. Primary results only; a site is sampled in an event when it has at least one primary result that season; informational, never stops the run. Cross-references Q23, Q3 and Q28. Written into `qaqc.qmd` by line index from R (the `edit` tool misplaced text twice).
+
+### Q1 (written 2026-12-02, not yet rendered)
+
+Design (informational only, decided by user): `reference/qapp_methods.csv` (QAPP Tables 2-5, one row per analyte and fraction; `accepted_methods` separated by `|`; punctuation and case ignored when comparing), `functions/check_methods.R` (`read_qapp_methods`, `check_methods`, `qapp_without_results`), `tests/test_check_methods.R` (17 expectations pass). Q1 chunks `q01-methods`, `q01-missing`, generic MANUAL line. Never stops the run. Edit the CSV when a new QAPP is approved. GRO/DRO/RRO, hardness, surrogates and stream temperature (Table 6) are not in the CSV because the baseline analyte list does not include them; add rows if that changes. Caution: an `edit` of `qaqc.qmd` landed at the top of the file again (fixed by rewriting in R); always check `head -5`.
+
 ### Q3 (written 2026-12-02, not yet rendered)
 
 Chunks `q03-planned` (planned field QC by season, type, site, with `status`), `q03-unplanned`, `q03-frequency` (duplicate site-events vs `qc: duplicate_min_fraction`, informational), plus a MANUAL line. `planned_cmp` moved from the `q23-compare` chunk to the end of the `pipeline` chunk so Q3 can use it. Render stops at the Q42 decision gate until Y/N rows are recorded (expected on the fixture).
