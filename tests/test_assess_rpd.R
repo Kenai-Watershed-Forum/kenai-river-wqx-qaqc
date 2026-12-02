@@ -73,3 +73,11 @@ test_that("check_rpd_decisions stops until a Y or N row exists", {
   expect_silent(check_rpd_decisions(p, mf))
   expect_silent(check_rpd_decisions(assess_rpd(mk(10, 20)), NULL))
 })
+
+test_that("a blank non-detect counts as 0 when the detection condition is Not Detected", {
+  d <- mk(NA, 5)
+  d[["Result Detection Condition"]] <- c("Not Detected", NA)
+  r <- assess_rpd(d)
+  expect_equal(r$result_orig, 0)
+  expect_equal(r$qapp_v3, "Fail")
+})

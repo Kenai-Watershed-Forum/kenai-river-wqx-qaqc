@@ -219,7 +219,9 @@ dat <- dat |>
     `Result Analytical Method ID`         = epa_analysis_id,
     `Result Analytical Method Context`    = context_code,
     `Method Speciation`                   = "",
-    `Result Value`                        = result,
+    # Non-detects upload with a blank value; the detection condition and limits carry the information.
+    # (SGS delivers 0 for non-detects; SWWTP delivers blank.)
+    `Result Value`                        = if_else(result_detection_condition %in% "Not Detected", NA_real_, result),
     `Result Unit`                         = units,
     `Result Qualifier`                    = resultflag,
     `Result Weight Basis`                 = "Sampled",
@@ -230,12 +232,12 @@ dat <- dat |>
     `Sample Collection Method ID`         = "",
     `Equipment ID`                        = if_else(analytical_method %in% in_situ_methods, "Probe/Sensor", "Water Bottle"),
     `Result Detection Condition`          = result_detection_condition,
-    `Result Detection Limit Type 1`       = "Limit of Quantitation",
+    `Result Detection Limit Type 1`       = cfg$loq_limit_type,
     `Result Detection Limit Value 1`      = loq,
     `Result Detection Limit Unit 1`       = units,
     # dl = lab detection limit (SGS DL) = WQX method detection level; lod is not exported.
     # Type 2 and its unit are blank when dl is NA (WQX requires a value with a type).
-    `Result Detection Limit Type 2`       = if_else(is.na(dl), NA_character_, "Method Detection Level"),
+    `Result Detection Limit Type 2`       = if_else(is.na(dl), NA_character_, cfg$mdl_limit_type),
     `Result Detection Limit Value 2`      = dl,
     `Result Detection Limit Unit 2`       = if_else(is.na(dl), NA_character_, units),
     `Laboratory Accreditation Indicator`  = "",

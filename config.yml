@@ -63,6 +63,14 @@ qc:
   # A failing lab blank rejects detected sample results below blank_multiple x the blank result
   # (same batch, analyte and method). The QAPP does not set a multiple; this is a project convention.
   blank_multiple: 5
+  # Q40 stops when the detected values of one Characteristic and sampling event have a gap this
+  # wide (log10 units, so 2 = a 100-fold jump between neighbours), a sign of mixed units.
+  # A project convention; genuine gaps are acknowledged in year_files/unit_scale_reviewed.csv.
+  unit_scale_gap_decades: 2
+  # Labs whose reporting limits the project enters itself (config.yml tss:, fecal coliform code in
+  # ingest_fc.R) rather than receiving them in the lab's file. Q41 attributes limit problems on
+  # these labs' rows to the project instead of the lab.
+  project_entered_limit_labs: ["SWWTP"]
 
 tss:
   # Reporting limits for SM21-2540-+D (QAPP v3 Table 5). Check against the SWWTP lab report each year.
@@ -74,7 +82,7 @@ tss:
 
 ysi:
   # Values outside these limits are removed from dat and reported in `excluded` for manual review.
-  # Corrections go in year_files/ysi_corrections.csv.
+  # Corrections go in the workbook's Corrected Value column, explained in QC Notes.
   ph_min: 0
   ph_max: 14
   do_max: 20   # mg/L
@@ -90,5 +98,10 @@ wqx:
   activity_depth_measure: 15
   activity_depth_unit: "cm"
   activity_relative_depth_name: "Surface"
+  # Detection limit type names written to every lab row; must be in the WQX Detection/Quantitation
+  # Limit Type list (checked in Q41). "Limit of Quantitation" is not a WQX name; the 2021 upload used
+  # "Practical Quantitation Limit" for the SGS LOQ.
+  loq_limit_type: "Practical Quantitation Limit"
+  mdl_limit_type: "Method Detection Level"
   # Date reference/wqx_domains/*.CSV were downloaded from https://cdx.epa.gov/wqx/download/DomainValues/
   domain_download_date: "2026-11-25"

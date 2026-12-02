@@ -45,6 +45,8 @@ cfg <- list(
   activity_media_name   = config$wqx$activity_media_name,
   activity_media_subdivision_name = config$wqx$activity_media_subdivision_name,
   thermal_preservative  = config$wqx$thermal_preservative,
+  loq_limit_type        = config$wqx$loq_limit_type,
+  mdl_limit_type        = config$wqx$mdl_limit_type,
   activity_depth_measure = config$wqx$activity_depth_measure,
   activity_depth_unit   = config$wqx$activity_depth_unit,
   activity_relative_depth_name = config$wqx$activity_relative_depth_name,
@@ -522,16 +524,10 @@ dat |>
 
 The table above is empty when no method names were changed.
 
-YSI value corrections. Reviewed values that were corrected before replicates were averaged, from `year_files/ysi_corrections.csv`; each row carries its reason.
+Field-meter value corrections. A correction is made in the source workbook: the corrected number goes in the `Corrected Value` column and the reason in the row's QC Notes. A result is its `Corrected Value` when one is present, otherwise its `Value`. The table lists every replicate where the corrected value replaced the original, before replicates were averaged (`excel_row` is the row in the workbook).
 
 ```{r q22-ysi}
-ysi_corrections_path <- here("year_files/ysi_corrections.csv")
-if (file.exists(ysi_corrections_path)) {
-  read.csv(ysi_corrections_path, colClasses = "character", na.strings = "") |>
-    as_tibble()
-} else {
-  tibble(note = "No YSI corrections file for this year.")
-}
+res$ysi_corrected
 ```
 
 The table above is empty when no values were corrected.
@@ -1443,19 +1439,151 @@ MANUAL: compare these ranges with earlier years and with the regulatory limits u
 
 **40.) Are units correct and consistent for each parameter?**
 
+Three checks, each of which stops the render on failure. (1) Every unit is in the WQX unit list (`reference/wqx_templates/wqx_uom_codes.csv`), ignoring capitalization. The list spells some units differently from the pipeline (`mg/l`, `ug/l` and `cfu/100ml` against `mg/L` and `ug/L`); `exact_spelling` shows where. Capitalization is not treated as an error because WQP displays these units capitalized (for example `cfu/100mL` and `mg/L` in the 2021 upload); confirm in the trial WQX import (see Q41 MANUAL note). (2) Each Characteristic has exactly one unit. (3) Unit scale: the unit label cannot show results recorded in inconsistent units (for example mS/cm and uS/cm under one `uS/cm` label), so magnitude is used. For each Characteristic and sampling event, the detected values are sorted on a log10 scale and the largest gap between neighbouring values is found (`functions/unit_scale.R`). A gap of at least `qc: unit_scale_gap_decades` in `config.yml` (a project convention; 2 means a 100-fold jump) stops the render and lists the results on each side. This check can also stop on a genuine gap, such as a tidal site, so it prompts a review and does not decide anything. To resolve a stop: for field-meter data, enter the corrected number in the source spreadsheet's `Corrected Value` column and explain it in QC Notes; for a genuine gap, add a row to `year_files/unit_scale_reviewed.csv` (`characteristic_name`, `collect_date`, `reason`).
+
 ```{r q40}
-#| eval: false
-# MIXED: not yet ported from project_year/2025.qmd
+source(here("functions/unit_scale.R"))
+uom <- read.csv(here("reference/wqx_templates/wqx_uom_codes.csv"), colClasses = "character")
+
+q40_units <- export_dat |>
+  mutate(result_unit = coalesce(result_unit, "(missing)")) |>
+  summarise(n = n(), .by = c(characteristic_name, result_unit)) |>
+  mutate(in_wqx_list = tolower(result_unit) %in% tolower(uom$code),
+         exact_spelling = result_unit %in% uom$code) |>
+  arrange(characteristic_name, result_unit)
+
+q40_gaps <- export_dat |>
+  unit_scale_gaps() |>
+  flag_unit_scale(config$qc$unit_scale_gap_decades, read_unit_scale_reviewed(here("year_files/unit_scale_reviewed.csv")))
+
+q40_checks <- tibble(
+  check = c("Every unit is in the WQX unit list",
+            "Each Characteristic has one unit",
+            "No unreviewed unit scale gap"),
+  passed = c(all(q40_units$in_wqx_list),
+             !anyDuplicated(q40_units$characteristic_name),
+             !any(q40_gaps$flagged))
+)
+q40_checks
+
+q40_units
 ```
+
+Largest gap per Characteristic and event (in decades; the stop threshold is `qc: unit_scale_gap_decades`). `reviewed_reason` shows acknowledged gaps.
+
+```{r q40-gaps}
+q40_gaps |>
+  slice_head(n = 10) |>
+  select(characteristic_name, result_unit, event, n, gap, lo, hi, flagged, reviewed_reason)
+```
+
+Results on each side of any unreviewed gap:
+
+```{r q40-flagged}
+in_situ_methods <- read.csv(here("reference/wqx_templates/in_situ_methods.csv"), colClasses = "character")$analytical_method
+q40_origin <- export_dat |>
+  distinct(activity_id, dat_row) |>
+  left_join(distinct(dat, dat_row, lab_name, analytical_method), by = "dat_row") |>
+  mutate(origin = if_else(analytical_method %in% in_situ_methods, "Project field data", "External lab")) |>
+  distinct(activity_id, lab_name, origin)
+
+unit_scale_values(export_dat, filter(q40_gaps, flagged)) |>
+  left_join(q40_origin, by = "activity_id")
+```
+
+The table above is empty when no gap needs review. `origin` shows whether the results come from an external laboratory file (an error there is the lab's to correct or explain) or from field-meter data generated by project participants (the source spreadsheet can be edited directly).
+
+```{r q40-stop}
+if (any(!q40_checks$passed)) {
+  stop("Q40: failed checks: ", paste(q40_checks$check[!q40_checks$passed], collapse = "; "),
+       if (any(q40_gaps$flagged)) paste0(". Review the unit scale gap(s) for: ",
+         paste(unique(paste0(q40_gaps$characteristic_name[q40_gaps$flagged], " [",
+                             q40_gaps$event[q40_gaps$flagged], "]")), collapse = "; ")),
+       call. = FALSE)
+}
+```
+
+MANUAL: for any unit error found, record what was changed in the source file and what the crew reported (not yet written for this year).
 
 <br>
 
 **41.) Are detection limits and laboratory qualifiers included for analytical results?**
 
+Every check below stops the render on failure (a missing MDL is a warning). Field-meter results (identified by `in_situ_methods.csv`) have no detection limits and are exempt. Each problem is attributed to a source so that a defect in a laboratory's electronic file can be told apart from a project-side error: **External lab** (the value or limit as the lab delivered it), **Project (limits entered in config.yml or ingest code)** (labs listed under `qc: project_entered_limit_labs`, whose reporting limits the project supplies), **Project field data** (meter data generated by project participants) and **Pipeline** (this repository's formatting code). The attribution is a first guide for where to look, not a finding of fault.
+
+1. Detection conditions, qualifiers and limit types are in the WQX lists (`reference/wqx_domains/`). The limit type names are set in `config.yml` `wqx:`; `Limit of Quantitation` is not a WQX name, so the LOQ is exported as `Practical Quantitation Limit`, as in the 2021 upload.
+2. Every lab row has an LOQ with a value and unit; an MDL is expected.
+3. Limit units are in the WQX unit list and equal the result unit.
+4. Qualifier `U` goes with `Not Detected` and `J` with `Present Below Quantification Limit`, and the reverse.
+5. A `=` result is at or above its LOQ; a `J` result is below the LOQ and at or above the MDL; a non-detect has a blank value (the detection condition and limits carry the information, as in the 2021 upload).
+6. LOQs of one Characteristic and sampling event do not span a gap of `qc: unit_scale_gap_decades` or more (the Q40 method), which would suggest a limit reported in a different unit. Acknowledgments in `year_files/unit_scale_reviewed.csv` apply here too.
+
 ```{r q41}
-#| eval: false
-# MIXED: not yet ported from project_year/2025.qmd
+source(here("functions/check_detection_limits.R"))
+uom_codes <- read.csv(here("reference/wqx_templates/wqx_uom_codes.csv"), colClasses = "character")$code
+in_situ_methods <- read.csv(here("reference/wqx_templates/in_situ_methods.csv"), colClasses = "character")$analytical_method
+
+q41 <- assess_detection_limits(
+  export_dat, dat, in_situ_methods,
+  project_limit_labs = config$qc$project_entered_limit_labs,
+  loq_type = cfg$loq_limit_type, mdl_type = cfg$mdl_limit_type,
+  uom_codes = uom_codes,
+  reviewed = read_unit_scale_reviewed(here("year_files/unit_scale_reviewed.csv")),
+  gap_decades = config$qc$unit_scale_gap_decades
+)
+
+q41 |>
+  count(check, severity, source, name = "rows") |>
+  arrange(severity, check, source)
 ```
+
+The table above is empty when every check passes. Individual rows:
+
+```{r q41-rows}
+q41 |>
+  arrange(severity, check, source, characteristic_name, activity_id) |>
+  select(severity, source, check, characteristic_name, activity_id, detail)
+```
+
+Values the lab files delivered for non-detects (informational). SGS reports `0` for a non-detect; `format_wqx.R` writes the value blank in the upload, so a non-blank value here is a lab formatting convention, not an error.
+
+```{r q41-lab-nondetects}
+lab_nondetect_values(dat)
+```
+
+Limits in use by Characteristic (laboratory rows):
+
+```{r q41-limits}
+export_dat |>
+  left_join(distinct(dat, dat_row, analytical_method), by = "dat_row") |>
+  filter(!analytical_method %in% in_situ_methods) |>
+  summarise(
+    n            = n(),
+    non_detects  = sum(result_detection_condition %in% "Not Detected"),
+    j_results    = sum(result_qualifier %in% "J"),
+    loq_min      = suppressWarnings(min(as.numeric(result_detection_limit_value_1), na.rm = TRUE)),
+    loq_max      = suppressWarnings(max(as.numeric(result_detection_limit_value_1), na.rm = TRUE)),
+    mdl_min      = suppressWarnings(min(as.numeric(result_detection_limit_value_2), na.rm = TRUE)),
+    mdl_max      = suppressWarnings(max(as.numeric(result_detection_limit_value_2), na.rm = TRUE)),
+    .by = c(characteristic_name, result_unit)
+  ) |>
+  mutate(across(c(loq_min, loq_max, mdl_min, mdl_max), \(x) if_else(is.finite(x), x, NA_real_))) |>
+  arrange(characteristic_name)
+```
+
+```{r q41-stop}
+if (any(q41$severity == "error")) {
+  by_src <- q41 |> filter(severity == "error") |> count(source, name = "rows")
+  stop("Q41: ", sum(by_src$rows), " detection limit or qualifier problem(s). By source: ",
+       paste0(by_src$source, " = ", by_src$rows, collapse = "; "),
+       ". See the table above.", call. = FALSE)
+}
+if (any(q41$severity == "warning")) {
+  warning("Q41: ", sum(q41$severity == "warning"), " warning row(s); see the table above.", call. = FALSE)
+}
+```
+
+MANUAL: confirm the limits against the laboratory reports and QAPP Table 5, and record any laboratory file defect (and the lab's response) found above. Not yet written for this year.
 
 <br>
 

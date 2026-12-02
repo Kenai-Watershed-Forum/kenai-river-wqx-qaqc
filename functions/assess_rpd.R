@@ -10,7 +10,8 @@
 #
 # Thresholds (% RPD) are carried over from the legacy Q19 code (nitrate/nitrite
 # and phosphorus 25, suspended solids 5, otherwise 20); confirm against the QAPP
-# QC table. Non-detects arrive with Result Value 0 and are treated as below LOQ.
+# QC table. Non-detects (Result Detection Condition "Not Detected") have a blank Result Value
+# in the export and are treated here as 0, below the LOQ.
 #
 # Input: a `dat`-style table (WQX column names). Returns one row per
 # original/replicate pair.
@@ -32,9 +33,12 @@ assess_rpd <- function(dat,
            "Result Sample Fraction", "Result Analytical Method ID", "Result Unit")
 
   prep <- function(type, suffix) {
-    out <- dat[dat[["Activity Type"]] == type, c(key, "Result Value",
-                                                 "Result Detection Limit Value 1")]
+    out <- dat[dat[["Activity Type"]] == type, ]
+    nd <- out[["Result Detection Condition"]] %in% "Not Detected"
+    out <- out[, c(key, "Result Value", "Result Detection Limit Value 1")]
     out[["Result Value"]] <- suppressWarnings(as.numeric(out[["Result Value"]]))
+    # Non-detects upload with a blank value; for the RPD rules they count as 0 (below LOQ)
+    out[["Result Value"]][nd] <- 0
     out[["Result Detection Limit Value 1"]] <-
       suppressWarnings(as.numeric(out[["Result Detection Limit Value 1"]]))
     out <- out[!duplicated(out[key]), ]

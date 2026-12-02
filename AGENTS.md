@@ -40,7 +40,7 @@ kenai-river-wqx-qaqc/
 ├── data/             # One year's raw lab files
 ├── functions/        # ingest_*.R, format_wqx.R, apply_qaqc_flags.R, generate_cdx_export.R, check_*.R, planned_samples.R, plausible_ranges.R, pdf_extract/
 ├── reference/        # dat_contract.md, wqx_templates/, wqx_domains/, baseline_sites.csv, plausible_ranges.csv, master_reg_limits.xlsx
-├── year_files/       # Working-year inputs: flag decisions, ysi_corrections.csv, planned_samples.xlsx, sampled_locations.csv, AWQMS file
+├── year_files/       # Working-year inputs: flag decisions, planned_samples.xlsx, sampled_locations.csv, AWQMS file
 ├── output/           # Working-year outputs, intermediate/, report/
 ├── qaqc.qmd          # Active pipeline and QA/QC report (target); project_year/2025.qmd is the legacy version
 ├── other/            # agent_context/ (topics/, plans/, archive/), documents/, misc/ (stale, do not edit), input/ (legacy)

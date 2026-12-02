@@ -15,5 +15,6 @@ To refresh, re-download each file, overwrite it here, and update the date in `co
 | `ActivityType.CSV` | Q35 (name column is headed `Code`) |
 | `ActivityMediaSubdivision.CSV` | Q36 |
 | `RelativeDepth.CSV` | Q37 |
+| `ResultDetectionCondition.CSV`, `ResultMeasureQualifier.CSV` (name column `Code`), `DetectionQuantitationLimitType.CSV` | Q41 (`Limit of Quantitation` is not in the limit type list) |
 
 File names are the domain's internal name, not the label (for example `SampleContainerType`, not `Container Type`). Chemical Preservative has no WQX domain list (free text), so it is not validated here. The older mirror in `C:\_github\kwf\epa_cdx_domains` (January 2024) had identical container, color and thermal lists and 7 fewer equipment names than the online lists.

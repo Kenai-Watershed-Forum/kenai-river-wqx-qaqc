@@ -10,6 +10,7 @@
 #   ysi$dat        # field results, replicates averaged (contract columns)
 #   ysi$lab_qc     # empty; kept so every ingest function returns the same shape
 #   ysi$excluded   # implausible replicates removed from dat, for manual review
+#   ysi$corrected  # replicates whose Corrected Value replaced the Value (with Excel row)
 #
 # Year-specific settings come from config.yml and nothing about a particular year is
 # hardcoded here:
@@ -17,10 +18,12 @@
 #   files$ysi$both$path                           the single field-meter file
 #   ysi$ph_min, ysi$ph_max, ysi$do_max            plausibility limits
 # Site names resolve through reference/ysi_site_names.csv. Corrections to reviewed values
-# go in year_files/ysi_corrections.csv (columns: site_name, collect_date, parameter,
-# replicate, corrected_value, reason). corrected_value is a number, or "keep" to accept an
-# implausible value as reported. Corrections are applied to the raw replicates before the
-# plausibility check and the averaging.
+# are made in the source workbook: type the corrected number in the "Corrected Value" column
+# (optional column) and say why in the row's QC Notes. A row's result is its Corrected Value
+# when one is present, otherwise its Value. The correction is applied to each replicate before
+# the averaging. A corrected value counts as reviewed and skips the plausibility check, so
+# typing an implausible value into Corrected Value accepts it. ysi$corrected lists every
+# replaced value.
 
 if (!exists("parse_clock", mode = "function")) {
   source(here::here("functions", "clock_utils.R"), local = FALSE)
@@ -33,8 +36,7 @@ if (!exists("to_numeric_strict", mode = "function")) {
 
 ingest_ysi <- function(config,
                        data_dir = here::here("data"),
-                       site_names_path = here::here("reference/ysi_site_names.csv"),
-                       corrections_path = here::here("year_files/ysi_corrections.csv")) {
+                       site_names_path = here::here("reference/ysi_site_names.csv")) {
   suppressPackageStartupMessages({
     library(dplyr); library(readxl); library(stringr); library(hms)
   })
@@ -58,7 +60,7 @@ ingest_ysi <- function(config,
 
   # ---- Parameter definitions ----------------------------------------------------------
   params <- tibble::tibble(
-    parameter  = c("Temperature", "Conductivity", "DO", "Turbidity", "pH"),
+    parameter  = c("Temperature", "Specific Conductivity", "DO", "Turbidity", "pH"),
     analyte    = c("Water Temperature", "Specific Conductance", "Dissolved Oxygen",
                    "Turbidity", "pH"),
     method     = c("170.1", "120.1", "360.1", "180.1", "150.1"),
@@ -67,7 +69,9 @@ ingest_ysi <- function(config,
   )
 
   # ---- Read ---------------------------------------------------------------------------
-  raw <- read_excel(path)
+  raw <- read_excel(path) |>
+    mutate(excel_row = row_number() + 1L)
+  has_corrected <- "Corrected Value" %in% names(raw)
   needed <- c("Site Depart Date", "Site Name", "Meter Model", "Collection Time (HH:MM)",
               "Replicate Observation", "Parameter", "Value", "Unit")
   if (!all(needed %in% names(raw))) {
@@ -84,7 +88,13 @@ ingest_ysi <- function(config,
       parameter    = str_trim(Parameter),
       collect_date = as.Date(`Site Depart Date`),
       replicate    = to_numeric_strict(`Replicate Observation`, paste0(basename(path), " Replicate Observation"), `Site Name`),
-      value        = to_numeric_strict(Value, paste0(basename(path), " Value"), `Site Name`),
+      value_original = to_numeric_strict(Value, paste0(basename(path), " Value"), `Site Name`),
+      value_corrected = if (has_corrected) {
+        to_numeric_strict(`Corrected Value`, paste0(basename(path), " Corrected Value"), `Site Name`)
+      } else {
+        NA_real_
+      },
+      value        = coalesce(value_corrected, value_original),
       collect_time = if (inherits(`Collection Time (HH:MM)`, "POSIXt")) {
         as_hms(format(`Collection Time (HH:MM)`, "%H:%M:%S"))
       } else {
@@ -100,7 +110,10 @@ ingest_ysi <- function(config,
   bad_param <- setdiff(unique(tbl$parameter), params$parameter)
   if (length(bad_param)) {
     stop("Unrecognized YSI parameter(s): ", paste(bad_param, collapse = ", "),
-         ". Expected: ", paste(params$parameter, collapse = ", "), call. = FALSE)
+         ". Expected: ", paste(params$parameter, collapse = ", "),
+         if ("Conductivity" %in% bad_param) {
+           ". Conductivity and Specific Conductivity are different measurements; confirm which one the meter reported and rename the Parameter in the file"
+         }, call. = FALSE)
   }
   bad_date <- tbl |> filter(is.na(collect_date) | !collect_date %in% season_dates)
   if (nrow(bad_date)) {
@@ -169,52 +182,20 @@ ingest_ysi <- function(config,
                             tbl$parameter[is.na(tbl$meter)])), collapse = "; "), call. = FALSE)
   }
 
-  # ---- Corrections ------------------------------------------------------------------------
-  tbl$status <- "as reported"
-  if (file.exists(corrections_path)) {
-    corr <- utils::read.csv(corrections_path, colClasses = "character", na.strings = "")
-    corr_cols <- c("site_name", "collect_date", "parameter", "replicate", "corrected_value", "reason")
-    if (!all(corr_cols %in% names(corr))) {
-      stop(basename(corrections_path), " needs columns: ", paste(corr_cols, collapse = ", "),
-           call. = FALSE)
-    }
-    if (nrow(corr)) {
-      corr$collect_date <- as.Date(corr$collect_date)
-      corr$replicate <- as.numeric(corr$replicate)
-      is_keep <- tolower(trimws(corr$corrected_value)) == "keep"
-      new_val <- suppressWarnings(as.numeric(corr$corrected_value))
-      if (any(!is_keep & is.na(new_val))) {
-        stop("corrected_value in ", basename(corrections_path),
-             " must be a number or 'keep'", call. = FALSE)
-      }
-      if (any(is.na(corr$reason))) {
-        stop("Every row in ", basename(corrections_path), " needs a reason", call. = FALSE)
-      }
-      for (k in seq_len(nrow(corr))) {
-        hit <- which(tbl$site_name == corr$site_name[k] & tbl$collect_date == corr$collect_date[k] &
-                       tbl$parameter == corr$parameter[k] & tbl$replicate == corr$replicate[k])
-        if (length(hit) != 1) {
-          stop("Correction row ", k, " in ", basename(corrections_path), " matches ", length(hit),
-               " data rows (needs exactly 1): ", corr$site_name[k], ", ", corr$collect_date[k],
-               ", ", corr$parameter[k], ", replicate ", corr$replicate[k], call. = FALSE)
-        }
-        if (is_keep[k]) {
-          tbl$status[hit] <- "kept"
-        } else {
-          tbl$value[hit]  <- new_val[k]
-          tbl$status[hit] <- "corrected"
-        }
-      }
-      message("YSI: applied ", nrow(corr), " correction(s) from ", basename(corrections_path))
-    }
-  } else {
-    message("YSI: no corrections file at ", corrections_path, "; none applied")
+  # ---- Corrected values (applied in the workbook, listed here for review) ---------------
+  corrected <- tbl |>
+    filter(!is.na(value_corrected)) |>
+    transmute(excel_row, site_name, collect_date, parameter, replicate,
+              value_original, value_corrected)
+  if (nrow(corrected)) {
+    message("YSI: ", nrow(corrected), " value(s) taken from the Corrected Value column; see $corrected")
   }
 
   # ---- Plausibility ---------------------------------------------------------------------
   tbl <- tbl |>
     mutate(reason = case_when(
-      status != "as reported" ~ NA_character_,
+      # A Corrected Value has been reviewed by a person, so it skips the plausibility check
+      !is.na(value_corrected) ~ NA_character_,
       parameter == "pH" & value < ph_min ~ paste0("pH below ", ph_min),
       parameter == "pH" & value > ph_max ~ paste0("pH above ", ph_max),
       parameter == "DO" & value > do_max ~ paste0("DO above ", do_max, " mg/L"),
@@ -279,5 +260,5 @@ ingest_ysi <- function(config,
     ) |>
     arrange(collect_date, monitoring_location_id, analyte)
 
-  list(dat = dat, lab_qc = tibble::tibble(), excluded = excluded)
+  list(dat = dat, lab_qc = tibble::tibble(), excluded = excluded, corrected = corrected)
 }
