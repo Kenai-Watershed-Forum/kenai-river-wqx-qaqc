@@ -16,7 +16,8 @@
 #   rpd_pairs     assess_rpd() output, or NULL
 #   manual_flags  data frame with monitoring_location_id, activity_start_date, characteristic_name,
 #                 flag, notes (optional column), result_sample_fraction (optional; blank = all
-#                 fractions), or NULL. Unmatched "Y" rows give a warning.
+#                 fractions), or NULL. A blank monitoring_location_id applies to every site's
+#                 results but not to blank QC samples. Unmatched "Y" rows give a warning.
 #   holding_times assess_holding_times() output, or NULL. Rows with hold_status "Fail" are Rejected
 #                 (matched on dat_row, which export_dat must carry) with hold_note as the reason.
 # Returns export_dat with qc_status, qc_fail_reason and flag ("Y" when Rejected, else "N").
@@ -88,12 +89,18 @@ finalize_qc_status <- function(export_dat, rpd_pairs = NULL, manual_flags = NULL
       frac <- if ("result_sample_fraction" %in% names(mf)) mf$result_sample_fraction else
         rep(NA_character_, nrow(mf))
       frac[!is.na(frac) & trimws(frac) == ""] <- NA_character_
-      mk <- key(mf$monitoring_location_id, as.character(as.Date(mf$activity_start_date)),
+      # Blank monitoring_location_id = every site; it never reaches blank QC samples
+      loc <- as.character(mf$monitoring_location_id)
+      loc[!is.na(loc) & trimws(loc) == ""] <- NA_character_
+      mk <- key(ifelse(is.na(loc), "ALL", loc), as.character(as.Date(mf$activity_start_date)),
                 mf$characteristic_name)
       ek <- key(d$monitoring_location_id, as.character(as.Date(d$activity_start_date)),
                 d$characteristic_name)
+      ek_all <- key("ALL", as.character(as.Date(d$activity_start_date)), d$characteristic_name)
+      is_blank_qc <- grepl("Blank", d$activity_type, fixed = TRUE)
       hits <- lapply(seq_along(mk), function(i) {
-        which(ek == mk[i] & (is.na(frac[i]) | d$result_sample_fraction %in% frac[i]))
+        which((if (is.na(loc[i])) ek_all == mk[i] & !is_blank_qc else ek == mk[i]) &
+                (is.na(frac[i]) | d$result_sample_fraction %in% frac[i]))
       })
       unmatched <- lengths(hits) == 0
       if (any(unmatched)) {

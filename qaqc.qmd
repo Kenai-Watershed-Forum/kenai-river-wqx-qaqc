@@ -45,6 +45,7 @@ cfg <- list(
   activity_media_name   = config$wqx$activity_media_name,
   activity_media_subdivision_name = config$wqx$activity_media_subdivision_name,
   thermal_preservative  = config$wqx$thermal_preservative,
+  blank_multiple        = config$qc$blank_multiple,
   loq_limit_type        = config$wqx$loq_limit_type,
   mdl_limit_type        = config$wqx$mdl_limit_type,
   activity_depth_measure = config$wqx$activity_depth_measure,
@@ -101,6 +102,16 @@ if (file.exists(wqp_project_file)) {
   message("generate_cdx_export skipped: WQP downloads not found in ", cfg$wqx_downloads_dir)
 }
 
+# Plan vs received results, shared by Q3, Q23, Q25 and Q26. Final QC status lives in
+# export_dat; dat_row links the two tables
+planned_cmp <- compare_planned_to_dat(
+  planned,
+  dat |>
+    select(-any_of(c("qc_status", "qc_fail_reason"))) |>
+    left_join(select(export_dat, dat_row, qc_status), by = "dat_row"),
+  config$sampling$spring_date, config$sampling$summer_date
+)
+
 # Inputs for prelim_report.qmd
 write.csv(export_dat, here("output/assessed_results.csv"), row.names = FALSE)
 write.csv(lab_qc, here("output/lab_qc_assessed.csv"), row.names = FALSE)
@@ -130,12 +141,73 @@ write.csv(lab_qc, here("output/lab_qc_assessed.csv"), row.names = FALSE)
 
 **3.) Were field duplicates, blanks, and/or other QC samples collected as planned?**
 
-```{r q03}
-#| eval: false
-# MIXED: not yet ported from project_year/2025.qmd
+The planned field QC samples come from the `qc_samples` sheet of `year_files/planned_samples.xlsx` (field duplicates, field blanks, trip blanks; one trip blank row per cooler, counted per site the cooler covers). Q23 compares the whole plan with `dat`; this question lists the same comparison one QC sample at a time. Lab-internal QC (method blanks, laboratory control samples, matrix spikes) is not planned per site and is assessed in Q20. Counts are results (one per analyte), so a sample missing some analytes shows as `partial`.
+
+Each planned field QC sample, by season, sample type and site.
+
+```{r q03-planned}
+site_rm_q3 <- read_planned_samples(cfg$planned_samples_path)$sites |>
+  transmute(monitoring_location_id = as.character(monitoring_location_id), river_mile)
+
+qc_by_site <- planned_cmp |>
+  filter(sample_type != "Primary") |>
+  summarise(
+    planned  = sum(planned),
+    received = sum(received) - sum(unplanned),
+    extra    = sum(unplanned),
+    .by = c(season, sample_type, monitoring_location_id)
+  ) |>
+  left_join(site_rm_q3, by = "monitoring_location_id") |>
+  mutate(sample_type = factor(sample_type, c("Field Duplicate", "Field Blank", "Trip Blank")))
+
+qc_by_site |>
+  filter(planned > 0) |>
+  mutate(status = case_when(
+    received >= planned ~ "collected",
+    received == 0       ~ "not collected",
+    TRUE                ~ "partial"
+  )) |>
+  select(season, sample_type, river_mile, monitoring_location_id, planned, received, status) |>
+  arrange(season, sample_type, river_mile)
 ```
 
-Port note: Waits on the planned-samples template.
+Field QC samples collected at a site where none was planned (for example a duplicate taken at a different site than the one entered on the plan).
+
+```{r q03-unplanned}
+qc_by_site |>
+  filter(planned == 0, extra > 0) |>
+  select(season, sample_type, river_mile, monitoring_location_id, results = extra) |>
+  arrange(season, sample_type, river_mile)
+```
+
+The first table lists every planned QC sample, so check its `status` column; the second is empty when every QC sample was planned.
+
+Field duplicate frequency. QAPP B.5 calls for field duplicates on a minimum fraction of samples at each sampling event (`qc: duplicate_min_fraction` in `config.yml`). We count a sample as one site-event (one site on one sampling event, whatever the number of analytes), so `primary_sites` is the number of sites with primary results and `duplicate_sites` the number of sites with a field duplicate. `min_required` is the minimum fraction times `primary_sites`, rounded up. The QAPP is inconsistent on how many replicates are required per event and the unit of "samples" is our interpolation (see `topics/qapp_revision_notes.md`). The table is informational and never stops the run.
+
+```{r q03-frequency}
+season_of <- function(d) {
+  d <- as.Date(d)
+  ifelse(abs(as.numeric(d - as.Date(config$sampling$spring_date))) <=
+           abs(as.numeric(d - as.Date(config$sampling$summer_date))),
+         "spring", "summer")
+}
+
+dat |>
+  mutate(season = season_of(collect_date)) |>
+  summarise(
+    primary_sites   = n_distinct(monitoring_location_id[is.na(sample_condition)]),
+    duplicate_sites = n_distinct(monitoring_location_id[sample_condition %in% "Field Duplicate"]),
+    .by = season
+  ) |>
+  mutate(
+    duplicate_pct = round(100 * duplicate_sites / primary_sites, 1),
+    min_required  = ceiling(config$qc$duplicate_min_fraction * primary_sites),
+    meets_minimum = duplicate_sites >= min_required
+  ) |>
+  arrange(season)
+```
+
+MANUAL: reasons for any planned QC sample not collected or taken at a different site, and, where `meets_minimum` is FALSE, how the shortfall against the QAPP minimum is explained (not yet written for this year).
 
 <br>
 
@@ -541,15 +613,7 @@ MANUAL: corrections made outside the code (lab reissues, hand-edited files, corr
 Expected results come from `year_files/planned_samples.xlsx`, checked by the gate in the pipeline run. Expected = planned primary results plus planned field QC results (field duplicates, field blanks, trip blanks). Lab-internal QC (method blanks, LCS, matrix spikes) is not counted. The QAPP does not say whether planned field QC counts toward the expected total; see `topics/qapp_revision_notes.md`. Season is the sampling event nearest to each result's collection date. Every planned result not received counts as a shortfall.
 
 ```{r q23-compare}
-# Final QC status lives in export_dat; dat_row links the two tables
-planned_cmp <- compare_planned_to_dat(
-  planned,
-  dat |>
-    select(-any_of(c("qc_status", "qc_fail_reason"))) |>
-    left_join(select(export_dat, dat_row, qc_status), by = "dat_row"),
-  config$sampling$spring_date, config$sampling$summer_date
-)
-
+# planned_cmp is built at the end of the pipeline chunk
 planned_cmp |>
   summarise(
     planned  = sum(planned),
@@ -1503,7 +1567,7 @@ if (any(!q40_checks$passed)) {
 }
 ```
 
-MANUAL: for any unit error found, record what was changed in the source file and what the crew reported (not yet written for this year).
+MANUAL: for any unit error found, record what was changed in the source file (the `Corrected Value` entries and their QC Notes) and what the crew reported (not yet written for this year).
 
 <br>
 
@@ -1511,12 +1575,12 @@ MANUAL: for any unit error found, record what was changed in the source file and
 
 Every check below stops the render on failure (a missing MDL is a warning). Field-meter results (identified by `in_situ_methods.csv`) have no detection limits and are exempt. Each problem is attributed to a source so that a defect in a laboratory's electronic file can be told apart from a project-side error: **External lab** (the value or limit as the lab delivered it), **Project (limits entered in config.yml or ingest code)** (labs listed under `qc: project_entered_limit_labs`, whose reporting limits the project supplies), **Project field data** (meter data generated by project participants) and **Pipeline** (this repository's formatting code). The attribution is a first guide for where to look, not a finding of fault.
 
-1. Detection conditions, qualifiers and limit types are in the WQX lists (`reference/wqx_domains/`). The limit type names are set in `config.yml` `wqx:`; `Limit of Quantitation` is not a WQX name, so the LOQ is exported as `Practical Quantitation Limit`, as in the 2021 upload.
-2. Every lab row has an LOQ with a value and unit; an MDL is expected.
-3. Limit units are in the WQX unit list and equal the result unit.
-4. Qualifier `U` goes with `Not Detected` and `J` with `Present Below Quantification Limit`, and the reverse.
-5. A `=` result is at or above its LOQ; a `J` result is below the LOQ and at or above the MDL; a non-detect has a blank value (the detection condition and limits carry the information, as in the 2021 upload).
-6. LOQs of one Characteristic and sampling event do not span a gap of `qc: unit_scale_gap_decades` or more (the Q40 method), which would suggest a limit reported in a different unit. Acknowledgments in `year_files/unit_scale_reviewed.csv` apply here too.
+1.  Detection conditions, qualifiers and limit types are in the WQX lists (`reference/wqx_domains/`). The limit type names are set in `config.yml` `wqx:`; `Limit of Quantitation` is not a WQX name, so the LOQ is exported as `Practical Quantitation Limit`, as in the 2021 upload.
+2.  Every lab row has an LOQ with a value and unit; an MDL is expected.
+3.  Limit units are in the WQX unit list and equal the result unit.
+4.  Qualifier `U` goes with `Not Detected` and `J` with `Present Below Quantification Limit`, and the reverse.
+5.  A `=` result is at or above its LOQ; a `J` result is below the LOQ and at or above the MDL; a non-detect has a blank value (the detection condition and limits carry the information, as in the 2021 upload).
+6.  LOQs of one Characteristic and sampling event do not span a gap of `qc: unit_scale_gap_decades` or more (the Q40 method), which would suggest a limit reported in a different unit. Acknowledgments in `year_files/unit_scale_reviewed.csv` apply here too.
 
 ```{r q41}
 source(here("functions/check_detection_limits.R"))
@@ -1589,10 +1653,44 @@ MANUAL: confirm the limits against the laboratory reports and QAPP Table 5, and 
 
 **42.) Are results trip blanks and/or field blanks above detection limits, and is any related data flagged as a result?**
 
-```{r q42}
-#| eval: false
-# MIXED: not yet ported from project_year/2025.qmd
+A trip blank or field blank result is a detection when its detection condition is anything other than `Not Detected`; a J-flagged result (`Present Below Quantification Limit`) counts. Blanks prepared and measured inside the laboratory are covered in Q20. Nothing here rejects data automatically. For every detection, the pipeline lists the primary results (`Field Msr/Obs`) with the same collection date, Characteristic and sample fraction at any site, because a trip blank travels with the whole trip and a field blank can affect any site sampled that day. The pipeline stops before the export until each of those primary results that is itself detected has a recorded decision (a primary result that is a non-detect is listed but needs none) in `year_files/{year}_data_flag_decisions.csv` (`flag` Y rejects the result, N accepts it, with `notes`). A row with a blank `monitoring_location_id` covers every site, and a blank `result_sample_fraction` covers both fractions; a Y row never changes a blank QC sample result. Matching is by fraction, so a blank detection in one fraction relates only to primary results of that fraction.
+
+`ratio` is the primary result divided by the blank result, and `below_multiple` shows whether the primary result is below `qc: blank_multiple` times the blank (the multiple Q20 uses for laboratory blanks; a project convention, not a QAPP rule, see `topics/qapp_revision_notes.md`). Both are information for the decision and decide nothing.
+
+```{r q42-summary}
+export_dat |>
+  filter(activity_type %in% blank_types) |>
+  mutate(
+    blank_type = names(blank_types)[match(activity_type, blank_types)],
+    detected = is.na(result_detection_condition) | result_detection_condition != "Not Detected"
+  ) |>
+  group_by(blank_type) |>
+  summarise(results = n(), detections = sum(detected), .groups = "drop")
 ```
+
+```{r q42-detections}
+blank_pairs |>
+  distinct(blank_type, blank_activity_id, blank_location, activity_start_date,
+           characteristic_name, result_sample_fraction, blank_value, blank_unit,
+           blank_condition, blank_limit)
+```
+
+The table above lists every blank result with a detection; it is empty when there are none.
+
+```{r q42-related}
+blank_decision_status(blank_pairs, manual_flags) |>
+  select(blank_type, blank_activity_id, activity_start_date, characteristic_name,
+         result_sample_fraction, blank_value, blank_unit, primary_location,
+         primary_activity_id, primary_value, primary_unit, ratio, below_multiple, needs_decision, decided)
+```
+
+The table above lists the primary results related to each detection and whether a decision is recorded; it is empty when no blank has a detection with related results.
+
+```{r q42-stop}
+check_blank_decisions(blank_pairs, manual_flags)
+```
+
+MANUAL: discussion of any blank detection and the reasoning behind each flagging decision (not yet written for this year).
 
 <br>
 

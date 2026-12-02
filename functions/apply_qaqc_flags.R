@@ -14,11 +14,13 @@
 #     cfg$flag_decisions_path    ({year}_data_flag_decisions.csv, manually created; header only
 #                                 is fine)
 #     cfg$flagged_export_path    (output: flagged export CSV)
+#     cfg$blank_multiple         (config$qc$blank_multiple)
 #   holding_times  (assess_holding_times() output; hold time failures are Rejected)
 #   packages: dplyr, janitor, lubridate; functions/assess_rpd.R and functions/finalize_qc_status.R
 #             are sourced here.
 #
 # Produces in global env:
+#   blank_pairs (assess_blanks() output: blank detections and related primaries, for Q42)
 #   export_dat  (snake_case columns plus qc_status, qc_fail_reason, flag; read by generate_cdx_export.R)
 #   rpd_pairs   (assess_rpd() output: both guidance rules per duplicate pair, for Q19)
 #   (rpd_pairs: pairs with needs_decision also stop the script until a Y/N row exists.)
@@ -31,6 +33,7 @@
 source(here::here("functions/assess_rpd.R"))
 source(here::here("functions/assess_dissolved_total.R"))
 source(here::here("functions/finalize_qc_status.R"))
+source(here::here("functions/check_blanks.R"))
 
 # Required, not optional: a silent skip would leave hold time failures Accepted
 if (!exists("holding_times", inherits = TRUE)) {
@@ -80,6 +83,10 @@ check_dissolved_total_decisions(dt_pairs, manual_flags)
 
 # Q19: a duplicate fail with one result below the LOQ likewise needs a recorded decision
 check_rpd_decisions(rpd_pairs, manual_flags)
+
+# Q42: a trip or field blank detection needs a recorded decision for every related primary result
+blank_pairs <- assess_blanks(export_dat, cfg$blank_multiple)
+check_blank_decisions(blank_pairs, manual_flags)
 
 export_dat <- finalize_qc_status(export_dat, rpd_pairs, manual_flags, holding_times) |>
   filter(!is.na(activity_id))

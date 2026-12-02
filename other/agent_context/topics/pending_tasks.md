@@ -39,7 +39,11 @@ The gate is wired into the `pipeline` chunk of `qaqc.qmd` (sources `planned_samp
 
 DONE 2026-11-25: Q24 (sampling dates table plus MANUAL prompt); Q25 and Q26 written from `planned_cmp` (not yet rendered; the 2025 fixture stops at `apply_qaqc_flags.R`). Decided 2026-11-25: Measure A counts primary results only (field QC and lab QC excluded; text in Q25 explains why); Measure B uses the Q23 denominator (primary plus planned field QC). Goals live in `config.yml` `completeness:`.
 
-Remaining: Q27 (manual prompt), Q3 (QC sheet vs `dat`), Q28-Q42. Do the questions in order; do not skip any.
+Remaining at that time: Q27 (manual prompt), Q3 (QC sheet vs `dat`), Q28-Q42. Do the questions in order; do not skip any.
+
+### Q3 (written 2026-12-02, not yet rendered)
+
+Chunks `q03-planned` (planned field QC by season, type, site, with `status`), `q03-unplanned`, `q03-frequency` (duplicate site-events vs `qc: duplicate_min_fraction`, informational), plus a MANUAL line. `planned_cmp` moved from the `q23-compare` chunk to the end of the `pipeline` chunk so Q3 can use it. Render stops at the Q42 decision gate until Y/N rows are recorded (expected on the fixture).
 
 
 ## Site coordinates: single source of truth (decided and done 2026-11-25)
@@ -139,7 +143,13 @@ Phase E (to do): `config.yml` holds 2025 fixture values for `year`, `sampling`, 
 - Decisions: non-detect values are BLANK in the export (format_wqx.R; unit retained); SGS delivers 0, SWWTP blank (`lab_nondetect_values` shows it). `assess_rpd` treats Not Detected as 0 for the RPD rules (blank otherwise unusable). `Limit of Quantitation` is NOT a WQX limit type name: LOQ now exported as `Practical Quantitation Limit` (2021 precedent; `config.yml wqx: loq_limit_type`, `mdl_limit_type`). Vendored ResultDetectionCondition, ResultMeasureQualifier, DetectionQuantitationLimitType domain lists.
 - Validation on 2021 WQP data (not in repo, temp file deleted): the checks flag the 32 calcium/magnesium/iron results below their listed limit (limits in ug/L numbers labelled mg/L) and the iron non-detect missing its U qualifier, both attributed to the external lab. 2025 fixture: no problems.
 - Still open: whether WQX Web accepts a blank value with a unit on non-detects (trial import); trial import of `Practical Quantitation Limit`; the limit-scale check shares `unit_scale_reviewed.csv` with Q40 (acknowledgment is per characteristic and date).
-- Next: Q42, then Q3, Q1-Q9.
+- 2026-12-02 follow-up: YSI corrections now live in the workbook (`Corrected Value` column overrides `Value`, reason in QC Notes; `ysi_corrections.csv` retired; `ingest_ysi` returns `$corrected`, Q22 lists it; Parameter must be `Specific Conductivity`, plain `Conductivity` stops with a hint). The Q40 stop was resolved this way and the full render then completed. MANUAL lines stay generic (no year-specific findings in report text).
+
+## Q42 built 2026-12-02 (needs a render check; the fixture stops in the pipeline by design until decisions are recorded)
+- `functions/check_blanks.R` (`assess_blanks`, `blank_decision_status`, `check_blank_decisions`) with `tests/test_check_blanks.R`; `apply_qaqc_flags.R` creates `blank_pairs` and stops until decided; `cfg$blank_multiple` added in `qaqc.qmd` setup; `finalize_qc_status.R` now treats a blank `monitoring_location_id` in the decision file as all sites (never applied to blank QC samples).
+- Decisions (user, 2026-12-02): a detection is any condition other than Not Detected (J counts); related primaries are Field Msr/Obs with the same date, Characteristic and fraction at ANY site (trip blanks apply to all sites); EVERY related primary that is detected needs a Y/N decision (a blank-location row covers all sites; a blank fraction covers both, but matching is by fraction); `blank_multiple` ratio is information only; nothing rejects automatically.
+- Decision (user, 2026-12-02): related primaries that are themselves non-detects are listed but exempt from the decision requirement (`needs_decision` FALSE).
+- Next: Q3, Q1-Q9.
 
 ## Status snapshot moved from AGENTS.md (2026-12-02)
 Moved here when AGENTS.md was trimmed (full old file: `archive/AGENTS_2026-12-02_pre-trim.md`).

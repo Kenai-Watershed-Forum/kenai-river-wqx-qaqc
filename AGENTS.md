@@ -6,8 +6,8 @@ Core memory loads every session; keep it short (target 11 KB, now about 8 KB). D
 
 Read `topics/pending_tasks.md` first (section "Status snapshot moved from AGENTS.md" has the full status, decisions and open items).
 
-1. Phase C (`qaqc.qmd`): Q17-Q39 done; the full render works (`quarto render qaqc.qmd`, output `output/report/qaqc.html`). NEXT, strictly in order, one question at a time, never skip: Q40-Q42, then Q3, then Q1-Q9 (mostly manual prose). Q40 must resolve `cfu/100ml` vs `cfu/100mL` and the summer 2025 YSI conductance units (look like mS/cm recorded as uS/cm).
-2. Open: `year_files/sampled_locations.csv` exists only on the other computer (add, commit, push it there). The CDX step is skipped here (`other/input/WQX_downloads/` missing), so `results_activities.csv`, `project.csv`, `station.csv` and the intermediate CSVs are STALE: do not upload.
+1. Phase C (`qaqc.qmd`): Q17-Q42 done (Q42 written 2026-12-02 but NOT yet rendered: run `quarto render qaqc.qmd` first; the 2025 fixture is expected to stop in the pipeline at the Q42 decision check until Y/N rows are recorded). NEXT, strictly in order, one question at a time, never skip: Q3, then Q1-Q9 (mostly manual prose). Field-meter corrections now go in the workbook's `Corrected Value` column (reason in QC Notes); `ysi_corrections.csv` is retired (deletion uncommitted). Uncommitted work since Q39: a commit is due.
+2. Open: trial WQX import to confirm blank non-detect values with units, `Practical Quantitation Limit`, and mixed-case units; older years' YSI Parameter name (`Specific Conductivity` vs `Conductivity`) to be assessed in the historical scan. `year_files/sampled_locations.csv` exists only on the other computer (add, commit, push it there). The CDX step is skipped here (`other/input/WQX_downloads/` missing), so `results_activities.csv`, `project.csv`, `station.csv` and the intermediate CSVs are STALE: do not upload.
 3. Waiting on the user: historical 2014-2024 data scan (prompt for it), CDX lessons step 3 remainder, 2014-2018 PDF reconcile Decision 2 (`topics/pdf_extraction.md`), WQX trial import questions.
 4. Where we interpolate from the QAPP, say so in the report text and add a row to `topics/qapp_revision_notes.md`. Delete `project_year/####.qmd` once the template design is complete.
 
@@ -69,6 +69,9 @@ Governance PDFs stay in the report repo; text versions are in `other/documents/m
 - Git: never commit or push; the user does it manually. Remind the user when a commit is due (after finished Qs or cleanups).
 - Token use: suggest the `explore` subagent for broad file or data discovery, and `/compact` or a fresh session after each finished Q. Do not read `archive/` or `session_log*.md` unless asked.
 - Never record or code row counts, site counts or other 2025 values as expectations; label 2025 numbers as test-fixture results. Checks test structure and rules.
+- Year-agnostic everywhere, including report prose, MANUAL lines, suggestions and design examples: never write findings, values, sites or fixes from the 2025 (or 2021) data into `qaqc.qmd` text or proposals. MANUAL lines are generic prompts. Use invented examples when illustrating a design.
+- Sandbox: `quarto render` and some bash commands can fail with "Operation not permitted"; do not set `dangerouslyDisableSandbox` (auto mode blocks it). Use the edit tools, run R from `executeCode`, or ask the user to render.
+- Do not propose extra next steps when the user says they are about to run `/savememory` or `/compact`.
 - Approval of a design is the go-ahead to write it. Before implementing code, explain what it does and why, and wait for confirmation. Present decisions one at a time.
 - Work through the QA/QC questions in numeric order, none skipped, including manual ones (MANUAL prompt). Everything stays year-agnostic.
 - No em-dashes; use a colon, comma, semicolon or parentheses. Minimal AI-writing tropes. Do not interpret trends in text. No conversation-title markup in `/compact` summaries.

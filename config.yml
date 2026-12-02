@@ -63,6 +63,9 @@ qc:
   # A failing lab blank rejects detected sample results below blank_multiple x the blank result
   # (same batch, analyte and method). The QAPP does not set a multiple; this is a project convention.
   blank_multiple: 5
+  # Q3: QAPP B.5 asks for field duplicates on at least this fraction of samples (site-events) per
+  # sampling event. Informational; a shortfall is explained in Q3, never stops the run.
+  duplicate_min_fraction: 0.10
   # Q40 stops when the detected values of one Characteristic and sampling event have a gap this
   # wide (log10 units, so 2 = a 100-fold jump between neighbours), a sign of mixed units.
   # A project convention; genuine gaps are acknowledged in year_files/unit_scale_reviewed.csv.
