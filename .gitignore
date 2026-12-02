@@ -12,4 +12,5 @@ archive_staging/
 # Render caches and purl scratch
 *_cache/
 *_files/
+!year_files/
 qaqc_run_tmp.R

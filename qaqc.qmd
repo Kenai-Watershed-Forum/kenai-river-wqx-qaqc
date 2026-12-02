@@ -45,6 +45,9 @@ cfg <- list(
   activity_media_name   = config$wqx$activity_media_name,
   activity_media_subdivision_name = config$wqx$activity_media_subdivision_name,
   thermal_preservative  = config$wqx$thermal_preservative,
+  activity_depth_measure = config$wqx$activity_depth_measure,
+  activity_depth_unit   = config$wqx$activity_depth_unit,
+  activity_relative_depth_name = config$wqx$activity_relative_depth_name,
   spring_sample_date    = spring_sample_date,
   summer_sample_date    = config$sampling$summer_date
 )
@@ -810,7 +813,7 @@ coord_diffs <- site_check |>
   arrange(monitoring_location_id)
 
 # Carry over notes typed into a previous version of the file
-coord_diffs$notes <- ""
+coord_diffs$notes <- rep("", nrow(coord_diffs))
 if (file.exists(q28_path)) {
   old <- read_csv(q28_path, col_types = cols(.default = col_character()))
   if (all(c("monitoring_location_id", "issue", "notes") %in% names(old))) {
@@ -1218,37 +1221,223 @@ MANUAL: confirm that each QC sample type recorded in the field log (duplicates, 
 
 **36.) Is the Activity media subdivision filled in (if relevant)?**
 
+WQX describes the Activity Media Subdivision as optional, but it narrows the media type. This program samples surface water only, so every row carries the value set in `config.yml` (`wqx: activity_media_subdivision_name`). The check confirms that the configured value is in EPA's Activity Media Subdivision list (`reference/wqx_domains/ActivityMediaSubdivision.CSV`, downloaded `r config$wqx$domain_download_date`), that no row is blank or different, and that it belongs with the media name checked in Q33.
+
 ```{r q36}
-#| eval: false
-# MIXED: not yet ported from project_year/2025.qmd
+subdiv_cfg <- config$wqx$activity_media_subdivision_name
+subdiv_bad <- check_wqx_domain(export_dat$activity_media_subdivision_name, "ActivityMediaSubdivision")
+
+q36_checks <- tibble(
+  check = c("Configured subdivision is in the WQX Activity Media Subdivision list",
+            "Every export row has a valid Activity Media Subdivision Name",
+            "Every export row has the configured subdivision",
+            "Subdivision is filled in whenever media is Water"),
+  passed = c(!is.null(subdiv_cfg) && subdiv_cfg %in% read_wqx_domain("ActivityMediaSubdivision"),
+             nrow(subdiv_bad) == 0,
+             all(export_dat$activity_media_subdivision_name == subdiv_cfg, na.rm = TRUE),
+             !any(export_dat$activity_media_name == "Water" &
+                    (is.na(export_dat$activity_media_subdivision_name) |
+                       export_dat$activity_media_subdivision_name == "")))
+)
+q36_checks
+
+export_dat |> count(activity_media_name, activity_media_subdivision_name, name = "n_results")
 ```
+
+```{r q36-stop}
+if (any(!q36_checks$passed)) {
+  stop("Q36: Activity Media Subdivision problem: not accepted by WQX: ",
+       paste(subdiv_bad$value, collapse = "; "), "; check `wqx: activity_media_subdivision_name` in config.yml.")
+}
+```
+
+MANUAL: confirm that the subdivision matches the water body sampled (for example, a lake or estuary site would need a different value; not yet written for this year).
 
 <br>
 
 **37.) For Water activity media, is the relative depth filled in?**
 
+All samples are grab samples taken just below the water surface, at about 15 cm (6 in). The upload to CDX reports this in two standard fields: Activity Depth/Height Measure and Unit (the measured depth) and Activity Relative Depth Name (`Surface`, from EPA's Relative Depth list in `reference/wqx_domains/RelativeDepth.CSV`, downloaded `r config$wqx$domain_download_date`). The depth fields hold the exact value; the relative name states the position in the water column. WQX also has `Below Surface`, but its description limits it to continuous monitoring and flow data, so it is not used. The values are set in `config.yml` (`wqx:`). Top and Bottom depth are blank because each sample is a single point, not a range. The Activity Relative Depth Name column is already mapped in the WQX Web import configuration, so no configuration change is needed.
+
 ```{r q37}
-#| eval: false
-# MIXED: not yet ported from project_year/2025.qmd
+depth_unit_codes <- read_csv(here("reference/wqx_templates/wqx_uom_codes.csv"), show_col_types = FALSE)$code
+reldepth_bad <- check_wqx_domain(export_dat$activity_relative_depth_name, "RelativeDepth")
+
+q37_checks <- tibble(
+  check = c("Configured relative depth is in the WQX Relative Depth list",
+            "Relative depth is filled in on every Water row",
+            "Every row has the configured relative depth",
+            "Depth is a positive number and the unit is a WQX unit code on every row",
+            "Every row has the configured depth and unit",
+            "Top and Bottom depth are blank"),
+  passed = c(config$wqx$activity_relative_depth_name %in% read_wqx_domain("RelativeDepth"),
+             !any(export_dat$activity_media_name == "Water" &
+                    (is.na(export_dat$activity_relative_depth_name) | export_dat$activity_relative_depth_name == "")),
+             all(export_dat$activity_relative_depth_name == config$wqx$activity_relative_depth_name, na.rm = TRUE),
+             all(!is.na(suppressWarnings(as.numeric(export_dat$activity_depth_height_measure))) &
+                   suppressWarnings(as.numeric(export_dat$activity_depth_height_measure)) > 0) &&
+               all(export_dat$activity_depth_height_unit %in% depth_unit_codes),
+             all(export_dat$activity_depth_height_measure == config$wqx$activity_depth_measure) &&
+               all(export_dat$activity_depth_height_unit == config$wqx$activity_depth_unit),
+             all(coalesce(as.character(export_dat$activity_top_depth_height_measure), "") == "") &&
+               all(coalesce(as.character(export_dat$activity_bottom_depth_height_measure), "") == ""))
+)
+q37_checks
+
+export_dat |>
+  count(activity_depth_height_measure, activity_depth_height_unit, activity_relative_depth_name, name = "n_results")
 ```
+
+```{r q37-stop}
+if (any(!q37_checks$passed)) {
+  stop("Q37: depth or relative depth problem; failed checks: ",
+       paste(q37_checks$check[!q37_checks$passed], collapse = "; "),
+       ". Check `wqx:` depth values in config.yml.")
+}
+```
+
+MANUAL: confirm that every sample was collected at the depth reported, and note any exception (not yet written for this year).
 
 <br>
 
 **38.) Is the number of results for each Characteristic correct?**
 
+Q23 already compares the plan with `dat` by site and analyte. Q38 compares the plan with the file that will be uploaded, by WQX Characteristic Name, Result Sample Fraction and sample type (Primary, Field Duplicate, Field Blank, Trip Blank), in three counts: `planned` (the Q23 plan), `in_dat` (rows in the combined lab and field data) and `in_export` (rows in the upload file). Rejected results are uploaded, so `in_export` includes them; `accepted` and `rejected` split that count by final Result Status. Fraction is used only for characteristics that the plan lists with a fraction (the metals), so a Characteristic with one fraction appears on one line.
+
+Two checks are enforced and the render stops if either fails:
+
+- every row of `dat` appears exactly once in the export, and `in_dat` equals `in_export` for every line (catches rows lost, duplicated or merged by formatting or the Characteristic Name mapping);
+- every analyte in `dat` has a WQX Characteristic Name in `analytes_list_manual_edit.csv`.
+
+The difference between `in_export` and `planned` is informational: a shortfall or a surplus is reported, and its reasons belong in Q23.
+
 ```{r q38}
-#| eval: false
-# MIXED: not yet ported from project_year/2025.qmd
+wqx_map <- read_csv(here("reference/wqx_templates/analytes_list_manual_edit.csv"), show_col_types = FALSE) |>
+  transmute(analyte, characteristic_name = na_if(wqx_characteristic_name, "")) |>
+  filter(!is.na(characteristic_name))
+
+plan_cn <- planned_cmp |> left_join(wqx_map, by = "analyte")
+frac_names <- plan_cn |> filter(!is.na(sample_fraction)) |> distinct(characteristic_name) |> pull()
+
+plan_side <- plan_cn |>
+  summarise(planned = sum(planned), .by = c(characteristic_name, sample_fraction, sample_type))
+
+dat_side <- dat |>
+  left_join(wqx_map, by = "analyte") |>
+  mutate(sample_type = coalesce(sample_condition, "Primary"),
+         sample_fraction = if_else(characteristic_name %in% frac_names, result_sample_fraction, NA_character_)) |>
+  count(characteristic_name, sample_fraction, sample_type, name = "in_dat")
+
+exp_side <- export_dat |>
+  left_join(select(expected_pairs, sample_type, activity_type), by = "activity_type") |>
+  mutate(sample_fraction = if_else(characteristic_name %in% frac_names, result_sample_fraction, NA_character_)) |>
+  summarise(in_export = n(), accepted = sum(qc_status == "Accepted"), rejected = sum(qc_status == "Rejected"),
+            .by = c(characteristic_name, sample_fraction, sample_type))
+
+q38 <- plan_side |>
+  full_join(dat_side, by = c("characteristic_name", "sample_fraction", "sample_type")) |>
+  full_join(exp_side, by = c("characteristic_name", "sample_fraction", "sample_type")) |>
+  mutate(across(c(planned, in_dat, in_export, accepted, rejected), \(x) coalesce(x, 0L)),
+         dat_vs_export = in_export - in_dat,
+         export_vs_plan = in_export - planned,
+         sample_type = factor(sample_type, c("Primary", "Field Duplicate", "Field Blank", "Trip Blank"))) |>
+  arrange(characteristic_name, sample_fraction, sample_type)
+
+q38_checks <- tibble(
+  check = c("Every dat row appears exactly once in the export",
+            "in_dat equals in_export for every Characteristic, fraction and sample type",
+            "Every analyte in dat has a WQX Characteristic Name"),
+  passed = c(setequal(dat$dat_row, export_dat$dat_row) && !anyDuplicated(export_dat$dat_row),
+             all(q38$dat_vs_export == 0),
+             !anyNA(left_join(distinct(dat, analyte), wqx_map, by = "analyte")$characteristic_name))
+)
+q38_checks
+
+q38
 ```
+
+Lines where the export count differs from the plan:
+
+```{r q38-differences}
+q38 |>
+  filter(export_vs_plan != 0) |>
+  select(characteristic_name, sample_fraction, sample_type, planned, in_export, export_vs_plan)
+```
+
+The table above is empty when every export count equals its plan. A negative `export_vs_plan` is a shortfall; a positive one is a result collected but not planned (listed by site in Q23).
+
+```{r q38-stop}
+if (any(!q38_checks$passed)) {
+  stop("Q38: dat and export disagree; failed checks: ",
+       paste(q38_checks$check[!q38_checks$passed], collapse = "; "))
+}
+```
+
+MANUAL: confirm that each Characteristic with a shortfall or surplus has an explanation in Q23, and that no Characteristic expected in the QAPP is missing from the plan (not yet written for this year).
 
 <br>
 
 **39.) Do the range of result values make sense?**
 
+Two parts. First, for every Characteristic and unit, the table gives the number of results, the number of non-detects, and the minimum, median and maximum of the detected results (non-detects are excluded from the statistics because they are reported at zero or blank). Second, each result is compared with the plausible range in `reference/plausible_ranges.csv` (columns `min_plausible`, `max_plausible`, blank for no bound, and `basis`), using `functions/plausible_ranges.R`. A Characteristic with its own row uses it (`range_source` = specific). Otherwise the row for `*` in the same unit applies (default; for example, no concentration in ug/L can be negative), so a new analyte is checked against a physical limit without editing the file. Units match regardless of capitalization. Rows marked "physical" are limits that cannot be exceeded; rows marked "project judgment" are starting values that the project team should edit. A result outside its range is listed for review. It is not removed or flagged automatically; a result is flagged only through the flag decisions in Q18.
+
 ```{r q39}
-#| eval: false
-# MIXED: not yet ported from project_year/2025.qmd
+source(here("functions/plausible_ranges.R"))
+ranges <- read_plausible_ranges(here("reference/plausible_ranges.csv"))
+
+q39 <- export_dat |>
+  # A result with no unit (for example a blank non-detect) takes the Characteristic's only other unit
+  mutate(result_unit = coalesce(result_unit, if (n_distinct(result_unit, na.rm = TRUE) == 1)
+                                  first(na.omit(result_unit)) else NA_character_),
+         .by = characteristic_name) |>
+  apply_plausible_ranges(ranges) |>
+  mutate(detected_value = if_else(nondetect, NA_real_, result_value),
+         result_unit = coalesce(result_unit, "(missing)"))
+
+q39 |>
+  summarise(
+    n            = n(),
+    n_nondetect  = sum(nondetect),
+    n_no_value   = sum(is.na(result_value)),
+    min          = min(detected_value, na.rm = TRUE),
+    median       = median(detected_value, na.rm = TRUE),
+    max          = max(detected_value, na.rm = TRUE),
+    range_source = paste(sort(unique(range_source)), collapse = "; "),
+    n_outside    = sum(outside),
+    .by = c(characteristic_name, result_unit)
+  ) |>
+  mutate(across(c(min, median, max), \(x) if_else(is.finite(x), x, NA_real_))) |>
+  arrange(characteristic_name, result_unit)
 ```
+
+`n_no_value` counts results with no numeric value (for example non-detects reported blank); how non-detects are reported is checked in Q41. A result with no unit takes the unit of the other results of the same Characteristic when there is only one; a unit of `(missing)` remains only when that is not possible (Q40). Range rows that name a Characteristic are tied to its unit, so if a year reports a Characteristic in a different unit (for example mg/L instead of ug/L), only the default row for that unit applies until a specific row is added.
+
+```{r q39-outside}
+q39 |>
+  filter(outside) |>
+  select(activity_id, characteristic_name, result_value, result_unit, min_plausible, max_plausible, qc_status) |>
+  arrange(characteristic_name, result_value)
+```
+
+The table above is empty when every detected result is inside its plausible range.
+
+```{r q39-no-range}
+no_range <- q39 |>
+  filter(range_source == "none", !is.na(result_value), !nondetect) |>
+  distinct(characteristic_name, result_unit)
+if (nrow(no_range) > 0) {
+  warning("Q39: no plausible range (specific or default) for: ",
+          paste0(no_range$characteristic_name, " (", no_range$result_unit, ")", collapse = "; "), call. = FALSE)
+}
+if (any(q39$outside)) {
+  warning("Q39: ", sum(q39$outside), " result(s) outside the plausible range; see the table above.", call. = FALSE)
+}
+no_range
+```
+
+Characteristics listed above have neither their own row nor a `*` row for their unit in the ranges file; add one to `reference/plausible_ranges.csv`.
+
+MANUAL: compare these ranges with earlier years and with the regulatory limits used in the report, and explain any result outside its range (for example a tidal site with high conductance, or a unit recorded incorrectly). Not yet written for this year. Do not interpret trends in this text.
 
 <br>
 

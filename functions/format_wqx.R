@@ -9,7 +9,8 @@
 #   dat         -- standardized field results (see dat column contract in AGENTS.md); may also
 #                  carry qc_status and qc_fail_reason from assign_qc_status()
 #   cfg         -- list with keys: templates_dir, wqx_template_file, wqx_intermediate_path,
-#                  activity_media_name, activity_media_subdivision_name, thermal_preservative
+#                  activity_media_name, activity_media_subdivision_name, thermal_preservative,
+#                  activity_depth_measure, activity_depth_unit, activity_relative_depth_name
 #   year        -- integer data year (also used for Activity ID)
 #   spring_sample_date -- character "M/D/YYYY"
 #
@@ -205,14 +206,14 @@ dat <- dat |>
     `Activity Longitude`                  = longitude,
     `Activity Source Map Scale`           = "",
     `Activity Type`                       = activity_type(sample_condition, sample_type),
-    # All samples are surface grab samples; depth assigned as ~6 inches (~15 cm)
-    `Activity Depth/Height Measure`       = 15,
-    `Activity Depth/Height Unit`          = "cm",
+    # All samples are surface grab samples taken just below the surface; values from config.yml wqx:
+    `Activity Depth/Height Measure`       = cfg$activity_depth_measure,
+    `Activity Depth/Height Unit`          = cfg$activity_depth_unit,
     `Activity Top Depth/Height Measure`   = "",
     `Activity Top Depth/Height Unit`      = "",
     `Activity Bottom Depth/Height Measure` = "",
     `Activity Bottom Depth/Height Unit`   = "",
-    `Activity Relative Depth Name`        = "",
+    `Activity Relative Depth Name`        = cfg$activity_relative_depth_name,
     `Activity Comment`                    = note,
     `Characteristic Name`                 = wqx_characteristic_name,
     `Result Analytical Method ID`         = epa_analysis_id,

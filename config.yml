@@ -85,5 +85,10 @@ wqx:
   activity_media_subdivision_name: "Surface Water"
   # Must match the WQX Thermal Preservative list exactly (checked in Q34)
   thermal_preservative: "Cold Packs (4 deg C)"
+  # All samples are grab samples taken just below the surface, about 15 cm (6 in). Relative depth
+  # must match the WQX Relative Depth list; the unit must be in wqx_uom_codes.csv (checked in Q37)
+  activity_depth_measure: 15
+  activity_depth_unit: "cm"
+  activity_relative_depth_name: "Surface"
   # Date reference/wqx_domains/*.CSV were downloaded from https://cdx.epa.gov/wqx/download/DomainValues/
   domain_download_date: "2026-11-25"
