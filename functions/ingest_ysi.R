@@ -35,7 +35,7 @@ if (!exists("to_numeric_strict", mode = "function")) {
 }
 
 ingest_ysi <- function(config,
-                       data_dir = here::here("data"),
+                       data_dir = here::here("data", config$year),
                        site_names_path = here::here("reference/ysi_site_names.csv")) {
   suppressPackageStartupMessages({
     library(dplyr); library(readxl); library(stringr); library(hms)

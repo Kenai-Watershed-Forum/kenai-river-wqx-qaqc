@@ -33,7 +33,7 @@ if (!exists("to_numeric_strict", mode = "function")) {
 
 ingest_tss <- function(season,
                        config,
-                       data_dir = here::here("data"),
+                       data_dir = here::here("data", config$year),
                        sites_path = here::here("reference/baseline_sites.csv")) {
   stopifnot(season %in% c("spring", "summer"))
   suppressPackageStartupMessages({

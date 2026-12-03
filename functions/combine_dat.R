@@ -14,7 +14,7 @@
 # stub functions for tests; each must return list(dat, lab_qc[, sample_batches, excluded]).
 
 combine_dat <- function(config,
-                        data_dir = here::here("data"),
+                        data_dir = here::here("data", config$year),
                         ref_dir = here::here("reference"),
                         ingest_fns = list(sgs = ingest_sgs, fc = ingest_fc,
                                           tss = ingest_tss, ysi = ingest_ysi),

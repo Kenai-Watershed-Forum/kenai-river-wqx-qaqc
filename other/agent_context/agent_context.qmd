@@ -109,3 +109,7 @@ this repo is intended to be a template that will be copied each year to assess o
 - sites where duplicates and metals field blanks are collected rotate each sampling event, based somewhat on travel logistics and crew capabilities
 
 - dissolved metals samples are collected at RM30 and at downstream sites (smaller RM numbers), but not at sites upstream of there
+
+12/3/2026
+
+before we proceed to q5, we need to do some folder organization. currently we have a folder in the main directory called "data" where raw 2025 data is housed. seperately, we have other/input/\[year\] where raw data for other years is house. then, we also have project\_*year as well as project\_*year/other/output. i want to restructure things so that project data input and output are located in a consistent manner, and that any needed downstream changes as a result of this reorganization are also made. recall that we are creating a year-agnostic template, so once this template is complete, we will remove all the raw data in all its locations. for now during development through, i would like to keep all the raw data within the repo for testing purposes. propose a plan to address the above request

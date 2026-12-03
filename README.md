@@ -10,18 +10,18 @@ Migration status: the pipeline is being moved from per-year QMDs (`project_year/
 
 | Path | Contents |
 |----|----|
-| `config.yml` | Working-year settings: year, sample dates, lab file paths (relative to `data/`). Edit per year. |
-| `data/` | Raw lab files for the working year. Contents are gitignored; only `{year}.sha256` files are committed. |
+| `config.yml` | Working-year settings: year, sample dates, lab file paths (relative to `data/<year>/`). Edit per year. |
+| `data/` | Raw lab files, one folder per year (`data/<year>/`), plus `data/wqx_downloads/` for WQP downloads and `data/legacy/`. Contents are gitignored; only `{year}.sha256` files are committed. |
 | `functions/` | Shared code, including `fetch_raw_data.R` and `archive_year.R`. |
 | `reference/` | Shared reference data (`dat_contract.md`, `wqx_templates/`). |
 | `year_files/` | Files specific to the working year (flag decisions, AWQMS template, trip blank crews). Bundled at archive time. |
-| `output/` | Working-year outputs, committed while the year is in progress. |
+| `output/` | Working-year outputs: `cdx/` (upload files), `qaqc/` (assessed results, Q28 table), `intermediate/`, `report/`; committed while the year is in progress. |
 | `project_year/` | Legacy per-year QMDs, read-only once the year is archived. |
 
 ## New-year checklist
 
 1. Confirm the previous year is archived (see below), or that you intend to work two years side by side (not supported; archive first).
-2. Place the labs' files in `data/` (spring and summer folders, YSI workbook). Do not commit them; `data/.gitignore` already excludes them.
+2. Place the labs' files in `data/<year>/` (spring and summer folders, YSI workbook). Do not commit them; `data/.gitignore` already excludes them.
 3. Edit `config.yml`: `year`, `sampling` dates, and every path under `files:`. Lab file names and sheet names change between deliveries, so check each one.
 4. Create `year_files/` inputs: `{year}_data_flag_decisions.csv`, `AWQMS_KWF_Baseline_{year}.xlsx`, `trip_blank_crews_{year}.csv`. Copy from the prior year's bundle (`fetch_raw_data(prior_year, what = "all")`) and edit.
 5. Run the pipeline. Fix intake problems in the working copy of the code; do not work around them downstream.

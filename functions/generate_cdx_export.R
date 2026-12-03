@@ -30,9 +30,9 @@
 # Produces in global env: (none -- all output is written to disk)
 #
 # Writes:
-#   output/results_activities.csv
-#   output/project.csv
-#   output/station.csv
+#   output/cdx/results_activities.csv
+#   output/cdx/project.csv
+#   output/cdx/station.csv
 
 
 source(here::here("functions/check_cdx_ids.R"))
@@ -184,7 +184,8 @@ project_upload <- read.csv(
 
 # na = "" is required: WQX Web's CSV importer expects blank fields for nulls, not
 # literal "NA" text, which can trigger an unhandled parser error on import.
-write.csv(project_upload, here::here("output/project.csv"), row.names = FALSE, na = "")
+dir.create(here::here("output/cdx"), recursive = TRUE, showWarnings = FALSE)
+write.csv(project_upload, here::here("output/cdx/project.csv"), row.names = FALSE, na = "")
 
 
 # ── Station CSV ──────────────────────────────────────────────────────────────────
@@ -228,5 +229,5 @@ check_cdx_fractions(
                   colClasses = "character")$sample_fraction
 )
 
-write.csv(export_dat, here::here("output/results_activities.csv"), row.names = FALSE, na = "")
-write.csv(station_upload, here::here("output/station.csv"), row.names = FALSE, na = "")
+write.csv(export_dat, here::here("output/cdx/results_activities.csv"), row.names = FALSE, na = "")
+write.csv(station_upload, here::here("output/cdx/station.csv"), row.names = FALSE, na = "")

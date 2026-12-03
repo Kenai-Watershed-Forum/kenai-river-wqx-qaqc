@@ -6,7 +6,7 @@
 #
 # Arguments
 #   config    list read from config.yml
-#   data_dir  folder holding the year's raw lab files
+#   data_dir  folder holding the year's raw lab files (default data/<year>)
 #
 # Checks
 #   1. year is a four-digit number
@@ -17,7 +17,7 @@
 #
 # Returns TRUE invisibly when all checks pass.
 
-check_config <- function(config, data_dir = here::here("data")) {
+check_config <- function(config, data_dir = here::here("data", config$year)) {
   problems <- character()
   add <- function(...) problems <<- c(problems, paste0(...))
   blank <- function(x) is.null(x) || length(x) != 1 || is.na(x) || !nzchar(trimws(as.character(x)))

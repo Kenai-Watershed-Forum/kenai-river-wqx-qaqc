@@ -28,7 +28,7 @@
 #               without a Y/N decision row in the flag decisions file.
 #
 # Also writes:
-#   cfg$flagged_export_path  (e.g., output/{year}_export_data_flagged.csv)
+#   cfg$flagged_export_path  (e.g., output/intermediate/{year}_export_data_flagged.csv)
 
 source(here::here("functions/assess_rpd.R"))
 source(here::here("functions/assess_dissolved_total.R"))

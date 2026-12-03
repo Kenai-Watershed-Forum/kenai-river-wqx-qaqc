@@ -7,9 +7,9 @@ Core memory loads every session; keep it short (target 11 KB, now about 10 KB). 
 Read `topics/pending_tasks.md` first (section "Status snapshot moved from AGENTS.md" has the full status, decisions and open items).
 
 1. Phase C (`qaqc.qmd`): Q1-Q3 and Q17-Q42 written. Q1, Q2, Q3 and Q42 (written 2026-12-02) are NOT yet rendered end to end: the 2025 fixture stops in the pipeline at the Q42 decision check until the user records Y/N rows in `year_files/2025_data_flag_decisions.csv` (blank-zinc related primaries); then the user runs `quarto render qaqc.qmd`. NEXT, strictly in order, one question at a time, never skip: Q4, then Q5-Q9 (mostly manual prose; propose a design first). Q1 uses `reference/qapp_methods.csv` + `check_methods.R` (informational); Q2 uses `check_sampling_plan.R`; Q3 reuses `planned_cmp`, now built at the end of the `pipeline` chunk. Field-meter corrections go in the workbook's `Corrected Value` column (reason in QC Notes). Q1/Q2 and the new files may be uncommitted: remind the user to commit.
-2. Open: trial WQX import to confirm blank non-detect values with units, `Practical Quantitation Limit`, and mixed-case units; older years' YSI Parameter name (`Specific Conductivity` vs `Conductivity`) to be assessed in the historical scan. `year_files/sampled_locations.csv` exists only on the other computer (add, commit, push it there). The CDX step is skipped here (`other/input/WQX_downloads/` missing), so `results_activities.csv`, `project.csv`, `station.csv` and the intermediate CSVs are STALE: do not upload.
+2. Open: trial WQX import to confirm blank non-detect values with units, `Practical Quantitation Limit`, and mixed-case units; older years' YSI Parameter name (`Specific Conductivity` vs `Conductivity`) to be assessed in the historical scan. `year_files/sampled_locations.csv` exists only on the other computer (add, commit, push it there). The CDX step is skipped here (`data/wqx_downloads/` missing), so `results_activities.csv`, `project.csv`, `station.csv` and the intermediate CSVs are STALE: do not upload.
 3. Waiting on the user: historical 2014-2024 data scan (prompt for it), CDX lessons step 3 remainder, 2014-2018 PDF reconcile Decision 2 (`topics/pdf_extraction.md`), WQX trial import questions.
-4. Where we interpolate from the QAPP, say so in the report text and add a row to `topics/qapp_revision_notes.md`. Delete `project_year/####.qmd` once the template design is complete.
+4. Where we interpolate from the QAPP, say so in the report text and add a row to `topics/qapp_revision_notes.md`. Remove `project_year/` and `output/legacy_project_year/` as soon as the `qaqc.qmd` complete draft is done (user decision 2026-12-03); until then keep them as a porting reference.
 
 ## Repo Relationship and Purpose
 
@@ -22,11 +22,11 @@ Flow: this repo submits to EPA WQX via CDX, EPA publishes to WQP, the report rep
 
 ## Working Model
 
-**This repo is being built into a blank, robust template that works for any year.** For each year the user copies the template into a **new GitHub repo** and puts only that year's raw lab files in `data/`. 2025 is the test fixture.
+**This repo is being built into a blank, robust template that works for any year.** For each year the user copies the template into a **new GitHub repo** and puts only that year's raw lab files in `data/<year>/`. 2025 is the test fixture.
 
 - Function code contains nothing year-specific. Year-specific values live only in `config.yml`, `year_files/` and reference tables.
-- At the end (Phase E), 2025 data and outputs are removed, the repo becomes a GitHub template, and a trimmed example folder stays. Legacy `project_year/` and `other/input/<year>` are removed; `README.md` is rewritten as a copy-the-template checklist.
-- Phases: A contract/layout (largely done), B ingest (done), C `qaqc.qmd` (in progress), D `prelim_report.qmd` (reads only `output/assessed_results.csv`, `config.yml`, reference data), E blank the template. Detail in `topics/pending_tasks.md`.
+- At the end (Phase E), 2025 data and outputs are removed, the repo becomes a GitHub template, and a trimmed example folder stays. Legacy `project_year/`, `output/legacy_project_year/` and the other years under `data/` are removed; `README.md` is rewritten as a copy-the-template checklist.
+- Phases: A contract/layout (largely done), B ingest (done), C `qaqc.qmd` (in progress), D `prelim_report.qmd` (reads only `output/qaqc/assessed_results.csv`, `config.yml`, reference data), E blank the template. Detail in `topics/pending_tasks.md`.
 
 ## ID rule
 
@@ -37,13 +37,13 @@ Never include the `KENAI_WQX-` prefix in any ID column (WQX Web prepends it; WQP
 ```
 kenai-river-wqx-qaqc/
 ├── config.yml        # Year settings (dates, lab files, FC/TSS run/receipt, qc, wqx, cdx, completeness)
-├── data/             # One year's raw lab files
+├── data/             # Raw lab files: data/<year>/ (2025 fixture plus 2014-2024), wqx_downloads/, legacy/
 ├── functions/        # ingest_*.R, format_wqx.R, apply_qaqc_flags.R, generate_cdx_export.R, check_*.R (incl. check_methods, check_sampling_plan, check_blanks), planned_samples.R, plausible_ranges.R, pdf_extract/
 ├── reference/        # dat_contract.md, wqx_templates/, wqx_domains/, baseline_sites.csv, plausible_ranges.csv, qapp_methods.csv, master_reg_limits.xlsx
 ├── year_files/       # Working-year inputs: flag decisions, planned_samples.xlsx, sampled_locations.csv, AWQMS file
-├── output/           # Working-year outputs, intermediate/, report/
+├── output/           # Working-year outputs: cdx/ (upload files), qaqc/ (assessed_results, lab_qc_assessed, q28 table), intermediate/, report/, legacy_project_year/
 ├── qaqc.qmd          # Active pipeline and QA/QC report (target); project_year/2025.qmd is the legacy version
-├── other/            # agent_context/ (topics/, plans/, archive/), documents/, misc/ (stale, do not edit), input/ (legacy)
+├── other/            # agent_context/ (topics/, plans/, archive/), documents/, misc/ (stale, do not edit), (input/ removed 2026-12-03)
 ├── tests/            # testthat files
 └── README.md         # STALE
 ```

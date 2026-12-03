@@ -34,7 +34,7 @@ cdx:
 sites:
   verified_date: "2026-11-25"
 
-# All paths are relative to data/ (raw lab files for the working year only)
+# All paths are relative to data/<year>/ (raw lab files for the working year)
 files:
   sgs:
     spring: {path: "spring_2025_wqx_data/SGS/spring_2025_kenai_baseline_sgs_results.xlsx", sheet: "Sheet8"}

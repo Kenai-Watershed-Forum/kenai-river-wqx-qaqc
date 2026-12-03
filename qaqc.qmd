@@ -40,8 +40,7 @@ cfg <- list(
   flagged_export_path   = here("output/intermediate", paste0(year, "_export_data_flagged.csv")),
   flag_decisions_path   = here("year_files", paste0(year, "_data_flag_decisions.csv")),
   planned_samples_path  = here("year_files/planned_samples.xlsx"),
-  # Moves into the template layout when the repo is blanked (Phase E)
-  wqx_downloads_dir     = here("other/input/WQX_downloads"),
+  wqx_downloads_dir     = here("data/wqx_downloads"),
   activity_media_name   = config$wqx$activity_media_name,
   activity_media_subdivision_name = config$wqx$activity_media_subdivision_name,
   thermal_preservative  = config$wqx$thermal_preservative,
@@ -55,7 +54,7 @@ cfg <- list(
   summer_sample_date    = config$sampling$summer_date
 )
 
-dir.create(here("output/intermediate"), recursive = TRUE, showWarnings = FALSE)
+for (out_dir in c("output/intermediate", "output/qaqc", "output/cdx")) dir.create(here(out_dir), recursive = TRUE, showWarnings = FALSE)
 ```
 
 ------------------------------------------------------------------------
@@ -113,8 +112,8 @@ planned_cmp <- compare_planned_to_dat(
 )
 
 # Inputs for prelim_report.qmd
-write.csv(export_dat, here("output/assessed_results.csv"), row.names = FALSE)
-write.csv(lab_qc, here("output/lab_qc_assessed.csv"), row.names = FALSE)
+write.csv(export_dat, here("output/qaqc/assessed_results.csv"), row.names = FALSE)
+write.csv(lab_qc, here("output/qaqc/lab_qc_assessed.csv"), row.names = FALSE)
 ```
 
 ------------------------------------------------------------------------
@@ -253,10 +252,31 @@ MANUAL: reasons for any planned QC sample not collected or taken at a different 
 
 **4.) Do the laboratory reports provide results for all sites and parameters?**
 
-```{r q04}
-#| eval: false
-# MANUAL: not yet ported from project_year/2025.qmd
+Q4 shows each laboratory's report against the sampling plan. Missing results by analyte and site are in Q23 and the sites sampled are in Q2, so neither is repeated here. Primary results and field QC samples (duplicates, field blanks, trip blanks) are both counted, because a report that lacks a planned QC sample is also incomplete. The tables are informational and never stop the run.
+
+Each planned analyte is assigned to the laboratory that reported it; an analyte with no results takes the laboratory of the other analytes in its group, and `(no lab identified)` appears when none can be inferred. `received` is capped at `planned`, so extra results never offset a missing one (extras are listed in Q23).
+
+```{r q04-lab}
+source(here("functions", "check_lab_completeness.R"))
+
+lab_completeness(planned_cmp, dat)
 ```
+
+Site-events where a laboratory reported some, but not all, of the planned analytes. The table is empty when no report is partial at a site.
+
+```{r q04-partial}
+lab_partial_sites(planned_cmp, dat)
+```
+
+Site name mapping. Laboratories label samples differently (a river-mile and site name, a river mile only, or a location ID), and the ingest step maps every label to a `monitoring_location_id` through the lab's matching table (an unmapped label stops the run). The table lists every label as the laboratory wrote it, the site it was mapped to, and the site name from `reference/baseline_sites.csv`. `label_rm_agrees` compares a river mile written in the label with the mapped site's river mile (`NA` when the label names none, so check those by eye; a label naming two river miles, such as a trip blank, agrees when either matches). `FALSE` is a possible mapping error: confirm the label against the chain of custody and the lab's matching table.
+
+```{r q04-labels}
+q04_sites_ref <- read.csv(here("reference/baseline_sites.csv"), colClasses = "character")
+
+audit_site_labels(dat, q04_sites_ref)
+```
+
+MANUAL: yes or no, do the laboratory reports provide results for all sites and parameters? For every partial or missing result give the reason and say whether the laboratory was asked to resend or rerun the sample. Confirm that each `label_rm_agrees = FALSE` row is a labeling difference and not a wrong site (not yet written for this year).
 
 <br>
 
@@ -886,10 +906,10 @@ site_check |>
   )
 ```
 
-Every count above should be zero except `sampled_location_differs_from_qapp`, which is informational (the registered location is still used for the upload). Each location with a problem or a sampled-location difference is listed below and written to `output/q28_coordinate_differences.csv`. Use the blank `notes` column to describe each one (where the crew sampled and why); a difference is documented, not fixed by adding a new location. Notes already in that file are kept when the document is re-rendered (matched on location ID and issue).
+Every count above should be zero except `sampled_location_differs_from_qapp`, which is informational (the registered location is still used for the upload). Each location with a problem or a sampled-location difference is listed below and written to `output/qaqc/q28_coordinate_differences.csv`. Use the blank `notes` column to describe each one (where the crew sampled and why); a difference is documented, not fixed by adding a new location. Notes already in that file are kept when the document is re-rendered (matched on location ID and issue).
 
 ```{r q28-problems}
-q28_path <- here("output/q28_coordinate_differences.csv")
+q28_path <- here("output/qaqc/q28_coordinate_differences.csv")
 
 coord_diffs <- site_check |>
   filter(!in_reference | !numeric_ok | !sign_ok | !export_matches | sampled_differs) |>
@@ -942,7 +962,7 @@ if (knitr::is_html_output()) {
 }
 ```
 
-The link above downloads the table as a CSV that you can fill in; to keep notes in the repo, edit `output/q28_coordinate_differences.csv` directly.
+The link above downloads the table as a CSV that you can fill in; to keep notes in the repo, edit `output/qaqc/q28_coordinate_differences.csv` directly.
 
 ```{r q28-cue}
 #| results: asis
@@ -1739,7 +1759,7 @@ MANUAL: discussion of any blank detection and the reasoning behind each flagging
 ## Part D: CDX Export
 
 ```{r cdx-file-summary, message=FALSE}
-cdx_files <- here("output", c("results_activities.csv", "project.csv", "station.csv"))
+cdx_files <- here("output/cdx", c("results_activities.csv", "project.csv", "station.csv"))
 tibble(file = basename(cdx_files),
        rows = map_int(cdx_files, \(f) if (file.exists(f)) nrow(read.csv(f)) else NA_integer_))
 ```

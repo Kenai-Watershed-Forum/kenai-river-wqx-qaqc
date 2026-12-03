@@ -28,7 +28,7 @@ if (!exists("to_numeric_strict", mode = "function")) {
 
 ingest_sgs <- function(season,
                        config,
-                       data_dir      = here::here("data"),
+                       data_dir      = here::here("data", config$year),
                        templates_dir = here::here("reference/wqx_templates")) {
   stopifnot(season %in% c("spring", "summer"))
   suppressPackageStartupMessages({
