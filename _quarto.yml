@@ -31,6 +31,7 @@ format:
     code-fold: true
     code-tools: true
     code-summary: "Show code"
+  docx: default
 
 bibliography: references.bib
 

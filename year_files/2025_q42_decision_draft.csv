@@ -1,20 +1,20 @@
-"activity_start_date","characteristic_name","monitoring_location_id","result_sample_fraction","flag","notes","context"
-"04/30/2025","Zinc","10000002","Dissolved","","","primary 6.38 ug/L; field blank 9.20, field blank 6.74"
-"04/30/2025","Zinc","10000008","Dissolved","","","primary 13.2 ug/L; field blank 9.20, field blank 6.74"
-"04/30/2025","Zinc","10000015","Dissolved","","","primary 9.99 ug/L; field blank 9.20, field blank 6.74"
-"04/30/2025","Zinc","10000017","Dissolved","","","primary 18.6 ug/L; field blank 9.20, field blank 6.74"
-"04/30/2025","Zinc","10000018","Dissolved","","","primary 13.1 ug/L; field blank 9.20, field blank 6.74"
-"04/30/2025","Zinc","10000020","Dissolved","","","primary 22.9 ug/L; field blank 9.20, field blank 6.74"
-"04/30/2025","Zinc","10000021","Dissolved","","","primary 6.62 ug/L; field blank 9.20, field blank 6.74"
-"04/30/2025","Zinc","10000022","Dissolved","","","primary 9.71 ug/L; field blank 9.20, field blank 6.74"
-"04/30/2025","Zinc","10000023","Dissolved","","","primary 6.33 ug/L; field blank 9.20, field blank 6.74"
-"04/30/2025","Zinc","10000024","Dissolved","","","primary 5.2 ug/L; field blank 9.20, field blank 6.74"
-"04/30/2025","Zinc","10000025","Dissolved","","","primary 7.33 ug/L; field blank 9.20, field blank 6.74"
-"04/30/2025","Zinc","10000002","Unfiltered","","","primary 54.6 ug/L; field blank 5.43"
-"04/30/2025","Zinc","10000008","Unfiltered","","","primary 9 ug/L; field blank 5.43"
-"04/30/2025","Zinc","10000015","Unfiltered","","","primary 8.41 ug/L; field blank 5.43"
-"04/30/2025","Zinc","10000017","Unfiltered","","","primary 4.68 ug/L; field blank 5.43"
-"04/30/2025","Zinc","10000020","Unfiltered","","","primary 3.84 ug/L; field blank 5.43"
-"04/30/2025","Zinc","10000024","Unfiltered","","","primary 7.96 ug/L; field blank 5.43"
-"04/30/2025","Zinc","10000025","Unfiltered","","","primary 5.52 ug/L; field blank 5.43"
-"07/23/2025","Zinc","10000020","Dissolved","","","primary 17.1 ug/L; field blank 3.61"
+activity_start_date,characteristic_name,monitoring_location_id,result_sample_fraction,flag,notes,context
+4/30/2025,Zinc,10000002,Dissolved,Y,Recommend Y: primary 6.38 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule,"primary 6.38 ug/L; field blank 9.20, field blank 6.74"
+4/30/2025,Zinc,10000008,Dissolved,Y,Recommend Y: primary 13.2 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule,"primary 13.2 ug/L; field blank 9.20, field blank 6.74"
+4/30/2025,Zinc,10000015,Dissolved,Y,Recommend Y: primary 9.99 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule,"primary 9.99 ug/L; field blank 9.20, field blank 6.74"
+4/30/2025,Zinc,10000017,Dissolved,Y,Recommend Y: primary 18.6 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule,"primary 18.6 ug/L; field blank 9.20, field blank 6.74"
+4/30/2025,Zinc,10000018,Dissolved,Y,Recommend Y: primary 13.1 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule,"primary 13.1 ug/L; field blank 9.20, field blank 6.74"
+4/30/2025,Zinc,10000020,Dissolved,Y,Recommend Y: primary 22.9 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule,"primary 22.9 ug/L; field blank 9.20, field blank 6.74"
+4/30/2025,Zinc,10000021,Dissolved,Y,Recommend Y: primary 6.62 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule,"primary 6.62 ug/L; field blank 9.20, field blank 6.74"
+4/30/2025,Zinc,10000022,Dissolved,Y,Recommend Y: primary 9.71 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule,"primary 9.71 ug/L; field blank 9.20, field blank 6.74"
+4/30/2025,Zinc,10000023,Dissolved,Y,Recommend Y: primary 6.33 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule,"primary 6.33 ug/L; field blank 9.20, field blank 6.74"
+4/30/2025,Zinc,10000024,Dissolved,Y,Recommend Y: primary 5.2 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule,"primary 5.2 ug/L; field blank 9.20, field blank 6.74"
+4/30/2025,Zinc,10000025,Dissolved,Y,Recommend Y: primary 7.33 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule,"primary 7.33 ug/L; field blank 9.20, field blank 6.74"
+4/30/2025,Zinc,10000002,Unfiltered,N,"Recommend N: primary 54.6 ug/L above 5x field blank (27.15 ug/L); exceeds 5x rule, blank contribution small relative to result",primary 54.6 ug/L; field blank 5.43
+4/30/2025,Zinc,10000008,Unfiltered,Y,Recommend Y: primary 9 ug/L below 5x field blank (27.15 ug/L); result not distinguishable from blank contamination under 5x rule,primary 9 ug/L; field blank 5.43
+4/30/2025,Zinc,10000015,Unfiltered,Y,Recommend Y: primary 8.41 ug/L below 5x field blank (27.15 ug/L); result not distinguishable from blank contamination under 5x rule,primary 8.41 ug/L; field blank 5.43
+4/30/2025,Zinc,10000017,Unfiltered,Y,Recommend Y: primary 4.68 ug/L below 5x field blank (27.15 ug/L); result not distinguishable from blank contamination under 5x rule,primary 4.68 ug/L; field blank 5.43
+4/30/2025,Zinc,10000020,Unfiltered,Y,Recommend Y: primary 3.84 ug/L below 5x field blank (27.15 ug/L); result not distinguishable from blank contamination under 5x rule,primary 3.84 ug/L; field blank 5.43
+4/30/2025,Zinc,10000024,Unfiltered,Y,Recommend Y: primary 7.96 ug/L below 5x field blank (27.15 ug/L); result not distinguishable from blank contamination under 5x rule,primary 7.96 ug/L; field blank 5.43
+4/30/2025,Zinc,10000025,Unfiltered,Y,Recommend Y: primary 5.52 ug/L below 5x field blank (27.15 ug/L); result not distinguishable from blank contamination under 5x rule,primary 5.52 ug/L; field blank 5.43
+7/23/2025,Zinc,10000020,Dissolved,Y,"Recommend Y: primary 17.1 ug/L below 5x field blank (18.05 ug/L); close to threshold, judgment call",primary 17.1 ug/L; field blank 3.61

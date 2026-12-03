@@ -54,7 +54,15 @@ cfg <- list(
   summer_sample_date    = config$sampling$summer_date
 )
 
-for (out_dir in c("output/intermediate", "output/qaqc", "output/cdx")) dir.create(here(out_dir), recursive = TRUE, showWarnings = FALSE)
+for (out_dir in c("output/intermediate", "output/qaqc", "output/cdx", "output/qaqc/tables")) dir.create(here(out_dir), recursive = TRUE, showWarnings = FALSE)
+
+# Data frames left visible by a chunk render as flextables and are saved to output/qaqc/tables/
+source(here("functions", "show_table.R"))
+register_table_printing(
+  max_rows   = config$report$docx_max_rows,
+  max_cols   = config$report$docx_max_cols,
+  github_url = config$report$github_url
+)
 ```
 
 ------------------------------------------------------------------------
@@ -252,20 +260,27 @@ MANUAL: reasons for any planned QC sample not collected or taken at a different 
 
 **4.) Do the laboratory reports provide results for all sites and parameters?**
 
-Q4 shows each laboratory's report against the sampling plan. Missing results by analyte and site are in Q23 and the sites sampled are in Q2, so neither is repeated here. Primary results and field QC samples (duplicates, field blanks, trip blanks) are both counted, because a report that lacks a planned QC sample is also incomplete. The tables are informational and never stop the run.
+Q4 shows each laboratory's report, and each field instrument's records, against the sampling plan. `source_type` separates laboratories (which report analytical results) from field instruments (meters read in the field, such as a multiparameter probe or a turbidimeter); `source` is the laboratory or the instrument model. Missing results by analyte and site are in Q23 and the sites sampled are in Q2, so neither is repeated here. Primary results and field QC samples (duplicates, field blanks, trip blanks) are both counted, because a report that lacks a planned QC sample is also incomplete. The tables are informational and never stop the run.
 
-Each planned analyte is assigned to the laboratory that reported it; an analyte with no results takes the laboratory of the other analytes in its group, and `(no lab identified)` appears when none can be inferred. `received` is capped at `planned`, so extra results never offset a missing one (extras are listed in Q23).
+Each planned analyte is assigned to the source that reported it; an analyte with no results takes the source of the other analytes in its group, and `(no lab identified)` appears when none can be inferred. `received` is capped at `planned`, so extra results never offset a missing one (extras are listed in Q23).
+
+For each planned analyte, site, sample type and season (one cell), `planned` is the number of results the plan expects and `received` is the number of results in the data, capped at `planned`. The tables sum these over the grouping shown.
+
+$$\text{received (capped)} = \min(\text{results in data},\ \text{planned}) \qquad \text{pct\_received} = 100 \times \frac{\text{received (capped)}}{\text{planned}}$$
 
 ```{r q04-lab}
 source(here("functions", "check_lab_completeness.R"))
 
-lab_completeness(planned_cmp, dat)
+q04_in_situ <- read.csv(file.path(cfg$templates_dir, "in_situ_methods.csv"),
+                       colClasses = "character")$analytical_method
+
+lab_completeness(planned_cmp, dat, q04_in_situ)
 ```
 
-Site-events where a laboratory reported some, but not all, of the planned analytes. The table is empty when no report is partial at a site.
+Site-events where a source reported some, but not all, of the planned analytes. The table is empty when no report is partial at a site.
 
 ```{r q04-partial}
-lab_partial_sites(planned_cmp, dat)
+lab_partial_sites(planned_cmp, dat, q04_in_situ)
 ```
 
 Site name mapping. Laboratories label samples differently (a river-mile and site name, a river mile only, or a location ID), and the ingest step maps every label to a `monitoring_location_id` through the lab's matching table (an unmapped label stops the run). The table lists every label as the laboratory wrote it, the site it was mapped to, and the site name from `reference/baseline_sites.csv`. `label_rm_agrees` compares a river mile written in the label with the mapped site's river mile (`NA` when the label names none, so check those by eye; a label naming two river miles, such as a trip blank, agrees when either matches). `FALSE` is a possible mapping error: confirm the label against the chain of custody and the lab's matching table.
@@ -273,7 +288,7 @@ Site name mapping. Laboratories label samples differently (a river-mile and site
 ```{r q04-labels}
 q04_sites_ref <- read.csv(here("reference/baseline_sites.csv"), colClasses = "character")
 
-audit_site_labels(dat, q04_sites_ref)
+audit_site_labels(dat, q04_sites_ref, q04_in_situ)
 ```
 
 MANUAL: yes or no, do the laboratory reports provide results for all sites and parameters? For every partial or missing result give the reason and say whether the laboratory was asked to resend or rerun the sample. Confirm that each `label_rm_agrees = FALSE` row is a labeling difference and not a wrong site (not yet written for this year).
@@ -282,10 +297,7 @@ MANUAL: yes or no, do the laboratory reports provide results for all sites and p
 
 **5.) Is a copy of the Chain of Custody included with the laboratory reports?**
 
-```{r q05}
-#| eval: false
-# MANUAL: not yet ported from project_year/2025.qmd
-```
+MANUAL: yes or no, is a copy of the chain of custody included with the laboratory reports for every sampling event and every laboratory? Name the file for each event and laboratory (stored beside the lab reports in `data/<year>/`), and for any event or laboratory without one, say why and whether a copy was requested (not yet written for this year).
 
 <br>
 
@@ -672,6 +684,14 @@ MANUAL: corrections made outside the code (lab reissues, hand-edited files, corr
 
 Expected results come from `year_files/planned_samples.xlsx`, checked by the gate in the pipeline run. Expected = planned primary results plus planned field QC results (field duplicates, field blanks, trip blanks). Lab-internal QC (method blanks, LCS, matrix spikes) is not counted. The QAPP does not say whether planned field QC counts toward the expected total; see `topics/qapp_revision_notes.md`. Season is the sampling event nearest to each result's collection date. Every planned result not received counts as a shortfall.
 
+For each planned analyte, site, sample type and season (one cell):
+
+$$\text{missing} = \max(\text{planned} - \text{received},\ 0) \qquad \text{unplanned} = \max(\text{received} - \text{planned},\ 0)$$
+
+$$\text{received (planned only)} = \sum \text{received} - \sum \text{unplanned}$$
+
+The tables sum these over the grouping shown, so `received` in the tables below counts only planned results.
+
 ```{r q23-compare}
 # planned_cmp is built at the end of the pipeline chunk
 planned_cmp |>
@@ -757,6 +777,10 @@ MANUAL: whether the events represent typical conditions (for example, river stag
 
 Measure A = Accepted results / results collected, for primary results only. The QAPP wording of this ratio is inverted; this definition is our interpolation (see `topics/qapp_revision_notes.md`). Goals are set in `config.yml` (QAPP and ADEC range).
 
+$$\text{Measure A (\%)} = 100 \times \frac{\text{accepted primary results}}{\text{primary results collected}}$$
+
+An accepted result is one whose final `qc_status` is Accepted (not Rejected). Results collected are all primary results in the data, including any that were not planned. The ratio is computed overall, and by analyte and fraction. A row meets the goal when Measure A is at least `goal_a`.
+
 Primary results are results from the routine environmental samples at each site and sampling event. They exclude field duplicates, field blanks and trip blanks (field QC samples), and lab-internal QC (method blanks, laboratory control samples, matrix spikes), which is kept in a separate table and never enters this measure. We chose primary results only because Measure A is meant to describe how much of the environmental data collected is usable. Field QC samples exist to evaluate data quality rather than to characterize the river, so counting them would let the pass rate of QC samples change the completeness of the environmental record. Field QC results are still counted in Measure B (Q26), through the same expected total used in Q23.
 
 ```{r q25}
@@ -791,6 +815,10 @@ MANUAL: discussion of any analyte below the goal (not yet written for this year)
 **26.) Does project meet Completeness Measure B criteria?**
 
 Measure B = Accepted results / planned results, using the same expected total as Q23 (primary plus planned field QC). Only accepted results that were planned count in the numerator, so unplanned extras never raise the figure. The QAPP wording is inverted here too (see `topics/qapp_revision_notes.md`).
+
+$$\text{Measure B (\%)} = 100 \times \frac{\sum \min(\text{accepted},\ \text{planned})}{\sum \text{planned}}$$
+
+The minimum is taken for each planned analyte, site, sample type and season (one cell), so a cell with more accepted results than planned (for example a repeat result) cannot raise the numerator above its planned count. Sums run over the grouping shown (sample type, or analyte and fraction). A row meets the goal when Measure B is at least `goal_b`.
 
 ```{r q26}
 cmb_overall <- planned_cmp |>
@@ -1003,7 +1031,7 @@ if (knitr::is_html_output()) {
       lng = ~sampled_lon, lat = ~sampled_lat, color = "red",
       label = ~paste(monitoring_location_id, "(sampled location)"))
 } else {
-  site_check |> distinct(monitoring_location_id, lat, lon) |> knitr::kable()
+  site_check |> distinct(monitoring_location_id, lat, lon)
 }
 ```
 

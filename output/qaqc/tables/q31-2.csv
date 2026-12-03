@@ -1,0 +1,6 @@
+check,passed
+Organization ID is set,TRUE
+Every registered location in baseline_sites.csv starts with the organization ID,TRUE
+No location ID in the export carries the prefix,TRUE
+No activity ID in the export carries the prefix,TRUE
+Organization ID matches the WQP project record,NA

@@ -1,0 +1,39 @@
+excel_row,site_name,collect_date,parameter,replicate,value_original,value_corrected
+53,Bings Landing,2025-07-23,Specific Conductivity,1,0.0646,64.60000000000001
+54,Bings Landing,2025-07-23,Specific Conductivity,2,0.0646,64.60000000000001
+55,City of Kenai Dock,2025-07-23,Specific Conductivity,1,0.335,335
+56,City of Kenai Dock,2025-07-23,Specific Conductivity,2,0.327,327
+57,Cunningham Park,2025-07-23,Specific Conductivity,1,0.092,92
+58,Cunningham Park,2025-07-23,Specific Conductivity,2,0.092,92
+59,Funny River,2025-07-23,Specific Conductivity,1,0.084,84
+60,Funny River,2025-07-23,Specific Conductivity,2,0.0839,83.9
+61,Jim's Landing,2025-07-23,Specific Conductivity,1,0.0778,77.8
+62,Jim's Landing,2025-07-23,Specific Conductivity,2,0.0777,77.7
+63,Juneau Creek,2025-07-23,Specific Conductivity,1,0.067,67
+64,Juneau Creek,2025-07-23,Specific Conductivity,2,0.067,67
+65,Kenai Lake Bridge,2025-07-23,Specific Conductivity,1,0.0767,76.7
+66,Kenai Lake Bridge,2025-07-23,Specific Conductivity,2,0.0767,76.7
+69,Moose River,2025-07-23,Specific Conductivity,1,0.152,152
+70,Moose River,2025-07-23,Specific Conductivity,2,0.1456,145.6
+71,Morgan's Landing,2025-07-23,Specific Conductivity,1,0.0822,82.19999999999999
+72,Morgan's Landing,2025-07-23,Specific Conductivity,2,0.081,81
+73,Mouth of Killey River,2025-07-23,Specific Conductivity,1,0.0401,40.099999999999994
+74,Mouth of Killey River,2025-07-23,Specific Conductivity,2,0.0397,39.699999999999996
+75,No Name Creek,2025-07-23,Specific Conductivity,1,0.135,135
+76,No Name Creek,2025-07-23,Specific Conductivity,2,0.135,135
+81,Russian River,2025-07-23,Specific Conductivity,1,0.0826,82.60000000000001
+82,Russian River,2025-07-23,Specific Conductivity,2,0.0824,82.4
+83,Skilak Lake Overflow,2025-07-23,Specific Conductivity,1,0.0676,67.6
+84,Skilak Lake Overflow,2025-07-23,Specific Conductivity,2,0.0674,67.4
+85,Slikok Creek,2025-07-23,Specific Conductivity,1,0.1731,173.1
+86,Slikok Creek,2025-07-23,Specific Conductivity,2,0.173,173
+87,Soldotna Bridge,2025-07-23,Specific Conductivity,1,0.0803,80.3
+88,Soldotna Bridge,2025-07-23,Specific Conductivity,2,0.0804,80.4
+89,Soldotna Creek,2025-07-23,Specific Conductivity,1,0.1869,186.9
+90,Soldotna Creek,2025-07-23,Specific Conductivity,2,0.1672,167.2
+91,Swiftwater Park,2025-07-23,Specific Conductivity,1,0.1081,108.10000000000001
+92,Swiftwater Park,2025-07-23,Specific Conductivity,2,0.0811,81.10000000000001
+93,Swiftwater Park-DUP,2025-07-23,Specific Conductivity,1,0.081,81
+94,Swiftwater Park-DUP,2025-07-23,Specific Conductivity,2,0.081,81
+95,Upstream of Dow Island,2025-07-23,Specific Conductivity,1,0.0635,63.5
+96,Upstream of Dow Island,2025-07-23,Specific Conductivity,2,0.0632,63.2

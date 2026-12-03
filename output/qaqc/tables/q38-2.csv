@@ -1,0 +1,64 @@
+characteristic_name,sample_fraction,sample_type,planned,in_dat,in_export,accepted,rejected,dat_vs_export,export_vs_plan
+Arsenic,Dissolved,Primary,24,24,24,24,0,0,0
+Arsenic,Dissolved,Field Duplicate,4,4,4,4,0,0,0
+Arsenic,Dissolved,Field Blank,4,4,4,4,0,0,0
+Benzene,NA,Primary,4,4,4,4,0,0,0
+Benzene,NA,Trip Blank,4,4,4,4,0,0,0
+Cadmium,Dissolved,Primary,24,24,24,24,0,0,0
+Cadmium,Dissolved,Field Duplicate,4,4,4,4,0,0,0
+Cadmium,Dissolved,Field Blank,4,4,4,4,0,0,0
+Calcium,Unfiltered,Primary,44,41,41,41,0,0,-3
+Calcium,Unfiltered,Field Duplicate,4,4,4,4,0,0,0
+Calcium,Unfiltered,Field Blank,4,4,4,4,0,0,0
+Chromium,Dissolved,Primary,24,24,24,24,0,0,0
+Chromium,Dissolved,Field Duplicate,4,4,4,4,0,0,0
+Chromium,Dissolved,Field Blank,4,4,4,4,0,0,0
+Copper,Dissolved,Primary,24,24,24,24,0,0,0
+Copper,Dissolved,Field Duplicate,4,4,4,4,0,0,0
+Copper,Dissolved,Field Blank,4,4,4,4,0,0,0
+Copper,Unfiltered,Primary,24,24,24,24,0,0,0
+Copper,Unfiltered,Field Duplicate,4,4,4,4,0,0,0
+Copper,Unfiltered,Field Blank,4,4,4,4,0,0,0
+Dissolved oxygen (DO),NA,Primary,44,38,38,38,0,0,-6
+Dissolved oxygen (DO),NA,Field Duplicate,4,4,4,4,0,0,0
+Ethylbenzene,NA,Primary,4,4,4,4,0,0,0
+Ethylbenzene,NA,Trip Blank,4,4,4,4,0,0,0
+Fecal Coliform,NA,Primary,44,42,42,42,0,0,-2
+Fecal Coliform,NA,Field Duplicate,4,4,4,4,0,0,0
+Iron,Unfiltered,Primary,24,41,41,41,0,0,17
+Iron,Unfiltered,Field Duplicate,4,4,4,4,0,0,0
+Iron,Unfiltered,Field Blank,4,4,4,4,0,0,0
+Lead,Dissolved,Primary,24,24,24,23,1,0,0
+Lead,Dissolved,Field Duplicate,4,4,4,3,1,0,0
+Lead,Dissolved,Field Blank,4,4,4,4,0,0,0
+Magnesium,Unfiltered,Primary,44,41,41,41,0,0,-3
+Magnesium,Unfiltered,Field Duplicate,4,4,4,4,0,0,0
+Magnesium,Unfiltered,Field Blank,4,4,4,4,0,0,0
+Nitrate + Nitrite,NA,Primary,44,42,42,10,32,0,-2
+Nitrate + Nitrite,NA,Field Duplicate,4,4,4,0,4,0,0
+Phosphorus,NA,Primary,44,42,42,42,0,0,-2
+Phosphorus,NA,Field Duplicate,4,4,4,4,0,0,0
+Specific conductance,NA,Primary,44,41,41,41,0,0,-3
+Specific conductance,NA,Field Duplicate,4,4,4,4,0,0,0
+"Temperature, water",NA,Primary,44,41,41,41,0,0,-3
+"Temperature, water",NA,Field Duplicate,4,4,4,4,0,0,0
+Toluene,NA,Primary,4,4,4,4,0,0,0
+Toluene,NA,Trip Blank,4,4,4,4,0,0,0
+Total suspended solids,NA,Primary,44,42,42,34,8,0,-2
+Total suspended solids,NA,Field Duplicate,4,4,4,0,4,0,0
+Total xylenes,NA,Primary,4,4,4,4,0,0,0
+Total xylenes,NA,Trip Blank,4,4,4,4,0,0,0
+Turbidity,NA,Primary,44,41,41,41,0,0,-3
+Turbidity,NA,Field Duplicate,4,4,4,4,0,0,0
+Zinc,Dissolved,Primary,24,24,24,12,12,0,0
+Zinc,Dissolved,Field Duplicate,4,4,4,2,2,0,0
+Zinc,Dissolved,Field Blank,4,4,4,2,2,0,0
+Zinc,Unfiltered,Primary,24,24,24,11,13,0,0
+Zinc,Unfiltered,Field Duplicate,4,4,4,3,1,0,0
+Zinc,Unfiltered,Field Blank,4,4,4,3,1,0,0
+"m,p-Xylene",NA,Primary,4,4,4,4,0,0,0
+"m,p-Xylene",NA,Trip Blank,4,4,4,4,0,0,0
+o-Xylene,NA,Primary,4,4,4,4,0,0,0
+o-Xylene,NA,Trip Blank,4,4,4,4,0,0,0
+pH,NA,Primary,44,41,41,41,0,0,-3
+pH,NA,Field Duplicate,4,4,4,4,0,0,0

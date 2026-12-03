@@ -1,0 +1,13 @@
+season,sample_type,river_mile,monitoring_location_id,planned,received,status
+spring,Field Duplicate,18,10000018,20,20,collected
+spring,Field Duplicate,22,10000022,20,20,collected
+spring,Field Blank,1.5,10000002,11,11,collected
+spring,Field Blank,19,10000020,11,11,collected
+summer,Field Duplicate,10,10000015,20,20,collected
+summer,Field Duplicate,23,10000023,20,20,collected
+summer,Field Blank,6.5,10000005,11,11,collected
+summer,Field Blank,22,10000022,11,11,collected
+summer,Trip Blank,1.5,10000002,6,6,collected
+summer,Trip Blank,6.5,10000005,6,6,collected
+summer,Trip Blank,40,10000027,6,6,collected
+summer,Trip Blank,43,10000028,6,6,collected

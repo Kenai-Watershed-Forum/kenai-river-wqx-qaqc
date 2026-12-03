@@ -181,3 +181,9 @@ Moved here when AGENTS.md was trimmed (full old file: `archive/AGENTS_2026-12-02
 - Historical data scan pending (2026-11-09): see "Historical data scan" above. Divergence: the report repo keeps its own ingest/format copies in `functions/appendix_a_scripts/` (copies in `other/misc/report_repo_scripts/`); relation to `functions/` here undecided.
 - Report-repo items (tracked in `kenai-river-wqx`): 2021 WQP verification, cache refresh and book render; trend analysis rollout; characteristic name audit (Task 1b); CALM 5-year sample counts (Task 1c); `review_needed` verification in `master_reg_limits.xlsx` (Task 5).
 - Dev tip: purl `qaqc.qmd` to `qaqc_run_tmp.R` (gitignored, `documentation = 1`), source lines before a chunk label to get session objects, delete after.
+
+## Table display (2026-12-03)
+
+- `functions/show_table.R`: `register_table_printing()` (called in the `qaqc.qmd` setup chunk) registers a `knit_print.data.frame` method, so every visible data frame or tibble renders as a flextable with no chunk edits. Each table is saved to `output/qaqc/tables/<chunk label>.csv` (outside `output/report/`, which the Quarto book output-dir clears) and the path is shown under it (a link if `report.github_url` is set).
+- HTML shows full tables. docx replaces tables over `report.docx_max_rows` (40) or `report.docx_max_cols` (10) with a note pointing to the HTML report and the CSV. `_quarto.yml` now has `docx: default`.
+- Values are converted to text (6 significant digits) so flextable cannot round them. Tests: `tests/test_show_table.R`. Not yet rendered in Quarto (HTML probe via `knitr::knit` worked; docx not tested); the `knitr::kable` call in Q28 was removed.

@@ -1,0 +1,28 @@
+lab_name,sample,monitoring_location_id,change
+SWWTP,RM O,10000008,Spelling or spacing normalized
+SWWTP,RM22,10000022,Spelling or spacing normalized
+SWWTP,RM22 DUP,10000022,Spelling or spacing normalized
+SWWTP,RM_1.5,10000002,Underscore read as space
+SWWTP,RM_6.5,10000005,Underscore read as space
+SWWTP,RM_0,10000008,Underscore read as space
+SWWTP,RM_10,10000015,Underscore read as space
+SWWTP,RM 10_DUP,10000015,Underscore read as space
+SWWTP,RM_10.1,10000016,Underscore read as space
+SWWTP,RM_12.5,10000017,Underscore read as space
+SWWTP,RM_18,10000018,Underscore read as space
+SWWTP,RM_19,10000020,Underscore read as space
+SWWTP,RM_21,10000021,Underscore read as space
+SWWTP,RM_22,10000022,Underscore read as space
+SWWTP,RM_23,10000023,Underscore read as space
+SWWTP,RM_23_DUP,10000023,Underscore read as space
+SWWTP,RM_30,10000024,Underscore read as space
+SWWTP,RM_31,10000025,Underscore read as space
+SWWTP,RM_36,10000026,Underscore read as space
+SWWTP,RM_40,10000027,Underscore read as space
+SWWTP,RM_43,10000028,Underscore read as space
+SWWTP,RM_44,10000029,Underscore read as space
+SWWTP,RM_50,10000030,Underscore read as space
+SWWTP,RM_70,10000031,Underscore read as space
+SWWTP,RM_74,10000032,Underscore read as space
+SWWTP,RM_79.5,10000424,Underscore read as space
+SWWTP,RM_82,10000425,Underscore read as space

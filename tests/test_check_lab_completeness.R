@@ -23,16 +23,16 @@ d <- tibble::tribble(
 
 test_that("lab_completeness assigns labs and statuses", {
   out <- lab_completeness(cmp, d)
-  expect_equal(out$status[out$lab_name == "Lab1"], "partial")
-  expect_equal(out$status[out$lab_name == "Lab2"], "complete")
+  expect_equal(out$status[out$source == "Lab1"], "partial")
+  expect_equal(out$status[out$source == "Lab2"], "complete")
   # Gamma has no results; its lab comes from Delta in the same group
   expect_true(all(out$status[out$analyte_group == "Group C"] == "none received"))
-  expect_false("(no lab identified)" %in% out$lab_name)
+  expect_false("(no lab identified)" %in% out$source)
 })
 
 test_that("lab_completeness falls back when no lab can be identified", {
   out <- lab_completeness(cmp, d[d$lab_name != "Lab3", ])
-  expect_true("(no lab identified)" %in% out$lab_name)
+  expect_true("(no lab identified)" %in% out$source)
 })
 
 test_that("lab_partial_sites lists only partly reported site-events", {
@@ -70,4 +70,18 @@ test_that("audit_site_labels flags a river mile that disagrees with the mapped s
   d_id <- mutate(d[1, ], sample = "1")
   expect_true(is.na(audit_site_labels(d_id, ref)$label_rm_agrees))
   expect_equal(out$mapped_site_name[out$sample == "RM 9-Site Two"], "Two")
+})
+
+test_that("field instruments are labelled apart from laboratories", {
+  d2 <- bind_rows(d, tibble::tibble(lab_name = "Meter1", analyte = "Epsilon", result_sample_fraction = "Total",
+    monitoring_location_id = "1", sample = "RM 5-Site One", sample_condition = NA_character_, epa_analysis_id = "M-1"),
+    mutate(d[1, ], epa_analysis_id = "L-1"))
+  cmp2 <- bind_rows(cmp, tibble::tibble(season = "spring", sample_type = "Primary", monitoring_location_id = "1",
+    analyte = "Epsilon", sample_fraction = NA_character_, analyte_group = "Field", planned = 1L, received = 1L))
+  out <- lab_completeness(cmp2, d2, in_situ_methods = "M-1")
+  expect_equal(unique(out$source_type[out$source == "Meter1"]), "Field instrument")
+  expect_equal(unique(out$source_type[out$source == "Lab1"]), "Laboratory")
+  expect_equal(names(out)[1:2], c("source_type", "source"))
+  aud <- audit_site_labels(d2, data.frame(MonitoringLocationIdentifier = "KENAI_WQX-1", location_name = "One", river_mile = "5"), "M-1")
+  expect_equal(unique(aud$source_type[aud$source == "Meter1"]), "Field instrument")
 })

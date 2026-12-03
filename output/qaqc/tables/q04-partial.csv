@@ -1,0 +1,5 @@
+source_type,source,season,monitoring_location_id,sample_type,planned,received,missing_analytes
+Laboratory,SGS,spring,10000425,Primary,4,2,Calcium (Unfiltered); Magnesium (Unfiltered); Total Nitrate/Nitrite-N; Total Phosphorus
+Field instrument,YSI ProQuatro,spring,10000031,Primary,4,3,Dissolved Oxygen; pH; Specific Conductance; Water Temperature
+Field instrument,YSI ProQuatro,spring,10000032,Primary,4,3,Dissolved Oxygen; pH; Specific Conductance; Water Temperature
+Field instrument,YSI ProQuatro,spring,10000424,Primary,4,3,Dissolved Oxygen; pH; Specific Conductance; Water Temperature

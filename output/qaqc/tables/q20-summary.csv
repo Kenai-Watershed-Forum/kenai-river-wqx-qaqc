@@ -1,0 +1,8 @@
+lab_name,qc_group,Fail,Pass,Not evaluable
+SGS,accuracy,6,193,0
+SGS,blank,10,305,0
+SGS,calibration,0,279,0
+SGS,other,0,0,85
+SGS,surrogate,0,36,0
+SWWTP,accuracy,0,0,2
+SWWTP,blank,2,12,0

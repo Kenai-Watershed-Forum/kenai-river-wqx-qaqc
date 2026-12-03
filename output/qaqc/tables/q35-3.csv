@@ -1,0 +1,5 @@
+sample_type,planned,received,suffix,activity_type,rows_in_export
+Primary,724,674,(none),Field Msr/Obs,709
+Field Duplicate,80,80,DUP,Quality Control Field Replicate Msr/Obs,80
+Field Blank,44,44,FB,Quality Control Sample-Field Blank,44
+Trip Blank,24,24,Blank,Quality Control Sample-Trip Blank,24

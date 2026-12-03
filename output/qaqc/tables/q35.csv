@@ -1,0 +1,5 @@
+sample_type,suffix,activity_type
+Primary,(none),Field Msr/Obs
+Field Duplicate,DUP,Quality Control Field Replicate Msr/Obs
+Field Blank,FB,Quality Control Sample-Field Blank
+Trip Blank,Blank,Quality Control Sample-Trip Blank

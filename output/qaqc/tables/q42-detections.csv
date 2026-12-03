@@ -1,0 +1,5 @@
+blank_type,blank_activity_id,blank_location,activity_start_date,characteristic_name,result_sample_fraction,blank_value,blank_unit,blank_condition,blank_limit
+Field blank,KBL_m_01.5-2025-04-30-Zn-FB,10000002,2025-04-30,Zinc,Dissolved,9.2,ug/L,Present Below Quantification Limit,10
+Field blank,KBL_t_19.0-2025-04-30-Zn-FB,10000020,2025-04-30,Zinc,Dissolved,6.74,ug/L,Present Below Quantification Limit,10
+Field blank,KBL_t_19.0-2025-04-30-Zn-FB,10000020,2025-04-30,Zinc,Unfiltered,5.43,ug/L,Present Below Quantification Limit,10
+Field blank,KBL_t_22.0-2025-07-23-Zn-FB,10000022,2025-07-23,Zinc,Dissolved,3.61,ug/L,Present Below Quantification Limit,10

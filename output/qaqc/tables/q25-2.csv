@@ -1,0 +1,27 @@
+analyte,sample_fraction,accepted,collected,measure_a_pct,meets_goal
+Arsenic,Dissolved,24,24,100,TRUE
+Benzene,NA,4,4,100,TRUE
+Cadmium,Dissolved,24,24,100,TRUE
+Calcium,Unfiltered,41,41,100,TRUE
+Chromium,Dissolved,24,24,100,TRUE
+Copper,Dissolved,24,24,100,TRUE
+Copper,Unfiltered,24,24,100,TRUE
+Dissolved Oxygen,NA,38,38,100,TRUE
+Ethylbenzene,NA,4,4,100,TRUE
+Fecal Coliform,NA,42,42,100,TRUE
+Iron,Unfiltered,41,41,100,TRUE
+Lead,Dissolved,23,24,95.8,TRUE
+Magnesium,Unfiltered,41,41,100,TRUE
+P & M -Xylene,NA,4,4,100,TRUE
+Specific Conductance,NA,41,41,100,TRUE
+Toluene,NA,4,4,100,TRUE
+Total Nitrate/Nitrite-N,NA,10,42,23.8,FALSE
+Total Phosphorus,NA,42,42,100,TRUE
+Total suspended solids,NA,34,42,81,FALSE
+Turbidity,NA,41,41,100,TRUE
+Water Temperature,NA,41,41,100,TRUE
+Xylenes (total),NA,4,4,100,TRUE
+Zinc,Dissolved,12,24,50,FALSE
+Zinc,Unfiltered,11,24,45.8,FALSE
+o-Xylene,NA,4,4,100,TRUE
+pH,NA,41,41,100,TRUE

@@ -1,0 +1,21 @@
+season,sample_type,analyte,sample_fraction,missing,river_miles
+spring,Primary,Dissolved Oxygen,NA,6,6.5; 10.1; 50; 70; 74; 79.5
+spring,Primary,Calcium,Unfiltered,3,6.5; 10.1; 82
+spring,Primary,Magnesium,Unfiltered,3,6.5; 10.1; 82
+spring,Primary,Specific Conductance,NA,3,6.5; 10.1; 50
+spring,Primary,Turbidity,NA,3,6.5; 10.1; 50
+spring,Primary,Water Temperature,NA,3,6.5; 10.1; 50
+spring,Primary,pH,NA,3,6.5; 10.1; 50
+spring,Primary,Arsenic,Dissolved,2,6.5; 10.1
+spring,Primary,Cadmium,Dissolved,2,6.5; 10.1
+spring,Primary,Chromium,Dissolved,2,6.5; 10.1
+spring,Primary,Copper,Dissolved,2,6.5; 10.1
+spring,Primary,Copper,Unfiltered,2,6.5; 10.1
+spring,Primary,Fecal Coliform,NA,2,6.5; 10.1
+spring,Primary,Iron,Unfiltered,2,6.5; 10.1
+spring,Primary,Lead,Dissolved,2,6.5; 10.1
+spring,Primary,Total Nitrate/Nitrite-N,NA,2,6.5; 10.1
+spring,Primary,Total Phosphorus,NA,2,6.5; 10.1
+spring,Primary,Total suspended solids,NA,2,6.5; 10.1
+spring,Primary,Zinc,Dissolved,2,6.5; 10.1
+spring,Primary,Zinc,Unfiltered,2,6.5; 10.1

@@ -1,0 +1,4 @@
+check,passed
+Every dat row appears exactly once in the export,TRUE
+"in_dat equals in_export for every Characteristic, fraction and sample type",TRUE
+Every analyte in dat has a WQX Characteristic Name,TRUE

@@ -1,0 +1,21 @@
+characteristic_name,sample_fraction,pairs,limit_pct,pass,fail,not_evaluable,no_criterion
+Arsenic,Dissolved,4,20,0,0,4,0
+Cadmium,Dissolved,4,20,0,0,4,0
+Calcium,Unfiltered,4,20,4,0,0,0
+Chromium,Dissolved,4,20,0,0,4,0
+Copper,Dissolved,4,20,0,0,4,0
+Copper,Unfiltered,4,20,0,0,4,0
+Dissolved oxygen (DO),Total,4,20,0,0,4,0
+Fecal Coliform,None,4,NA,0,0,0,4
+Iron,Unfiltered,4,20,2,0,2,0
+Lead,Dissolved,4,20,0,1,3,0
+Magnesium,Unfiltered,4,20,4,0,0,0
+Nitrate + Nitrite,Total,4,25,0,0,4,0
+Phosphorus,Total,4,25,0,0,4,0
+Specific conductance,Total,4,20,0,0,4,0
+"Temperature, water",Total,4,20,0,0,4,0
+Total suspended solids,Suspended,4,5,0,4,0,0
+Turbidity,Total,4,20,0,0,4,0
+Zinc,Dissolved,4,20,0,0,4,0
+Zinc,Unfiltered,4,20,0,0,4,0
+pH,Total,4,20,0,0,4,0

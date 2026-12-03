@@ -1,7 +1,7 @@
 # ingest_ysi.R
 #
-# Reads the field-meter file (YSI ProQuatro for temperature, conductivity, DO and pH;
-# Hach for turbidity) covering both sampling seasons and returns data that satisfy the
+# Reads the field-meter file (YSI ProQuatro instrument for temperature, conductivity, DO and pH;
+# Hach 2100P turbidimeter for turbidity) covering both sampling seasons and returns data that satisfy the
 # `dat` contract (reference/dat_contract.md).
 #
 # Usage:

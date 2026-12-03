@@ -1,0 +1,6 @@
+check,passed
+All fields filled,TRUE
+Project ID is numeric,TRUE
+QAPP approved is Yes or No,TRUE
+Description is a web address,TRUE
+Project ID and name match the WQP project record,NA

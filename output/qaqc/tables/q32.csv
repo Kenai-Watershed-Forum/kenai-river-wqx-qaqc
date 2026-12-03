@@ -1,0 +1,18 @@
+date_type,date,expected_zone,import_config_zone,consistent
+Activity start,2025-04-30,AKDT,AKDT,TRUE
+Activity start,2025-07-23,AKDT,AKDT,TRUE
+Analysis start,2025-04-30,AKDT,AKDT,TRUE
+Analysis start,2025-05-01,AKDT,AKDT,TRUE
+Analysis start,2025-05-02,AKDT,AKDT,TRUE
+Analysis start,2025-05-07,AKDT,AKDT,TRUE
+Analysis start,2025-05-08,AKDT,AKDT,TRUE
+Analysis start,2025-05-13,AKDT,AKDT,TRUE
+Analysis start,2025-05-14,AKDT,AKDT,TRUE
+Analysis start,2025-07-23,AKDT,AKDT,TRUE
+Analysis start,2025-07-24,AKDT,AKDT,TRUE
+Analysis start,2025-07-25,AKDT,AKDT,TRUE
+Analysis start,2025-07-28,AKDT,AKDT,TRUE
+Analysis start,2025-07-29,AKDT,AKDT,TRUE
+Analysis start,2025-07-30,AKDT,AKDT,TRUE
+Analysis start,2025-07-31,AKDT,AKDT,TRUE
+Analysis start,2025-08-07,AKDT,AKDT,TRUE

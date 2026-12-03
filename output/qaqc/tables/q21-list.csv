@@ -1,0 +1,82 @@
+monitoring_location_id,activity_start_date,activity_type,characteristic_name,result_sample_fraction,result_value,result_unit,qc_fail_reason
+10000020,2025-04-30,Field Msr/Obs,Zinc,Dissolved,22.9,ug/L,Manual flag: primary 22.9 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule
+10000008,2025-04-30,Field Msr/Obs,Zinc,Dissolved,13.2,ug/L,Manual flag: primary 13.2 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule
+10000002,2025-04-30,Field Msr/Obs,Zinc,Dissolved,6.38,ug/L,Manual flag: primary 6.38 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule
+10000002,2025-04-30,Quality Control Sample-Field Blank,Zinc,Dissolved,9.2,ug/L,Manual flag: primary 6.38 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule
+10000015,2025-04-30,Field Msr/Obs,Zinc,Dissolved,9.99,ug/L,Manual flag: primary 9.99 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule
+10000018,2025-04-30,Field Msr/Obs,Zinc,Dissolved,13.1,ug/L,Manual flag: primary 13.1 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule
+10000018,2025-04-30,Quality Control Field Replicate Msr/Obs,Zinc,Dissolved,11.9,ug/L,Manual flag: primary 13.1 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule
+10000020,2025-04-30,Quality Control Sample-Field Blank,Zinc,Dissolved,6.74,ug/L,Manual flag: primary 22.9 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule
+10000022,2025-04-30,Quality Control Field Replicate Msr/Obs,Zinc,Dissolved,10.3,ug/L,Manual flag: primary 9.71 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule
+10000023,2025-04-30,Field Msr/Obs,Zinc,Dissolved,6.33,ug/L,Manual flag: primary 6.33 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule
+10000024,2025-04-30,Field Msr/Obs,Zinc,Dissolved,5.2,ug/L,Manual flag: primary 5.2 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule
+10000025,2025-04-30,Field Msr/Obs,Zinc,Dissolved,7.33,ug/L,Manual flag: primary 7.33 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule
+10000021,2025-04-30,Field Msr/Obs,Zinc,Dissolved,6.62,ug/L,Manual flag: primary 6.62 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule
+10000022,2025-04-30,Field Msr/Obs,Zinc,Dissolved,9.71,ug/L,Manual flag: primary 9.71 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule
+10000017,2025-04-30,Field Msr/Obs,Zinc,Dissolved,18.6,ug/L,Manual flag: primary 18.6 ug/L below 5x field blank (46.00 ug/L); result not distinguishable from blank contamination under 5x rule
+10000020,2025-04-30,Field Msr/Obs,Zinc,Unfiltered,3.84,ug/L,Manual flag: primary 3.84 ug/L below 5x field blank (27.15 ug/L); result not distinguishable from blank contamination under 5x rule
+10000020,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.1,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000022,2025-04-30,Quality Control Field Replicate Msr/Obs,Nitrate + Nitrite,Total,0.077,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000018,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.262,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000018,2025-04-30,Quality Control Field Replicate Msr/Obs,Nitrate + Nitrite,Total,0.222,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank; Lab QC fail (MS Recovery on this sample)"
+10000020,2025-04-30,Quality Control Sample-Field Blank,Zinc,Unfiltered,5.43,ug/L,Manual flag: primary 3.84 ug/L below 5x field blank (27.15 ug/L); result not distinguishable from blank contamination under 5x rule
+10000008,2025-04-30,Field Msr/Obs,Zinc,Unfiltered,9,ug/L,Manual flag: primary 9 ug/L below 5x field blank (27.15 ug/L); result not distinguishable from blank contamination under 5x rule
+10000008,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.066,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000002,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.21,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000015,2025-04-30,Field Msr/Obs,Zinc,Unfiltered,8.41,ug/L,Manual flag: primary 8.41 ug/L below 5x field blank (27.15 ug/L); result not distinguishable from blank contamination under 5x rule
+10000015,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.122,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000021,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.201,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000022,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.0566,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000027,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.383,mg/L,"Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000029,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.431,mg/L,"Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000023,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.239,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000024,2025-04-30,Field Msr/Obs,Zinc,Unfiltered,7.96,ug/L,Manual flag: primary 7.96 ug/L below 5x field blank (27.15 ug/L); result not distinguishable from blank contamination under 5x rule
+10000024,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.123,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000025,2025-04-30,Field Msr/Obs,Zinc,Unfiltered,5.52,ug/L,Manual flag: primary 5.52 ug/L below 5x field blank (27.15 ug/L); result not distinguishable from blank contamination under 5x rule
+10000025,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.192,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000026,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.095,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000028,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.329,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000030,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.282,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000031,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.578,mg/L,"Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000017,2025-04-30,Field Msr/Obs,Zinc,Unfiltered,4.68,ug/L,Manual flag: primary 4.68 ug/L below 5x field blank (27.15 ug/L); result not distinguishable from blank contamination under 5x rule
+10000425,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.48,mg/L,"Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000017,2025-04-30,Field Msr/Obs,Nitrate + Nitrite,Total,0.258,mg/L,"Blank fail (CB 0.068500 mg/L, batch WFI3187): result below 5x blank; Blank fail (MB 0.137000 mg/L, batch WFI3187): result below 5x blank"
+10000015,2025-07-23,Quality Control Field Replicate Msr/Obs,Lead,Dissolved,NA,ug/L,Manual flag: experimental run in draft
+10000015,2025-07-23,Field Msr/Obs,Lead,Dissolved,7.36,ug/L,Manual flag: experimental run in draft
+10000020,2025-07-23,Field Msr/Obs,Zinc,Dissolved,17.1,ug/L,"Manual flag: primary 17.1 ug/L below 5x field blank (18.05 ug/L); close to threshold, judgment call"
+10000008,2025-07-23,Field Msr/Obs,Zinc,Unfiltered,5.19,ug/L,"Blank fail (CB 2.060000 ug/L, batch MMS12783): result below 5x blank; Blank fail (CB 2.240000 ug/L, batch MMS12783): result below 5x blank"
+10000008,2025-07-23,Field Msr/Obs,Nitrate + Nitrite,Total,0.198,mg/L,"Blank fail (MB 0.051200 mg/L, batch WFI3200): result below 5x blank; Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank"
+10000016,2025-07-23,Field Msr/Obs,Zinc,Unfiltered,3.85,ug/L,"Blank fail (CB 2.060000 ug/L, batch MMS12783): result below 5x blank; Blank fail (CB 2.240000 ug/L, batch MMS12783): result below 5x blank"
+10000015,2025-07-23,Field Msr/Obs,Nitrate + Nitrite,Total,0.0532,mg/L,"Blank fail (CB 0.026400 mg/L, batch WFI3200): result below 5x blank; Blank fail (ICB 0.025600 mg/L, batch WFI3200): result below 5x blank; Blank fail (MB 0.051200 mg/L, batch WFI3200): result below 5x blank; Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank; Lab QC fail (MSD Recovery+RPD on this sample)"
+10000015,2025-07-23,Quality Control Field Replicate Msr/Obs,Zinc,Unfiltered,5.94,ug/L,"Blank fail (CB 2.060000 ug/L, batch MMS12783): result below 5x blank; Blank fail (CB 2.240000 ug/L, batch MMS12783): result below 5x blank"
+10000015,2025-07-23,Quality Control Field Replicate Msr/Obs,Nitrate + Nitrite,Total,0.088,mg/L,"Blank fail (CB 0.026400 mg/L, batch WFI3200): result below 5x blank; Blank fail (ICB 0.025600 mg/L, batch WFI3200): result below 5x blank; Blank fail (MB 0.051200 mg/L, batch WFI3200): result below 5x blank; Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank"
+10000018,2025-07-23,Field Msr/Obs,Zinc,Unfiltered,6.64,ug/L,"Blank fail (CB 2.060000 ug/L, batch MMS12783): result below 5x blank; Blank fail (CB 2.240000 ug/L, batch MMS12783): result below 5x blank"
+10000021,2025-07-23,Field Msr/Obs,Zinc,Unfiltered,3.81,ug/L,"Blank fail (CB 2.060000 ug/L, batch MMS12783): result below 5x blank; Blank fail (CB 2.240000 ug/L, batch MMS12783): result below 5x blank"
+10000022,2025-07-23,Field Msr/Obs,Nitrate + Nitrite,Total,0.112,mg/L,"Blank fail (CB 0.026400 mg/L, batch WFI3200): result below 5x blank; Blank fail (ICB 0.025600 mg/L, batch WFI3200): result below 5x blank; Blank fail (MB 0.051200 mg/L, batch WFI3200): result below 5x blank; Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank"
+10000023,2025-07-23,Field Msr/Obs,Zinc,Unfiltered,3.36,ug/L,"Blank fail (CB 2.060000 ug/L, batch MMS12783): result below 5x blank; Blank fail (CB 2.240000 ug/L, batch MMS12783): result below 5x blank"
+10000024,2025-07-23,Field Msr/Obs,Nitrate + Nitrite,Total,0.14,mg/L,"Blank fail (MB 0.051200 mg/L, batch WFI3200): result below 5x blank; Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank"
+10000025,2025-07-23,Field Msr/Obs,Zinc,Unfiltered,3.91,ug/L,"Blank fail (CB 2.060000 ug/L, batch MMS12783): result below 5x blank; Blank fail (CB 2.240000 ug/L, batch MMS12783): result below 5x blank"
+10000005,2025-07-23,Field Msr/Obs,Zinc,Unfiltered,5.97,ug/L,"Blank fail (CB 2.060000 ug/L, batch MMS12783): result below 5x blank; Blank fail (CB 2.240000 ug/L, batch MMS12783): result below 5x blank"
+10000002,2025-07-23,Field Msr/Obs,Nitrate + Nitrite,Total,0.245,mg/L,"Blank fail (MB 0.051200 mg/L, batch WFI3200): result below 5x blank; Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank"
+10000023,2025-07-23,Field Msr/Obs,Nitrate + Nitrite,Total,0.375,mg/L,"Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank"
+10000023,2025-07-23,Quality Control Field Replicate Msr/Obs,Nitrate + Nitrite,Total,0.32,mg/L,"Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank"
+10000026,2025-07-23,Field Msr/Obs,Nitrate + Nitrite,Total,0.304,mg/L,"Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank"
+10000025,2025-07-23,Field Msr/Obs,Nitrate + Nitrite,Total,0.299,mg/L,"Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank"
+10000027,2025-07-23,Field Msr/Obs,Nitrate + Nitrite,Total,0.322,mg/L,"Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank"
+10000028,2025-07-23,Field Msr/Obs,Nitrate + Nitrite,Total,0.329,mg/L,"Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank"
+10000030,2025-07-23,Field Msr/Obs,Nitrate + Nitrite,Total,0.356,mg/L,"Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank"
+10000005,2025-07-23,Field Msr/Obs,Nitrate + Nitrite,Total,0.392,mg/L,"Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank"
+10000031,2025-07-23,Field Msr/Obs,Nitrate + Nitrite,Total,0.477,mg/L,"Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank"
+10000029,2025-07-23,Field Msr/Obs,Nitrate + Nitrite,Total,0.244,mg/L,"Blank fail (MB 0.051200 mg/L, batch WFI3200): result below 5x blank; Blank fail (CB 0.239000 mg/L, batch WFI3200): result below 5x blank"
+10000018,2025-04-30,Field Msr/Obs,Total suspended solids,Suspended,1.333333,mg/L,"Blank fail (MB 0.333333 mg/L, batch SWWTP-2540-D-spring): result below 5x blank; Field duplicate RPD fail (QAPP v3): 136.0% exceeds 5%"
+10000018,2025-04-30,Quality Control Field Replicate Msr/Obs,Total suspended solids,Suspended,7,mg/L,Field duplicate RPD fail (QAPP v3): 136.0% exceeds 5%
+10000022,2025-04-30,Field Msr/Obs,Total suspended solids,Suspended,7.333333,mg/L,Field duplicate RPD fail (QAPP v3): 20.4% exceeds 5%
+10000022,2025-04-30,Quality Control Field Replicate Msr/Obs,Total suspended solids,Suspended,9,mg/L,Field duplicate RPD fail (QAPP v3): 20.4% exceeds 5%
+10000028,2025-04-30,Field Msr/Obs,Total suspended solids,Suspended,0.666667,mg/L,"Blank fail (MB 0.333333 mg/L, batch SWWTP-2540-D-spring): result below 5x blank"
+10000031,2025-04-30,Field Msr/Obs,Total suspended solids,Suspended,0.6,mg/L,"Blank fail (MB 0.333333 mg/L, batch SWWTP-2540-D-spring): result below 5x blank"
+10000032,2025-04-30,Field Msr/Obs,Total suspended solids,Suspended,0.666667,mg/L,"Blank fail (MB 0.333333 mg/L, batch SWWTP-2540-D-spring): result below 5x blank"
+10000424,2025-04-30,Field Msr/Obs,Total suspended solids,Suspended,0.666667,mg/L,"Blank fail (MB 0.333333 mg/L, batch SWWTP-2540-D-spring): result below 5x blank"
+10000015,2025-07-23,Field Msr/Obs,Total suspended solids,Suspended,8,mg/L,Field duplicate RPD fail (QAPP v3): 22.2% exceeds 5%
+10000015,2025-07-23,Quality Control Field Replicate Msr/Obs,Total suspended solids,Suspended,10,mg/L,Field duplicate RPD fail (QAPP v3): 22.2% exceeds 5%
+10000023,2025-07-23,Field Msr/Obs,Total suspended solids,Suspended,11,mg/L,Field duplicate RPD fail (QAPP v3): 67.9% exceeds 5%
+10000023,2025-07-23,Quality Control Field Replicate Msr/Obs,Total suspended solids,Suspended,22.3,mg/L,Field duplicate RPD fail (QAPP v3): 67.9% exceeds 5%

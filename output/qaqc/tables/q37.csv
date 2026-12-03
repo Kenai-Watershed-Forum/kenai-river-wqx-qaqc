@@ -1,0 +1,7 @@
+check,passed
+Configured relative depth is in the WQX Relative Depth list,TRUE
+Relative depth is filled in on every Water row,TRUE
+Every row has the configured relative depth,TRUE
+Depth is a positive number and the unit is a WQX unit code on every row,TRUE
+Every row has the configured depth and unit,TRUE
+Top and Bottom depth are blank,TRUE

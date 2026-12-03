@@ -1,0 +1,13 @@
+monitoring_location_id,activity_start_date,characteristic_name,sample_fraction,result_orig,result_rep,loq,rpd_pct,threshold,qapp_v3,adec_2026,needs_decision
+10000015,2025-07-23,Arsenic,Dissolved,6.35,6,5,5.668016194331979,20,Not evaluable,Pass,FALSE
+10000015,2025-07-23,Lead,Dissolved,7.36,0,2,200,20,Fail,Fail,TRUE
+10000015,2025-07-23,Phosphorus,Total,0.0656,0.0643,0.04,2.0015396458814614,25,Not evaluable,Pass,FALSE
+10000015,2025-07-23,Total suspended solids,Suspended,8,10,1,22.22222222222222,5,Fail,Fail,FALSE
+10000018,2025-04-30,Nitrate + Nitrite,Total,0.262,0.222,0.2,16.528925619834713,25,Not evaluable,Pass,FALSE
+10000018,2025-04-30,Total suspended solids,Suspended,1.333333,7,1,136.00001344000054,5,Fail,Fail,FALSE
+10000018,2025-04-30,Zinc,Dissolved,13.1,11.9,10,9.599999999999994,20,Not evaluable,Pass,FALSE
+10000022,2025-04-30,Arsenic,Dissolved,5.24,5.51,5,5.02325581395348,20,Not evaluable,Pass,FALSE
+10000022,2025-04-30,Phosphorus,Total,0.0702,0.0733,0.04,4.320557491289206,25,Not evaluable,Pass,FALSE
+10000022,2025-04-30,Total suspended solids,Suspended,7.333333,9,1,20.408167763432,5,Fail,Fail,FALSE
+10000023,2025-07-23,Nitrate + Nitrite,Total,0.375,0.32,0.2,15.827338129496399,25,Not evaluable,Pass,FALSE
+10000023,2025-07-23,Total suspended solids,Suspended,11,22.3,1,67.86786786786789,5,Fail,Fail,FALSE

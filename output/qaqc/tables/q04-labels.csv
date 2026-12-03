@@ -1,0 +1,152 @@
+source_type,source,sample,monitoring_location_id,mapped_site_name,results,sample_conditions,label_rm_agrees
+Field instrument,Hach,10000002,10000002,Kenai River - River Mile 1.5,2,,NA
+Field instrument,Hach,10000005,10000005,Kenai River - Cunningham Park,1,,NA
+Field instrument,Hach,10000008,10000008,"Kenai River - River Mile 0 - ""No Name"" Creek",2,,NA
+Field instrument,Hach,10000015,10000015,Kenai River - River Mile 10 - Beaver Creek,3,Field Duplicate,NA
+Field instrument,Hach,10000016,10000016,Kenai River - River Mile 10.1,1,,NA
+Field instrument,Hach,10000017,10000017,Kenai River - The Pillars Park,2,,NA
+Field instrument,Hach,10000018,10000018,Kenai River - River Mile 18,3,Field Duplicate,NA
+Field instrument,Hach,10000020,10000020,Kenai River - River Mile 19 - Slikok Creek,2,,NA
+Field instrument,Hach,10000021,10000021,Kenai River - River Mile 21,2,,NA
+Field instrument,Hach,10000022,10000022,Kenai River - River Mile 22 - Soldotna Creek,3,Field Duplicate,NA
+Field instrument,Hach,10000023,10000023,Kenai River - River Mile 23,3,Field Duplicate,NA
+Field instrument,Hach,10000024,10000024,Kenai River - River Mile 30 - Funny River,2,,NA
+Field instrument,Hach,10000025,10000025,Kenai River - River Mile 31,2,,NA
+Field instrument,Hach,10000026,10000026,Kenai River - River Mile 36 - Moose River,2,,NA
+Field instrument,Hach,10000027,10000027,Kenai River - River Mile 40,2,,NA
+Field instrument,Hach,10000028,10000028,Kenai River - River Mile 43,2,,NA
+Field instrument,Hach,10000029,10000029,Kenai River - River Mile 44 - Killey River,2,,NA
+Field instrument,Hach,10000030,10000030,Kenai River - River Mile 50 - Skilak Lake Outflow,1,,NA
+Field instrument,Hach,10000031,10000031,Kenai River - River Mile 70 - Jim's Landing,2,,NA
+Field instrument,Hach,10000032,10000032,Kenai River - River Mile 74 - Russian River,2,,NA
+Field instrument,Hach,10000424,10000424,Kenai River Juneau Creek,2,,NA
+Field instrument,Hach,10000425,10000425,Kenai River Mile 82 - Kenai Lake Bridge,2,,NA
+Laboratory,SGS,RM 1.5 -Kenai City Dock,10000002,Kenai River - River Mile 1.5,13,,TRUE
+Laboratory,SGS,RM 1.5-Kenai City Dock-Field B,10000002,Kenai River - River Mile 1.5,11,Field Blank,TRUE
+Laboratory,SGS,RM1.5&6.5 trip blank,10000002,Kenai River - River Mile 1.5,6,Trip Blank,TRUE
+Laboratory,SGS,RM1.5-Kenai City Dock,10000002,Kenai River - River Mile 1.5,19,,TRUE
+Laboratory,SGS,RM1.5&6.5 trip blank,10000005,Kenai River - Cunningham Park,6,Trip Blank,TRUE
+Laboratory,SGS,RM6.5-Cunningham Park,10000005,Kenai River - Cunningham Park,19,,TRUE
+Laboratory,SGS,RM6.5-Cunningham Park-field bl,10000005,Kenai River - Cunningham Park,11,Field Blank,TRUE
+Laboratory,SGS,RM 0-No Name Creek,10000008,"Kenai River - River Mile 0 - ""No Name"" Creek",13,,TRUE
+Laboratory,SGS,RM0-No Name Creek,10000008,"Kenai River - River Mile 0 - ""No Name"" Creek",13,,TRUE
+Laboratory,SGS,RM 10-Beaver Creek,10000015,Kenai River - River Mile 10 - Beaver Creek,13,,TRUE
+Laboratory,SGS,RM10-Beaver Creek,10000015,Kenai River - River Mile 10 - Beaver Creek,13,,TRUE
+Laboratory,SGS,RM10-Beaver Creek-DUP,10000015,Kenai River - River Mile 10 - Beaver Creek,13,Field Duplicate,TRUE
+Laboratory,SGS,RM10.1-Kenai River,10000016,Kenai River - River Mile 10.1,13,,TRUE
+Laboratory,SGS,RM12.5-Pillars,10000017,Kenai River - The Pillars Park,26,,TRUE
+Laboratory,SGS,RM 18-Poacher's Cove,10000018,Kenai River - River Mile 18,13,,TRUE
+Laboratory,SGS,RM 18-Poacher's Cove-DUP,10000018,Kenai River - River Mile 18,13,Field Duplicate,TRUE
+Laboratory,SGS,RM18-Poacher's Cove,10000018,Kenai River - River Mile 18,13,,TRUE
+Laboratory,SGS,RM  19-Slikok Creek,10000020,Kenai River - River Mile 19 - Slikok Creek,13,,TRUE
+Laboratory,SGS,RM 19-Slikok Creek-Field Blank,10000020,Kenai River - River Mile 19 - Slikok Creek,11,Field Blank,TRUE
+Laboratory,SGS,RM19-Slikok Creek,10000020,Kenai River - River Mile 19 - Slikok Creek,13,,TRUE
+Laboratory,SGS,RM 21-Soldotna Bridge,10000021,Kenai River - River Mile 21,13,,TRUE
+Laboratory,SGS,RM21-Soldotna Bridge,10000021,Kenai River - River Mile 21,13,,TRUE
+Laboratory,SGS,RM  22- Soldotna Creek-DUP,10000022,Kenai River - River Mile 22 - Soldotna Creek,7,Field Duplicate,TRUE
+Laboratory,SGS,RM 22-Soldotna Creek,10000022,Kenai River - River Mile 22 - Soldotna Creek,13,,TRUE
+Laboratory,SGS,RM 22-Soldotna Creek-DUP,10000022,Kenai River - River Mile 22 - Soldotna Creek,6,Field Duplicate,TRUE
+Laboratory,SGS,RM22-Soldotna Creek,10000022,Kenai River - River Mile 22 - Soldotna Creek,13,,TRUE
+Laboratory,SGS,RM22-Soldotna Creek-field blan,10000022,Kenai River - River Mile 22 - Soldotna Creek,11,Field Blank,TRUE
+Laboratory,SGS,RM 23-Swiftwater Park,10000023,Kenai River - River Mile 23,13,,TRUE
+Laboratory,SGS,RM23-Swiftwater Park,10000023,Kenai River - River Mile 23,13,,TRUE
+Laboratory,SGS,RM23-Swiftwater-DUP,10000023,Kenai River - River Mile 23,13,Field Duplicate,TRUE
+Laboratory,SGS,RM 30-Funny River,10000024,Kenai River - River Mile 30 - Funny River,13,,TRUE
+Laboratory,SGS,RM30-Funny River,10000024,Kenai River - River Mile 30 - Funny River,13,,TRUE
+Laboratory,SGS,RM 31-Morgan's Landing,10000025,Kenai River - River Mile 31,13,,TRUE
+Laboratory,SGS,RM31-Morgan's Landing,10000025,Kenai River - River Mile 31,13,,TRUE
+Laboratory,SGS,RM 36-Moose River,10000026,Kenai River - River Mile 36 - Moose River,5,,TRUE
+Laboratory,SGS,RM36-Moose River,10000026,Kenai River - River Mile 36 - Moose River,5,,TRUE
+Laboratory,SGS,RM 40-Bing's Landing,10000027,Kenai River - River Mile 40,5,,TRUE
+Laboratory,SGS,RM40&43 trip blank,10000027,Kenai River - River Mile 40,6,Trip Blank,TRUE
+Laboratory,SGS,RM40-Bing's Landing,10000027,Kenai River - River Mile 40,11,,TRUE
+Laboratory,SGS,RM 43-Upstream of Dow Island,10000028,Kenai River - River Mile 43,5,,TRUE
+Laboratory,SGS,RM40&43 trip blank,10000028,Kenai River - River Mile 43,6,Trip Blank,TRUE
+Laboratory,SGS,Rm43-Upstream of Dow Island,10000028,Kenai River - River Mile 43,11,,NA
+Laboratory,SGS,RM 44-Mouth of Killey River,10000029,Kenai River - River Mile 44 - Killey River,5,,TRUE
+Laboratory,SGS,RM44-Mouth of Killey River,10000029,Kenai River - River Mile 44 - Killey River,5,,TRUE
+Laboratory,SGS,RM 50-Skilak Lake Outflow,10000030,Kenai River - River Mile 50 - Skilak Lake Outflow,5,,TRUE
+Laboratory,SGS,RM50-Skilak Lake Outflow,10000030,Kenai River - River Mile 50 - Skilak Lake Outflow,5,,TRUE
+Laboratory,SGS,RM 70-Jim's Landing,10000031,Kenai River - River Mile 70 - Jim's Landing,5,,TRUE
+Laboratory,SGS,RM70-Jim's Landing,10000031,Kenai River - River Mile 70 - Jim's Landing,5,,TRUE
+Laboratory,SGS,RM 74- Russian River,10000032,Kenai River - River Mile 74 - Russian River,5,,TRUE
+Laboratory,SGS,RM74-Russian River,10000032,Kenai River - River Mile 74 - Russian River,5,,TRUE
+Laboratory,SGS,RM 79.5-Juneau Creek,10000424,Kenai River Juneau Creek,5,,TRUE
+Laboratory,SGS,RM79.5-Juneau Creek,10000424,Kenai River Juneau Creek,5,,TRUE
+Laboratory,SGS,RM 82-Kenai Lake Bridge,10000425,Kenai River Mile 82 - Kenai Lake Bridge,2,,TRUE
+Laboratory,SGS,RM82-Kenai Lake Bridge,10000425,Kenai River Mile 82 - Kenai Lake Bridge,5,,TRUE
+Laboratory,SWWTP,RM 1.5,10000002,Kenai River - River Mile 1.5,3,,TRUE
+Laboratory,SWWTP,RM_1.5,10000002,Kenai River - River Mile 1.5,1,,NA
+Laboratory,SWWTP,RM 6.5,10000005,Kenai River - Cunningham Park,1,,TRUE
+Laboratory,SWWTP,RM_6.5,10000005,Kenai River - Cunningham Park,1,,NA
+Laboratory,SWWTP,RM 0,10000008,"Kenai River - River Mile 0 - ""No Name"" Creek",2,,TRUE
+Laboratory,SWWTP,RM O,10000008,"Kenai River - River Mile 0 - ""No Name"" Creek",1,,NA
+Laboratory,SWWTP,RM_0,10000008,"Kenai River - River Mile 0 - ""No Name"" Creek",1,,NA
+Laboratory,SWWTP,RM 10,10000015,Kenai River - River Mile 10 - Beaver Creek,3,,TRUE
+Laboratory,SWWTP,RM 10 DUP,10000015,Kenai River - River Mile 10 - Beaver Creek,1,Field Duplicate,TRUE
+Laboratory,SWWTP,RM 10_DUP,10000015,Kenai River - River Mile 10 - Beaver Creek,1,Field Duplicate,TRUE
+Laboratory,SWWTP,RM_10,10000015,Kenai River - River Mile 10 - Beaver Creek,1,,NA
+Laboratory,SWWTP,RM 10.1,10000016,Kenai River - River Mile 10.1,1,,TRUE
+Laboratory,SWWTP,RM_10.1,10000016,Kenai River - River Mile 10.1,1,,NA
+Laboratory,SWWTP,RM 12.5,10000017,Kenai River - The Pillars Park,3,,TRUE
+Laboratory,SWWTP,RM_12.5,10000017,Kenai River - The Pillars Park,1,,NA
+Laboratory,SWWTP,RM 18,10000018,Kenai River - River Mile 18,3,,TRUE
+Laboratory,SWWTP,RM 18 DUP,10000018,Kenai River - River Mile 18,2,Field Duplicate,TRUE
+Laboratory,SWWTP,RM_18,10000018,Kenai River - River Mile 18,1,,NA
+Laboratory,SWWTP,RM 19,10000020,Kenai River - River Mile 19 - Slikok Creek,3,,TRUE
+Laboratory,SWWTP,RM_19,10000020,Kenai River - River Mile 19 - Slikok Creek,1,,NA
+Laboratory,SWWTP,RM 21,10000021,Kenai River - River Mile 21,3,,TRUE
+Laboratory,SWWTP,RM_21,10000021,Kenai River - River Mile 21,1,,NA
+Laboratory,SWWTP,RM 22,10000022,Kenai River - River Mile 22 - Soldotna Creek,2,,TRUE
+Laboratory,SWWTP,RM 22 DUP,10000022,Kenai River - River Mile 22 - Soldotna Creek,1,Field Duplicate,TRUE
+Laboratory,SWWTP,RM22,10000022,Kenai River - River Mile 22 - Soldotna Creek,1,,TRUE
+Laboratory,SWWTP,RM22 DUP,10000022,Kenai River - River Mile 22 - Soldotna Creek,1,Field Duplicate,TRUE
+Laboratory,SWWTP,RM_22,10000022,Kenai River - River Mile 22 - Soldotna Creek,1,,NA
+Laboratory,SWWTP,RM 23,10000023,Kenai River - River Mile 23,3,,TRUE
+Laboratory,SWWTP,RM 23 DUP,10000023,Kenai River - River Mile 23,1,Field Duplicate,TRUE
+Laboratory,SWWTP,RM_23,10000023,Kenai River - River Mile 23,1,,NA
+Laboratory,SWWTP,RM_23_DUP,10000023,Kenai River - River Mile 23,1,Field Duplicate,NA
+Laboratory,SWWTP,RM 30,10000024,Kenai River - River Mile 30 - Funny River,3,,TRUE
+Laboratory,SWWTP,RM_30,10000024,Kenai River - River Mile 30 - Funny River,1,,NA
+Laboratory,SWWTP,RM 31,10000025,Kenai River - River Mile 31,3,,TRUE
+Laboratory,SWWTP,RM_31,10000025,Kenai River - River Mile 31,1,,NA
+Laboratory,SWWTP,RM 36,10000026,Kenai River - River Mile 36 - Moose River,3,,TRUE
+Laboratory,SWWTP,RM_36,10000026,Kenai River - River Mile 36 - Moose River,1,,NA
+Laboratory,SWWTP,RM 40,10000027,Kenai River - River Mile 40,3,,TRUE
+Laboratory,SWWTP,RM_40,10000027,Kenai River - River Mile 40,1,,NA
+Laboratory,SWWTP,RM 43,10000028,Kenai River - River Mile 43,3,,TRUE
+Laboratory,SWWTP,RM_43,10000028,Kenai River - River Mile 43,1,,NA
+Laboratory,SWWTP,RM 44,10000029,Kenai River - River Mile 44 - Killey River,3,,TRUE
+Laboratory,SWWTP,RM_44,10000029,Kenai River - River Mile 44 - Killey River,1,,NA
+Laboratory,SWWTP,RM 50,10000030,Kenai River - River Mile 50 - Skilak Lake Outflow,3,,TRUE
+Laboratory,SWWTP,RM_50,10000030,Kenai River - River Mile 50 - Skilak Lake Outflow,1,,NA
+Laboratory,SWWTP,RM 70,10000031,Kenai River - River Mile 70 - Jim's Landing,3,,TRUE
+Laboratory,SWWTP,RM_70,10000031,Kenai River - River Mile 70 - Jim's Landing,1,,NA
+Laboratory,SWWTP,RM 74,10000032,Kenai River - River Mile 74 - Russian River,3,,TRUE
+Laboratory,SWWTP,RM_74,10000032,Kenai River - River Mile 74 - Russian River,1,,NA
+Laboratory,SWWTP,RM 79.5,10000424,Kenai River Juneau Creek,3,,TRUE
+Laboratory,SWWTP,RM_79.5,10000424,Kenai River Juneau Creek,1,,NA
+Laboratory,SWWTP,RM 82,10000425,Kenai River Mile 82 - Kenai Lake Bridge,3,,TRUE
+Laboratory,SWWTP,RM_82,10000425,Kenai River Mile 82 - Kenai Lake Bridge,1,,NA
+Field instrument,YSI ProQuatro,10000002,10000002,Kenai River - River Mile 1.5,8,,NA
+Field instrument,YSI ProQuatro,10000005,10000005,Kenai River - Cunningham Park,4,,NA
+Field instrument,YSI ProQuatro,10000008,10000008,"Kenai River - River Mile 0 - ""No Name"" Creek",8,,NA
+Field instrument,YSI ProQuatro,10000015,10000015,Kenai River - River Mile 10 - Beaver Creek,12,Field Duplicate,NA
+Field instrument,YSI ProQuatro,10000016,10000016,Kenai River - River Mile 10.1,4,,NA
+Field instrument,YSI ProQuatro,10000017,10000017,Kenai River - The Pillars Park,8,,NA
+Field instrument,YSI ProQuatro,10000018,10000018,Kenai River - River Mile 18,12,Field Duplicate,NA
+Field instrument,YSI ProQuatro,10000020,10000020,Kenai River - River Mile 19 - Slikok Creek,8,,NA
+Field instrument,YSI ProQuatro,10000021,10000021,Kenai River - River Mile 21,8,,NA
+Field instrument,YSI ProQuatro,10000022,10000022,Kenai River - River Mile 22 - Soldotna Creek,12,Field Duplicate,NA
+Field instrument,YSI ProQuatro,10000023,10000023,Kenai River - River Mile 23,12,Field Duplicate,NA
+Field instrument,YSI ProQuatro,10000024,10000024,Kenai River - River Mile 30 - Funny River,8,,NA
+Field instrument,YSI ProQuatro,10000025,10000025,Kenai River - River Mile 31,8,,NA
+Field instrument,YSI ProQuatro,10000026,10000026,Kenai River - River Mile 36 - Moose River,8,,NA
+Field instrument,YSI ProQuatro,10000027,10000027,Kenai River - River Mile 40,8,,NA
+Field instrument,YSI ProQuatro,10000028,10000028,Kenai River - River Mile 43,8,,NA
+Field instrument,YSI ProQuatro,10000029,10000029,Kenai River - River Mile 44 - Killey River,8,,NA
+Field instrument,YSI ProQuatro,10000030,10000030,Kenai River - River Mile 50 - Skilak Lake Outflow,4,,NA
+Field instrument,YSI ProQuatro,10000031,10000031,Kenai River - River Mile 70 - Jim's Landing,7,,NA
+Field instrument,YSI ProQuatro,10000032,10000032,Kenai River - River Mile 74 - Russian River,7,,NA
+Field instrument,YSI ProQuatro,10000424,10000424,Kenai River Juneau Creek,7,,NA
+Field instrument,YSI ProQuatro,10000425,10000425,Kenai River Mile 82 - Kenai Lake Bridge,8,,NA

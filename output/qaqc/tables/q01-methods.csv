@@ -1,0 +1,27 @@
+analyte,result_sample_fraction,analytical_method,lab_name,results,analytical_method_raw,qapp_method,status
+Benzene,Volatile,SW8260D,SGS,8,SW8260D,EPA 602 by GC/PID or EPA 624,differs from QAPP
+Calcium,Unfiltered,200.8,SGS,49,EP200.8,EPA 200.7,differs from QAPP
+Dissolved Oxygen,Total,360.1,YSI ProQuatro,42,360.1,SM 4500 O C-2000 (Micro Winkler) or ASTM D888-09 (A) (LDO probe),differs from QAPP
+Ethylbenzene,Volatile,SW8260D,SGS,8,SW8260D,EPA 602 by GC/PID or EPA 624,differs from QAPP
+Iron,Unfiltered,200.8,SGS,49,EP200.8,EPA 200.7,differs from QAPP
+Magnesium,Unfiltered,200.8,SGS,49,EP200.8,EPA 200.7,differs from QAPP
+P & M -Xylene,Volatile,SW8260D,SGS,8,SW8260D,EPA 602 by GC/PID or EPA 624,differs from QAPP
+Toluene,Volatile,SW8260D,SGS,8,SW8260D,EPA 602 by GC/PID or EPA 624,differs from QAPP
+Water Temperature,Total,170.1,YSI ProQuatro,45,170.1,SM 2550 B-2000,differs from QAPP
+Xylenes (total),Volatile,SW8260D,SGS,8,SW8260D,EPA 602 by GC/PID,differs from QAPP
+o-Xylene,Volatile,SW8260D,SGS,8,SW8260D,EPA 602 by GC/PID or EPA 624,differs from QAPP
+pH,Total,150.1,YSI ProQuatro,45,150.1,SM H+ B-2000 (Hydrolab pH probe),differs from QAPP
+Copper,Unfiltered,200.8,SGS,32,EP200.8,NA,not in QAPP table
+Zinc,Unfiltered,200.8,SGS,32,EP200.8,NA,not in QAPP table
+Arsenic,Dissolved,200.8,SGS,32,EP200.8,EPA 200.8,matches QAPP
+Cadmium,Dissolved,200.8,SGS,32,EP200.8,EPA 200.8,matches QAPP
+Chromium,Dissolved,200.8,SGS,32,EP200.8,EPA 200.8,matches QAPP
+Copper,Dissolved,200.8,SGS,32,EP200.8,EPA 200.8,matches QAPP
+Fecal Coliform,None,9222D,SWWTP,46,9222D,SM 9222D-1997 membrane filtration,matches QAPP
+Lead,Dissolved,200.8,SGS,32,EP200.8,EPA 200.8,matches QAPP
+Specific Conductance,Total,120.1,YSI ProQuatro,45,120.1,EPA 120.1 (Hydrolab probe),matches QAPP
+Total Nitrate/Nitrite-N,Total,SM21 4500NO3-F,SGS,46,SM21 4500NO3-F,SM21 4500-NO3-F,matches QAPP
+Total Phosphorus,Total,"SM21 4500P-B,E",SGS,46,"SM21 4500P-B,E","SM21 4500-P-B,E",matches QAPP
+Total suspended solids,Suspended,2540-D,SWWTP,46,2540-D,SM21-2540-+D,matches QAPP
+Turbidity,Total,180.1,Hach,45,180.1,ISO 7027 (probe) or EPA 180.1 Rev 2.0 (Hach 2100 P),matches QAPP
+Zinc,Dissolved,200.8,SGS,32,EP200.8,EPA 200.8,matches QAPP

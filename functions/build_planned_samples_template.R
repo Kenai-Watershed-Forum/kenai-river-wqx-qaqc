@@ -57,7 +57,7 @@ build_planned_samples_template <- function(
     "Field parameters",      "Specific Conductance",    NA,               "YSI ProQuatro",
     "Field parameters",      "Dissolved Oxygen",        NA,               "YSI ProQuatro",
     "Field parameters",      "pH",                      NA,               "YSI ProQuatro",
-    "Turbidity",             "Turbidity",               NA,               "Hach turbidimeter"
+    "Turbidity",             "Turbidity",               NA,               "Hach 2100P turbidimeter"
   )
 
   known <- utils::read.csv(here::here("reference/wqx_templates/analytes_list_manual_edit.csv"))$analyte

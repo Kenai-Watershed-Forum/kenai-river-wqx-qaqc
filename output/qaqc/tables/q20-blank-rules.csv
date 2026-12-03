@@ -1,0 +1,6 @@
+lab_name,blank_qapp,blank_adec,n
+SGS,Fail,Fail,1
+SGS,Fail,Pass,9
+SGS,Pass,Pass,305
+SWWTP,Fail,Pass,2
+SWWTP,Pass,Pass,12

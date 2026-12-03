@@ -1,0 +1,4 @@
+check,passed
+Every Activity Type is in the WQX Activity Type list,TRUE
+Every Activity ID suffix has the Activity Type that goes with it,TRUE
+No Activity ID has more than one Activity Type,TRUE

@@ -1,0 +1,5 @@
+check,passed
+Configured media name is in the WQX Activity Media list,TRUE
+Every export row has a valid Activity Media Name,TRUE
+Every export row has the configured media name,TRUE
+Every Characteristic Name is an accepted WQX name,TRUE

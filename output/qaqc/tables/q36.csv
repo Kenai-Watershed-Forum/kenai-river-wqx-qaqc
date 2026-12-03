@@ -1,0 +1,5 @@
+check,passed
+Configured subdivision is in the WQX Activity Media Subdivision list,TRUE
+Every export row has a valid Activity Media Subdivision Name,TRUE
+Every export row has the configured subdivision,TRUE
+Subdivision is filled in whenever media is Water,TRUE

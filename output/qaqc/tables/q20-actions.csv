@@ -1,0 +1,19 @@
+sample_type,qc_group,qc_check,analyte,analytical_method,sample_id,anl_batch,prp_batch,scope,n_matched,n_rejected
+CB,blank,Blank,NA,SM21 4500NO3-F,CB for HBN 1911780 (WFI/3187),WFI3187,NA,blank,0,0
+CB,blank,Blank,Total Nitrate/Nitrite-N,SM21 4500NO3-F,CB for HBN 1911780 (WFI/3187),WFI3187,NA,blank,22,16
+MB,blank,Blank,NA,SM21 4500NO3-F,MB for HBN 1911780 (WFI/3187),WFI3187,NA,blank,0,0
+MB,blank,Blank,Total Nitrate/Nitrite-N,SM21 4500NO3-F,MB for HBN 1911780 (WFI/3187),WFI3187,NA,blank,22,20
+MS,accuracy,Recovery,Total Nitrate/Nitrite-N,SM21 4500NO3-F,1251731006MS,WFI3187,NA,parent,1,1
+MS,accuracy,Recovery,Total Nitrate/Nitrite-N,SM21 4500NO3-F,1251737001 MS FOR [WFI3187],WFI3187,NA,parent,0,0
+MSD,accuracy,Recovery+RPD,Total Nitrate/Nitrite-N,SM21 4500NO3-F,1251737001 MSD FOR [WFI3187],WFI3187,NA,parent,0,0
+MS,accuracy,Recovery,Total Nitrate/Nitrite-N,SM21 4500NO3-F,1251876001 MS FOR [WFI3187],WFI3187,NA,parent,0,0
+MSD,accuracy,Recovery+RPD,Total Nitrate/Nitrite-N,SM21 4500NO3-F,1251876001 MSD FOR [WFI3187],WFI3187,NA,parent,0,0
+MSD,accuracy,Recovery+RPD,Total Nitrate/Nitrite-N,SM21 4500NO3-F,1253728004MSD,WFI3200,NA,parent,1,1
+CB,blank,Blank,Total Nitrate/Nitrite-N,SM21 4500NO3-F,CB for HBN 1915323 (WFI/3200),WFI3200,NA,blank,16,3
+CB,blank,Blank,Zinc,200.8,CB for HBN 1915349 (MMS/12783),MMS12783,NA,blank,17,8
+CB,blank,Blank,Zinc,200.8,CB for HBN 1915349 (MMS/12783),MMS12783,NA,blank,17,8
+ICB,blank,Blank,Total Nitrate/Nitrite-N,SM21 4500NO3-F,ICB for HBN 1915323 (WFI/3200),WFI3200,NA,blank,16,3
+MB,blank,Blank,Total Nitrate/Nitrite-N,SM21 4500NO3-F,MB for HBN 1915323 (WFI/3200),WFI3200,NA,blank,16,7
+CB,blank,Blank,Total Nitrate/Nitrite-N,SM21 4500NO3-F,CB for HBN 1915323 (WFI/3200),WFI3200,NA,blank,16,16
+MB,blank,Blank,Total suspended solids,2540-D,BLANK 1,SWWTP-2540-D-spring,NA,blank,22,5
+MB,blank,Blank,Total suspended solids,2540-D,BLANK 3,SWWTP-2540-D-spring,NA,blank,22,5

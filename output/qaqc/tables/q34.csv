@@ -1,0 +1,4 @@
+check,passed
+Equipment ID is in the WQX list on every row,TRUE
+"Lab rows: container type, color and thermal preservative are in the WQX lists",TRUE
+"Meter rows: no container, color, thermal or chemical preservative",TRUE

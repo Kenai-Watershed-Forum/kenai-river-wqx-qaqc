@@ -30,6 +30,15 @@ cdx:
   # Other documents attached to the project in CDX (listed in Q29 for you to confirm)
   supporting_documents: []
 
+# Table display in qaqc.qmd (functions/show_table.R). Every table is also saved as a CSV in
+# output/qaqc/tables/. HTML shows full tables; in docx, tables larger than these limits are replaced
+# by a note pointing to the HTML report and the CSV. github_url (optional, e.g.
+# "https://github.com/<org>/<repo>") turns the CSV path into a link.
+report:
+  docx_max_rows: 40
+  docx_max_cols: 10
+  github_url: ""
+
 # Date reference/baseline_sites.csv was last compared with the WQP station list (shown in Q28)
 sites:
   verified_date: "2026-11-25"

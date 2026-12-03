@@ -1,0 +1,35 @@
+source_type,source,season,analyte_group,sample_type,planned,received,pct_received,status
+Field instrument,Hach,spring,Turbidity,Field Duplicate,2,2,100,complete
+Field instrument,Hach,spring,Turbidity,Primary,22,19,86.4,partial
+Field instrument,Hach,summer,Turbidity,Field Duplicate,2,2,100,complete
+Field instrument,Hach,summer,Turbidity,Primary,22,22,100,complete
+Laboratory,SGS,spring,Dissolved metals,Field Blank,12,12,100,complete
+Laboratory,SGS,spring,Dissolved metals,Field Duplicate,12,12,100,complete
+Laboratory,SGS,spring,Dissolved metals,Primary,72,60,83.3,partial
+Laboratory,SGS,spring,Nutrients,Field Duplicate,4,4,100,complete
+Laboratory,SGS,spring,Nutrients,Primary,44,40,90.9,partial
+Laboratory,SGS,spring,Total metals,Field Blank,10,10,100,complete
+Laboratory,SGS,spring,Total metals,Field Duplicate,10,10,100,complete
+Laboratory,SGS,spring,Total metals,Primary,80,68,85,partial
+Laboratory,SGS,summer,Dissolved metals,Field Blank,12,12,100,complete
+Laboratory,SGS,summer,Dissolved metals,Field Duplicate,12,12,100,complete
+Laboratory,SGS,summer,Dissolved metals,Primary,72,72,100,complete
+Laboratory,SGS,summer,Hydrocarbons (BTEX),Primary,24,24,100,complete
+Laboratory,SGS,summer,Hydrocarbons (BTEX),Trip Blank,24,24,100,complete
+Laboratory,SGS,summer,Nutrients,Field Duplicate,4,4,100,complete
+Laboratory,SGS,summer,Nutrients,Primary,44,44,100,complete
+Laboratory,SGS,summer,Total metals,Field Blank,10,10,100,complete
+Laboratory,SGS,summer,Total metals,Field Duplicate,10,10,100,complete
+Laboratory,SGS,summer,Total metals,Primary,80,80,100,complete
+Laboratory,SWWTP,spring,Fecal coliform,Field Duplicate,2,2,100,complete
+Laboratory,SWWTP,spring,Fecal coliform,Primary,22,20,90.9,partial
+Laboratory,SWWTP,spring,TSS,Field Duplicate,2,2,100,complete
+Laboratory,SWWTP,spring,TSS,Primary,22,20,90.9,partial
+Laboratory,SWWTP,summer,Fecal coliform,Field Duplicate,2,2,100,complete
+Laboratory,SWWTP,summer,Fecal coliform,Primary,22,22,100,complete
+Laboratory,SWWTP,summer,TSS,Field Duplicate,2,2,100,complete
+Laboratory,SWWTP,summer,TSS,Primary,22,22,100,complete
+Field instrument,YSI ProQuatro,spring,Field parameters,Field Duplicate,8,8,100,complete
+Field instrument,YSI ProQuatro,spring,Field parameters,Primary,88,73,83,partial
+Field instrument,YSI ProQuatro,summer,Field parameters,Field Duplicate,8,8,100,complete
+Field instrument,YSI ProQuatro,summer,Field parameters,Primary,88,88,100,complete

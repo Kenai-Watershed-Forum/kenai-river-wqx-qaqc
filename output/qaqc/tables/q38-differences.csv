@@ -1,0 +1,13 @@
+characteristic_name,sample_fraction,sample_type,planned,in_export,export_vs_plan
+Calcium,Unfiltered,Primary,44,41,-3
+Dissolved oxygen (DO),NA,Primary,44,38,-6
+Fecal Coliform,NA,Primary,44,42,-2
+Iron,Unfiltered,Primary,24,41,17
+Magnesium,Unfiltered,Primary,44,41,-3
+Nitrate + Nitrite,NA,Primary,44,42,-2
+Phosphorus,NA,Primary,44,42,-2
+Specific conductance,NA,Primary,44,41,-3
+"Temperature, water",NA,Primary,44,41,-3
+Total suspended solids,NA,Primary,44,42,-2
+Turbidity,NA,Primary,44,41,-3
+pH,NA,Primary,44,41,-3

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.10.19">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -79,7 +79,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-631496449bf32ff9b0bb69a6bfd9195d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
@@ -179,8 +179,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./project_year/2025.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Annual QA/QC Pipeline: 2025 Data</span></a>
+  <a href="./qaqc.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Annual QA/QC Pipeline</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Procedures</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./cdx_upload.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">EPA CDX Upload and Data Management Procedures</span></span></a>
   </div>
 </li>
       </ul>
@@ -226,15 +243,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>This project prepares one year of Kenai River Baseline Water Quality Monitoring data, collected by the Kenai Watershed Forum, for submission to the U.S. EPA Water Quality Exchange (WQX) through CDX. Once submitted, the data are published through EPA’s Water Quality Portal (WQP), where the <a href="https://github.com/Kenai-Watershed-Forum/kenai-river-wqx">report repository</a> reads them for display and interpretation.</p>
 <section id="one-year-at-a-time" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="one-year-at-a-time"><span class="header-section-number">1.1</span> One year at a time</h2>
-<p>The pipeline is a template that is run for a single data year. The working year is set in <code>config.yml</code> (sampling dates and raw file paths) and in the year configuration chunk of <code>project_year/&lt;year&gt;.qmd</code>. Raw lab files for that year are placed in <code>data/</code>, which is not tracked in git.</p>
+<p>The pipeline is a template that is run for a single data year. The working year is set in <code>config.yml</code> (sampling dates and raw file paths) and in the year configuration chunk of <code>project_year/&lt;year&gt;.qmd</code>. Raw lab files for that year are placed in <code>data/&lt;year&gt;/</code>, which is not tracked in git.</p>
 </section>
 <section id="pipeline-steps" class="level2" data-number="1.2">
 <h2 data-number="1.2" class="anchored" data-anchor-id="pipeline-steps"><span class="header-section-number">1.2</span> Pipeline steps</h2>
 <ol type="1">
-<li><strong>Part A: ingestion.</strong> Lab files (SGS metals, nutrients and BTEX; SWWTP fecal coliform and TSS; field YSI and turbidity) are read and combined into one data frame, <code>dat</code>. Lab QC rows are written to <code>other/output/intermediate/lab_qaqc_data/</code> and excluded.</li>
+<li><strong>Part A: ingestion.</strong> Lab files (SGS metals, nutrients and BTEX; SWWTP fecal coliform and TSS; field YSI and turbidity) are read and combined into one data frame, <code>dat</code>. Lab QC rows are written to <code>output/intermediate/lab_qaqc_data/</code> and excluded.</li>
 <li><strong>Part B: WQX formatting.</strong> <code>functions/format_wqx.R</code> joins site coordinates, sample fraction, preservative and container information, and builds Activity IDs.</li>
 <li><strong>Part C: QA/QC checklist.</strong> A 42-question checklist based on ADEC guidance, with data flags applied from <code>reference/wqx_templates/&lt;year&gt;_data_flag_decisions.csv</code>.</li>
-<li><strong>Part D: CDX export.</strong> <code>functions/generate_cdx_export.R</code> writes the upload files (<code>results_activities.csv</code>, <code>project.csv</code>, <code>station.csv</code>) to <code>other/output/</code>. It requires station and project files downloaded manually from WQP into <code>other/input/WQX_downloads/</code>.</li>
+<li><strong>Part D: CDX export.</strong> <code>functions/generate_cdx_export.R</code> writes the upload files (<code>results_activities.csv</code>, <code>project.csv</code>, <code>station.csv</code>) to <code>output/cdx/</code>. It requires station and project files downloaded manually from WQP into <code>data/wqx_downloads/</code>.</li>
 </ol>
 <p>Lookup tables (site names, analysis codes, analyte abbreviations, holding times) are in <code>reference/wqx_templates/</code>.</p>
 </section>
@@ -717,14 +734,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## One year at a time</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>The pipeline is a template that is run for a single data year. The working year is set in <span class="in">`config.yml`</span> (sampling dates and raw file paths) and in the year configuration chunk of <span class="in">`project_year/&lt;year&gt;.qmd`</span>. Raw lab files for that year are placed in <span class="in">`data/`</span>, which is not tracked in git.</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>The pipeline is a template that is run for a single data year. The working year is set in <span class="in">`config.yml`</span> (sampling dates and raw file paths) and in the year configuration chunk of <span class="in">`project_year/&lt;year&gt;.qmd`</span>. Raw lab files for that year are placed in <span class="in">`data/&lt;year&gt;/`</span>, which is not tracked in git.</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## Pipeline steps</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Part A: ingestion.** Lab files (SGS metals, nutrients and BTEX; SWWTP fecal coliform and TSS; field YSI and turbidity) are read and combined into one data frame, <span class="in">`dat`</span>. Lab QC rows are written to <span class="in">`other/output/intermediate/lab_qaqc_data/`</span> and excluded.</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Part A: ingestion.** Lab files (SGS metals, nutrients and BTEX; SWWTP fecal coliform and TSS; field YSI and turbidity) are read and combined into one data frame, <span class="in">`dat`</span>. Lab QC rows are written to <span class="in">`output/intermediate/lab_qaqc_data/`</span> and excluded.</span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Part B: WQX formatting.** <span class="in">`functions/format_wqx.R`</span> joins site coordinates, sample fraction, preservative and container information, and builds Activity IDs.</span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Part C: QA/QC checklist.** A 42-question checklist based on ADEC guidance, with data flags applied from <span class="in">`reference/wqx_templates/&lt;year&gt;_data_flag_decisions.csv`</span>.</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Part D: CDX export.** <span class="in">`functions/generate_cdx_export.R`</span> writes the upload files (<span class="in">`results_activities.csv`</span>, <span class="in">`project.csv`</span>, <span class="in">`station.csv`</span>) to <span class="in">`other/output/`</span>. It requires station and project files downloaded manually from WQP into <span class="in">`other/input/WQX_downloads/`</span>.</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Part D: CDX export.** <span class="in">`functions/generate_cdx_export.R`</span> writes the upload files (<span class="in">`results_activities.csv`</span>, <span class="in">`project.csv`</span>, <span class="in">`station.csv`</span>) to <span class="in">`output/cdx/`</span>. It requires station and project files downloaded manually from WQP into <span class="in">`data/wqx_downloads/`</span>.</span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>Lookup tables (site names, analysis codes, analyte abbreviations, holding times) are in <span class="in">`reference/wqx_templates/`</span>.</span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
