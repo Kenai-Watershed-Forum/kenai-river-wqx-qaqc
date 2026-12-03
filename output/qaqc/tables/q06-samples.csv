@@ -1,0 +1,179 @@
+lab_name,lab_sample,sample,monitoring_location_id,sample_type,collect_date,collect_time,rec_date,n_analytes,analytes
+SGS,1251731021,RM 82-Kenai Lake Bridge,10000425,PS,2025-04-30,08:15:00,2025-04-30,2,Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1251731022,RM 79.5-Juneau Creek,10000424,PS,2025-04-30,09:05:00,2025-04-30,5,Calcium; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1251731011,RM 23-Swiftwater Park,10000023,PS,2025-04-30,09:06:00,2025-04-30,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1251731035,RM 23-Swiftwater Park,10000023,PS,2025-04-30,09:06:00,2025-04-30,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1251731017,RM 44-Mouth of Killey River,10000029,PS,2025-04-30,09:12:00,2025-04-30,5,Calcium; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1251731018,RM 50-Skilak Lake Outflow,10000030,PS,2025-04-30,09:25:00,2025-04-30,5,Calcium; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1251731015,RM 40-Bing's Landing,10000027,PS,2025-04-30,09:26:00,2025-04-30,5,Calcium; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1251731008,RM 21-Soldotna Bridge,10000021,PS,2025-04-30,09:32:00,2025-04-30,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1251731032,RM 21-Soldotna Bridge,10000021,PS,2025-04-30,09:32:00,2025-04-30,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1251731001,RM 0-No Name Creek,10000008,PS,2025-04-30,09:48:00,2025-04-30,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1251731025,RM 0-No Name Creek,10000008,PS,2025-04-30,09:48:00,2025-04-30,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1251731016,RM 43-Upstream of Dow Island,10000028,PS,2025-04-30,09:48:00,2025-04-30,5,Calcium; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1251731003,RM 10-Beaver Creek,10000015,PS,2025-04-30,09:50:00,2025-04-30,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1251731027,RM 10-Beaver Creek,10000015,PS,2025-04-30,09:50:00,2025-04-30,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1251731007,RM  19-Slikok Creek,10000020,PS,2025-04-30,09:58:00,2025-04-30,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1251731031,RM  19-Slikok Creek,10000020,PS,2025-04-30,09:58:00,2025-04-30,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1251731024,RM 19-Slikok Creek-Field Blank,10000020,PS,2025-04-30,09:58:00,2025-04-30,5,Calcium; Copper; Iron; Magnesium; Zinc
+SGS,1251731039,RM 19-Slikok Creek-Field Blank,10000020,PS,2025-04-30,09:58:00,2025-04-30,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1251731020,RM 74- Russian River,10000032,PS,2025-04-30,10:05:00,2025-04-30,5,Calcium; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1251731004,RM12.5-Pillars,10000017,PS,2025-04-30,10:15:00,2025-04-30,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1251731028,RM12.5-Pillars,10000017,PS,2025-04-30,10:15:00,2025-04-30,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1251731002,RM 1.5 -Kenai City Dock,10000002,PS,2025-04-30,10:23:00,2025-04-30,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1251731023,RM 1.5-Kenai City Dock-Field B,10000002,PS,2025-04-30,10:23:00,2025-04-30,5,Calcium; Copper; Iron; Magnesium; Zinc
+SGS,1251731038,RM 1.5-Kenai City Dock-Field B,10000002,PS,2025-04-30,10:23:00,2025-04-30,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1251731026,RM 1.5 -Kenai City Dock,10000002,PS,2025-04-30,10:26:00,2025-04-30,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1251731012,RM 30-Funny River,10000024,PS,2025-04-30,10:26:00,2025-04-30,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1251731036,RM 30-Funny River,10000024,PS,2025-04-30,10:26:00,2025-04-30,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1251731013,RM 31-Morgan's Landing,10000025,PS,2025-04-30,10:26:00,2025-04-30,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1251731037,RM 31-Morgan's Landing,10000025,PS,2025-04-30,10:26:00,2025-04-30,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1251731009,RM 22-Soldotna Creek,10000022,PS,2025-04-30,10:30:00,2025-04-30,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1251731033,RM 22-Soldotna Creek,10000022,PS,2025-04-30,10:30:00,2025-04-30,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1251731010,RM  22- Soldotna Creek-DUP,10000022,PS,2025-04-30,10:42:00,2025-04-30,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1251731034,RM 22-Soldotna Creek-DUP,10000022,PS,2025-04-30,10:42:00,2025-04-30,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1251731019,RM 70-Jim's Landing,10000031,PS,2025-04-30,10:45:00,2025-04-30,5,Calcium; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1251731005,RM 18-Poacher's Cove,10000018,PS,2025-04-30,10:47:00,2025-04-30,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1251731029,RM 18-Poacher's Cove,10000018,PS,2025-04-30,10:47:00,2025-04-30,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1251731006,RM 18-Poacher's Cove-DUP,10000018,PS,2025-04-30,10:47:00,2025-04-30,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1251731030,RM 18-Poacher's Cove-DUP,10000018,PS,2025-04-30,10:47:00,2025-04-30,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1251731014,RM 36-Moose River,10000026,PS,2025-04-30,11:05:00,2025-04-30,5,Calcium; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1253728017,RM40-Bing's Landing,10000027,PS,2025-07-23,07:50:00,2025-07-23,11,Benzene; Calcium; Ethylbenzene; Iron; Magnesium; o-Xylene; P & M -Xylene; Toluene; Total Nitrate/Nitrite-N; Total Phosphorus; Xylenes (total)
+SGS,1253728023,RM82-Kenai Lake Bridge,10000425,PS,2025-07-23,08:15:00,2025-07-23,5,Calcium; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1253728011,RM22-Soldotna Creek,10000022,PS,2025-07-23,08:17:00,2025-07-23,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1253728039,RM22-Soldotna Creek,10000022,PS,2025-07-23,08:17:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728026,RM22-Soldotna Creek-field blan,10000022,PS,2025-07-23,08:17:00,2025-07-23,5,Calcium; Copper; Iron; Magnesium; Zinc
+SGS,1253728045,RM22-Soldotna Creek-field blan,10000022,PS,2025-07-23,08:17:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728014,RM30-Funny River,10000024,PS,2025-07-23,08:55:00,2025-07-23,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1253728042,RM30-Funny River,10000024,PS,2025-07-23,08:55:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728020,RM50-Skilak Lake Outflow,10000030,PS,2025-07-23,08:55:00,2025-07-23,5,Calcium; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1253728012,RM23-Swiftwater Park,10000023,PS,2025-07-23,09:00:00,2025-07-23,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1253728040,RM23-Swiftwater Park,10000023,PS,2025-07-23,09:00:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728024,RM79.5-Juneau Creek,10000424,PS,2025-07-23,09:00:00,2025-07-23,5,Calcium; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1253728027,RM40&43 trip blank,10000027,TB,2025-07-23,09:07:00,2025-07-23,6,Benzene; Ethylbenzene; o-Xylene; P & M -Xylene; Toluene; Xylenes (total)
+SGS,1253728027,RM40&43 trip blank,10000028,TB,2025-07-23,09:07:00,2025-07-23,6,Benzene; Ethylbenzene; o-Xylene; P & M -Xylene; Toluene; Xylenes (total)
+SGS,1253728003,RM6.5-Cunningham Park,10000005,PS,2025-07-23,09:07:00,2025-07-23,13,Benzene; Calcium; Copper; Ethylbenzene; Iron; Magnesium; o-Xylene; P & M -Xylene; Toluene; Total Nitrate/Nitrite-N; Total Phosphorus; Xylenes (total); Zinc
+SGS,1253728031,RM6.5-Cunningham Park,10000005,PS,2025-07-23,09:07:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728025,RM6.5-Cunningham Park-field bl,10000005,PS,2025-07-23,09:07:00,2025-07-23,5,Calcium; Copper; Iron; Magnesium; Zinc
+SGS,1253728044,RM6.5-Cunningham Park-field bl,10000005,PS,2025-07-23,09:07:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728013,RM23-Swiftwater-DUP,10000023,PS,2025-07-23,09:13:00,2025-07-23,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1253728041,RM23-Swiftwater-DUP,10000023,PS,2025-07-23,09:13:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728004,RM10-Beaver Creek,10000015,PS,2025-07-23,09:28:00,2025-07-23,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1253728032,RM10-Beaver Creek,10000015,PS,2025-07-23,09:28:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728019,RM44-Mouth of Killey River,10000029,PS,2025-07-23,09:30:00,2025-07-23,5,Calcium; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1253728005,RM10-Beaver Creek-DUP,10000015,PS,2025-07-23,09:40:00,2025-07-23,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1253728033,RM10-Beaver Creek-DUP,10000015,PS,2025-07-23,09:40:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728010,RM21-Soldotna Bridge,10000021,PS,2025-07-23,09:42:00,2025-07-23,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1253728038,RM21-Soldotna Bridge,10000021,PS,2025-07-23,09:42:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728028,RM1.5&6.5 trip blank,10000002,TB,2025-07-23,09:50:00,2025-07-23,6,Benzene; Ethylbenzene; o-Xylene; P & M -Xylene; Toluene; Xylenes (total)
+SGS,1253728028,RM1.5&6.5 trip blank,10000005,TB,2025-07-23,09:50:00,2025-07-23,6,Benzene; Ethylbenzene; o-Xylene; P & M -Xylene; Toluene; Xylenes (total)
+SGS,1253728016,RM36-Moose River,10000026,PS,2025-07-23,09:50:00,2025-07-23,5,Calcium; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1253728018,Rm43-Upstream of Dow Island,10000028,PS,2025-07-23,09:50:00,2025-07-23,11,Benzene; Calcium; Ethylbenzene; Iron; Magnesium; o-Xylene; P & M -Xylene; Toluene; Total Nitrate/Nitrite-N; Total Phosphorus; Xylenes (total)
+SGS,1253728002,RM1.5-Kenai City Dock,10000002,PS,2025-07-23,10:00:00,2025-07-23,13,Benzene; Calcium; Copper; Ethylbenzene; Iron; Magnesium; o-Xylene; P & M -Xylene; Toluene; Total Nitrate/Nitrite-N; Total Phosphorus; Xylenes (total); Zinc
+SGS,1253728030,RM1.5-Kenai City Dock,10000002,PS,2025-07-23,10:00:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728006,RM10.1-Kenai River,10000016,PS,2025-07-23,10:05:00,2025-07-23,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1253728034,RM10.1-Kenai River,10000016,PS,2025-07-23,10:05:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728022,RM74-Russian River,10000032,PS,2025-07-23,10:05:00,2025-07-23,5,Calcium; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1253728009,RM19-Slikok Creek,10000020,PS,2025-07-23,10:11:00,2025-07-23,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1253728037,RM19-Slikok Creek,10000020,PS,2025-07-23,10:11:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728007,RM12.5-Pillars,10000017,PS,2025-07-23,10:25:00,2025-07-23,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1253728035,RM12.5-Pillars,10000017,PS,2025-07-23,10:25:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728015,RM31-Morgan's Landing,10000025,PS,2025-07-23,10:30:00,2025-07-23,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1253728043,RM31-Morgan's Landing,10000025,PS,2025-07-23,10:30:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728021,RM70-Jim's Landing,10000031,PS,2025-07-23,10:55:00,2025-07-23,5,Calcium; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus
+SGS,1253728001,RM0-No Name Creek,10000008,PS,2025-07-23,10:57:00,2025-07-23,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1253728029,RM0-No Name Creek,10000008,PS,2025-07-23,10:57:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SGS,1253728008,RM18-Poacher's Cove,10000018,PS,2025-07-23,10:57:00,2025-07-23,7,Calcium; Copper; Iron; Magnesium; Total Nitrate/Nitrite-N; Total Phosphorus; Zinc
+SGS,1253728036,RM18-Poacher's Cove,10000018,PS,2025-07-23,10:57:00,2025-07-23,6,Arsenic; Cadmium; Chromium; Copper; Lead; Zinc
+SWWTP,27,RM 82,10000425,PS,2025-04-30,08:15:00,NA,1,Fecal Coliform
+SWWTP,RM 82,RM 82,10000425,PS,2025-04-30,08:15:00,NA,1,Total suspended solids
+SWWTP,26,RM 79.5,10000424,PS,2025-04-30,09:05:00,NA,1,Fecal Coliform
+SWWTP,RM 79.5,RM 79.5,10000424,PS,2025-04-30,09:05:00,NA,1,Total suspended solids
+SWWTP,15,RM 23,10000023,PS,2025-04-30,09:06:00,NA,1,Fecal Coliform
+SWWTP,RM 23,RM 23,10000023,PS,2025-04-30,09:06:00,NA,1,Total suspended solids
+SWWTP,22,RM 44,10000029,PS,2025-04-30,09:12:00,NA,1,Fecal Coliform
+SWWTP,RM 44,RM 44,10000029,PS,2025-04-30,09:12:00,NA,1,Total suspended solids
+SWWTP,20,RM 40,10000027,PS,2025-04-30,09:20:00,NA,1,Fecal Coliform
+SWWTP,RM 40,RM 40,10000027,PS,2025-04-30,09:20:00,NA,1,Total suspended solids
+SWWTP,23,RM 50,10000030,PS,2025-04-30,09:25:00,NA,1,Fecal Coliform
+SWWTP,RM 50,RM 50,10000030,PS,2025-04-30,09:25:00,NA,1,Total suspended solids
+SWWTP,12,RM 21,10000021,PS,2025-04-30,09:32:00,NA,1,Fecal Coliform
+SWWTP,RM 21,RM 21,10000021,PS,2025-04-30,09:32:00,NA,1,Total suspended solids
+SWWTP,21,RM 43,10000028,PS,2025-04-30,09:48:00,NA,1,Fecal Coliform
+SWWTP,RM 43,RM 43,10000028,PS,2025-04-30,09:48:00,NA,1,Total suspended solids
+SWWTP,2,RM 0,10000008,PS,2025-04-30,09:49:00,NA,1,Fecal Coliform
+SWWTP,RM O,RM O,10000008,PS,2025-04-30,09:49:00,NA,1,Total suspended solids
+SWWTP,5,RM 10,10000015,PS,2025-04-30,09:50:00,NA,1,Fecal Coliform
+SWWTP,RM 10,RM 10,10000015,PS,2025-04-30,09:50:00,NA,1,Total suspended solids
+SWWTP,11,RM 19,10000020,PS,2025-04-30,09:58:00,NA,1,Fecal Coliform
+SWWTP,RM 19,RM 19,10000020,PS,2025-04-30,09:58:00,NA,1,Total suspended solids
+SWWTP,25,RM 74,10000032,PS,2025-04-30,10:05:00,NA,1,Fecal Coliform
+SWWTP,RM 74,RM 74,10000032,PS,2025-04-30,10:05:00,NA,1,Total suspended solids
+SWWTP,7,RM 12.5,10000017,PS,2025-04-30,10:15:00,NA,1,Fecal Coliform
+SWWTP,RM 12.5,RM 12.5,10000017,PS,2025-04-30,10:15:00,NA,1,Total suspended solids
+SWWTP,3,RM 1.5,10000002,PS,2025-04-30,10:23:00,NA,1,Fecal Coliform
+SWWTP,RM 1.5,RM 1.5,10000002,PS,2025-04-30,10:23:00,NA,1,Total suspended solids
+SWWTP,16,RM 30,10000024,PS,2025-04-30,10:26:00,NA,1,Fecal Coliform
+SWWTP,RM 30,RM 30,10000024,PS,2025-04-30,10:26:00,NA,1,Total suspended solids
+SWWTP,17,RM 31,10000025,PS,2025-04-30,10:26:00,NA,1,Fecal Coliform
+SWWTP,RM 31,RM 31,10000025,PS,2025-04-30,10:26:00,NA,1,Total suspended solids
+SWWTP,13,RM 22,10000022,PS,2025-04-30,10:30:00,NA,1,Fecal Coliform
+SWWTP,RM22,RM22,10000022,PS,2025-04-30,10:30:00,NA,1,Total suspended solids
+SWWTP,14,RM 22 DUP,10000022,PS,2025-04-30,10:42:00,NA,1,Fecal Coliform
+SWWTP,RM22 DUP,RM22 DUP,10000022,PS,2025-04-30,10:42:00,NA,1,Total suspended solids
+SWWTP,24,RM 70,10000031,PS,2025-04-30,10:45:00,NA,1,Fecal Coliform
+SWWTP,RM 70,RM 70,10000031,PS,2025-04-30,10:45:00,NA,1,Total suspended solids
+SWWTP,8,RM 18,10000018,PS,2025-04-30,10:47:00,NA,1,Fecal Coliform
+SWWTP,RM 18,RM 18,10000018,PS,2025-04-30,10:47:00,NA,1,Total suspended solids
+SWWTP,9,RM 18 DUP,10000018,PS,2025-04-30,10:47:00,NA,1,Fecal Coliform
+SWWTP,RM 18 DUP,RM 18 DUP,10000018,PS,2025-04-30,10:47:00,NA,1,Total suspended solids
+SWWTP,18,RM 36,10000026,PS,2025-04-30,11:05:00,NA,1,Fecal Coliform
+SWWTP,RM 36,RM 36,10000026,PS,2025-04-30,11:05:00,NA,1,Total suspended solids
+SWWTP,20,RM 40,10000027,PS,2025-07-23,07:50:00,NA,1,Fecal Coliform
+SWWTP,RM_40,RM_40,10000027,PS,2025-07-23,07:50:00,NA,1,Total suspended solids
+SWWTP,27,RM 82,10000425,PS,2025-07-23,08:15:00,NA,1,Fecal Coliform
+SWWTP,RM_82,RM_82,10000425,PS,2025-07-23,08:15:00,NA,1,Total suspended solids
+SWWTP,13,RM 22,10000022,PS,2025-07-23,08:17:00,NA,1,Fecal Coliform
+SWWTP,RM_22,RM_22,10000022,PS,2025-07-23,08:17:00,NA,1,Total suspended solids
+SWWTP,16,RM 30,10000024,PS,2025-07-23,08:55:00,NA,1,Fecal Coliform
+SWWTP,23,RM 50,10000030,PS,2025-07-23,08:55:00,NA,1,Fecal Coliform
+SWWTP,RM_30,RM_30,10000024,PS,2025-07-23,08:55:00,NA,1,Total suspended solids
+SWWTP,RM_50,RM_50,10000030,PS,2025-07-23,08:55:00,NA,1,Total suspended solids
+SWWTP,14,RM 23,10000023,PS,2025-07-23,09:00:00,NA,1,Fecal Coliform
+SWWTP,26,RM 79.5,10000424,PS,2025-07-23,09:00:00,NA,1,Fecal Coliform
+SWWTP,RM_23,RM_23,10000023,PS,2025-07-23,09:00:00,NA,1,Total suspended solids
+SWWTP,RM_79.5,RM_79.5,10000424,PS,2025-07-23,09:00:00,NA,1,Total suspended solids
+SWWTP,4,RM 6.5,10000005,PS,2025-07-23,09:07:00,NA,1,Fecal Coliform
+SWWTP,RM_6.5,RM_6.5,10000005,PS,2025-07-23,09:07:00,NA,1,Total suspended solids
+SWWTP,15,RM 23 DUP,10000023,PS,2025-07-23,09:13:00,NA,1,Fecal Coliform
+SWWTP,RM_23_DUP,RM_23_DUP,10000023,PS,2025-07-23,09:13:00,NA,1,Total suspended solids
+SWWTP,5,RM 10,10000015,PS,2025-07-23,09:28:00,NA,1,Fecal Coliform
+SWWTP,RM_10,RM_10,10000015,PS,2025-07-23,09:28:00,NA,1,Total suspended solids
+SWWTP,22,RM 44,10000029,PS,2025-07-23,09:30:00,NA,1,Fecal Coliform
+SWWTP,RM_44,RM_44,10000029,PS,2025-07-23,09:30:00,NA,1,Total suspended solids
+SWWTP,6,RM 10 DUP,10000015,PS,2025-07-23,09:40:00,NA,1,Fecal Coliform
+SWWTP,RM 10_DUP,RM 10_DUP,10000015,PS,2025-07-23,09:40:00,NA,1,Total suspended solids
+SWWTP,12,RM 21,10000021,PS,2025-07-23,09:42:00,NA,1,Fecal Coliform
+SWWTP,RM_21,RM_21,10000021,PS,2025-07-23,09:42:00,NA,1,Total suspended solids
+SWWTP,18,RM 36,10000026,PS,2025-07-23,09:50:00,NA,1,Fecal Coliform
+SWWTP,21,RM 43,10000028,PS,2025-07-23,09:50:00,NA,1,Fecal Coliform
+SWWTP,RM_36,RM_36,10000026,PS,2025-07-23,09:50:00,NA,1,Total suspended solids
+SWWTP,RM_43,RM_43,10000028,PS,2025-07-23,09:50:00,NA,1,Total suspended solids
+SWWTP,3,RM 1.5,10000002,PS,2025-07-23,10:00:00,NA,1,Fecal Coliform
+SWWTP,RM_1.5,RM_1.5,10000002,PS,2025-07-23,10:00:00,NA,1,Total suspended solids
+SWWTP,7,RM 10.1,10000016,PS,2025-07-23,10:05:00,NA,1,Fecal Coliform
+SWWTP,25,RM 74,10000032,PS,2025-07-23,10:05:00,NA,1,Fecal Coliform
+SWWTP,RM_10.1,RM_10.1,10000016,PS,2025-07-23,10:05:00,NA,1,Total suspended solids
+SWWTP,RM_74,RM_74,10000032,PS,2025-07-23,10:05:00,NA,1,Total suspended solids
+SWWTP,11,RM 19,10000020,PS,2025-07-23,10:11:00,NA,1,Fecal Coliform
+SWWTP,RM_19,RM_19,10000020,PS,2025-07-23,10:11:00,NA,1,Total suspended solids
+SWWTP,8,RM 12.5,10000017,PS,2025-07-23,10:25:00,NA,1,Fecal Coliform
+SWWTP,RM_12.5,RM_12.5,10000017,PS,2025-07-23,10:25:00,NA,1,Total suspended solids
+SWWTP,17,RM 31,10000025,PS,2025-07-23,10:30:00,NA,1,Fecal Coliform
+SWWTP,RM_31,RM_31,10000025,PS,2025-07-23,10:30:00,NA,1,Total suspended solids
+SWWTP,24,RM 70,10000031,PS,2025-07-23,10:55:00,NA,1,Fecal Coliform
+SWWTP,RM_70,RM_70,10000031,PS,2025-07-23,10:55:00,NA,1,Total suspended solids
+SWWTP,2,RM 0,10000008,PS,2025-07-23,10:57:00,NA,1,Fecal Coliform
+SWWTP,9,RM 18,10000018,PS,2025-07-23,10:57:00,NA,1,Fecal Coliform
+SWWTP,RM_0,RM_0,10000008,PS,2025-07-23,10:57:00,NA,1,Total suspended solids
+SWWTP,RM_18,RM_18,10000018,PS,2025-07-23,10:57:00,NA,1,Total suspended solids

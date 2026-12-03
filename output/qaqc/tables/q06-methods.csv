@@ -1,0 +1,12 @@
+lab_name,collect_date,analytical_method_raw,analytical_method,n_samples,analytes
+SGS,2025-04-30,EP200.8,200.8,38,Arsenic; Cadmium; Calcium; Chromium; Copper; Iron; Lead; Magnesium; Zinc
+SGS,2025-04-30,SM21 4500NO3-F,SM21 4500NO3-F,22,Total Nitrate/Nitrite-N
+SGS,2025-04-30,"SM21 4500P-B,E","SM21 4500P-B,E",22,Total Phosphorus
+SGS,2025-07-23,EP200.8,200.8,43,Arsenic; Cadmium; Calcium; Chromium; Copper; Iron; Lead; Magnesium; Zinc
+SGS,2025-07-23,SM21 4500NO3-F,SM21 4500NO3-F,24,Total Nitrate/Nitrite-N
+SGS,2025-07-23,"SM21 4500P-B,E","SM21 4500P-B,E",24,Total Phosphorus
+SGS,2025-07-23,SW8260D,SW8260D,6,Benzene; Ethylbenzene; o-Xylene; P & M -Xylene; Toluene; Xylenes (total)
+SWWTP,2025-04-30,2540-D,2540-D,22,Total suspended solids
+SWWTP,2025-04-30,9222D,9222D,22,Fecal Coliform
+SWWTP,2025-07-23,2540-D,2540-D,24,Total suspended solids
+SWWTP,2025-07-23,9222D,9222D,24,Fecal Coliform

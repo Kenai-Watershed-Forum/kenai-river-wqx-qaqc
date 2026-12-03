@@ -1,6 +1,8 @@
 project:
   type: book
   output-dir: output/report
+  resources:
+    - reference/lab_docs/*
 
 book:
   title: "Kenai River Baseline Water Quality Project Data QA/QC"

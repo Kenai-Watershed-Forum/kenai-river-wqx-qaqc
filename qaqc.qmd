@@ -303,37 +303,96 @@ MANUAL: yes or no, is a copy of the chain of custody included with the laborator
 
 **6.) Do the laboratory reports match the Chain of Custody and requested methods throughout?**
 
-```{r q06}
-#| eval: false
-# MANUAL: not yet ported from project_year/2025.qmd
+The pipeline cannot read the chain of custody (CoC): the documents are usually scanned PDFs mixing handwriting and print, so that comparison is done by eye. The two tables below show what the laboratory reports say, grouped by laboratory and collection date, for checking against the CoC. In-situ meter results are left out because they have no CoC. Q1 compares the methods with the QAPP and Q4 audits the site labels; this question checks the reports against the CoC.
+
+Methods as the laboratory reported them (`analytical_method_raw`), with the cleaned value and the analytes run under each method. Compare with the analyses requested on the CoC.
+
+```{r q06-methods}
+source(here("functions", "check_coc_reference.R"))
+
+q06_in_situ <- read.csv(file.path(cfg$templates_dir, "in_situ_methods.csv"),
+                       colClasses = "character")$analytical_method
+
+coc_methods_table(dat, q06_in_situ)
 ```
+
+Samples as the laboratory reported them, including field duplicates and blanks. `sample` is the site label as the lab wrote it and `lab_sample` is the laboratory's sample ID. Compare the IDs, collection dates and times, and requested tests with the CoC.
+
+```{r q06-samples}
+coc_samples_table(dat, q06_in_situ)
+```
+
+MANUAL: yes or no, do the laboratory reports match the CoC and the requested methods throughout? For each mismatch give the sample or method, what the CoC says, and how it was resolved (lab reissue, CoC correction, or accepted as is). Note any CoC entry that was illegible and how it was read (not yet written for this year).
 
 <br>
 
 **7.) Are the number of samples on the laboratory reports the same as on the Chain of Custody?**
 
-```{r q07}
-#| eval: false
-# MANUAL: not yet ported from project_year/2025.qmd
+The pipeline cannot read the chain of custody (CoC), so the sample counts are compared by eye. The table counts samples as the laboratory reports show them, by laboratory, collection date and sample type, with a `Total` row for each laboratory and date. `n_lab_samples` counts distinct laboratory sample IDs; `n_site_labels` counts distinct site labels as the lab wrote them. Laboratories differ in whether one site visit gets one sample ID or one per bottle, so compare against whichever count the CoC uses. In-situ meter results are left out because they have no CoC. Q6 lists the individual samples when a count differs.
+
+```{r q07-counts}
+coc_counts_table(dat, q06_in_situ)
 ```
+
+MANUAL: yes or no, are the numbers of samples on the laboratory reports the same as on the CoC? For each difference give the laboratory and date, the count on the lab report against the count on the CoC, and the explanation (a missing or extra sample, a crossed-out CoC entry, a different counting unit, or a lab report error), and whether the lab was asked to resend or correct (not yet written for this year).
 
 <br>
 
 **8.) Was all supporting info provided in the laboratory report, such as reporting limits for all analyses and definitions?**
 
-```{r q08}
-#| eval: false
-# MANUAL: not yet ported from project_year/2025.qmd
+Reporting limits and definitions come from two places. Laboratories that deliver an electronic file with limits (for example SGS, or Analytica in older years) are checked by the tables below. Laboratories whose deliverable has no limits or definitions (the wastewater treatment plant results for TSS and fecal coliform) have their limits entered by the project (`config.yml`, `qc: project_entered_limit_labs`, with the values in `tss:` and the fecal coliform ingest code); their limits and definitions come from the laboratory's standard operating procedures (SOPs).
+
+Supporting documents (stored in `reference/lab_docs/`):
+
+- [SGS explainer: DL, LOD, LOQ Interpretation (PDF)](reference/lab_docs/DL%2C%20LOD%2C%20LOQ%20Interpretation.pdf) defines the detection limit (DL), limit of detection (LOD) and limit of quantitation (LOQ) as SGS reports them.
+- [SOP 003 TSS (Word)](reference/lab_docs/SOP%20003%20TSS.docx) gives the total suspended solids reporting limits and definitions for the wastewater laboratory.
+- [SOP 002 Fecal Coliform (Word)](reference/lab_docs/SOP%20002%20Fecal%20Coliform.docx) gives the fecal coliform reporting limits and definitions for the wastewater laboratory.
+
+The table shows, for each laboratory and method, the share of results that carry each limit and a unit. `limit_source` is `Project-entered` for laboratories whose limits the project supplies. In-situ meter results are left out because they have no laboratory reporting limit.
+
+```{r q08-limits}
+source(here("functions", "check_lab_supporting_info.R"))
+
+lab_limit_summary(dat, q06_in_situ, config$qc$project_entered_limit_labs)
 ```
+
+Results from laboratory files with no reporting limit or no unit (the table is empty when none are missing).
+
+```{r q08-missing}
+lab_missing_limits(dat, q06_in_situ, config$qc$project_entered_limit_labs)
+```
+
+MANUAL: yes or no, did the laboratory reports provide reporting limits for all analyses and the definitions needed to read them? For any gap give the laboratory and analyte and say where the limit was found instead (an SOP, the QAPP, or a request to the laboratory). Confirm that the documents linked above are the current versions and that the project-entered limits match the SOPs (not yet written for this year).
 
 <br>
 
 **9.) Are site names, dates, and times correct and as expected?**
 
-```{r q09}
-#| eval: false
-# MIXED: not yet ported from project_year/2025.qmd
+Site names and dates are not left to a visual check alone. The pipeline enforces them at several stages, listed below; this question adds a grid of collection times and asks for a manual review.
+
+| Stage | What it enforces | Where |
+|----|----|----|
+| Label mapping | Every sample label from a laboratory file maps to a `monitoring_location_id` through the lab's matching table (`sgs_site_names_matching_table.xlsx`) or the label mapping in `config.yml`. An unmapped label stops the run. | `functions/ingest_*.R` |
+| Data contract | IDs are bare digits and exist in `reference/baseline_sites.csv`; the site code agrees with the reference river mile and mainstem or tributary class; collection dates fall on the configured sampling dates and in the configured year; run and receipt dates are not before the collection date. Errors stop the run. | `check_dat_contract()` |
+| Label audit | A river mile written in a lab's label is compared with the mapped site (Q4). | `audit_site_labels()` |
+| Plan comparison | Collection dates and sites are compared with the plan (Q2, Q23). | `check_sampling_dates()`, `check_site_coverage()` |
+| Export guard | Upload IDs carry no `KENAI_WQX-` prefix and match the registered stations (Q28). | `check_cdx_ids()` |
+
+The grid below shows each site in river-mile order (names from `reference/baseline_sites.csv`) with one column per collection date found in the data. A cell holds the earliest collection time (HH:MM) among the site's primary results that day; field QC samples are left out. A blank cell means no primary result for that site and date, and `(no time)` means results exist but none has a collection time.
+
+```{r q09-grid}
+source(here("functions", "check_site_times.R"))
+
+site_event_times(dat, q04_sites_ref)
 ```
+
+Result rows with no collection time (the table is empty when every result has one).
+
+```{r q09-missing-times}
+missing_collect_times(dat)
+```
+
+MANUAL: yes or no, are the site names, dates and times correct and as expected? Give the reason for any time far from the others (for example a late site or a resample on another day), and confirm that every `label_rm_agrees = FALSE` row from Q4 was reviewed (not yet written for this year).
 
 <br>
 
