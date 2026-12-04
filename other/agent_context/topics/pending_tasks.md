@@ -198,3 +198,14 @@ Moved here when AGENTS.md was trimmed (full old file: `archive/AGENTS_2026-12-02
 - Table display update: HTML now uses a plain HTML table in a `.kwf-scroll` box (max-height 480 px) with a sticky header instead of a flextable; docx still uses a flextable. The sticky header is untested in a browser.
 - Q42 decisions appended (19 Y and 1 N) to `year_files/2025_data_flag_decisions.csv`; delete `year_files/2025_q42_decision_draft.csv` (user).
 - Completeness formulas added as display math in Q4, Q23, Q25 and Q26 (they match `functions/planned_samples.R`).
+
+## Q10-Q16, Q21, Q22 (2026-12-04, not yet rendered)
+
+- Q10-Q15: manual prompts with a short intro (no scripting). Calibration, verification and instrument records are scans or forms outside the data, and instrument IDs are not recorded consistently on the field sheets (user). Q12-Q14 cite QAPP section B7 (Q12 also Appendix H, not read in full).
+- Q16: `q16-summary` (by parameter: results, accepted, rejected, percent) and `q16-list` from `export_dat` rows whose `result_analytical_method_id` is in `q06_in_situ`, plus a MANUAL line. Hold time does not apply to in-situ rows.
+- Q21: now laboratory only (`q21_dat` excludes in-situ methods); summary uses `group_by`/`summarise` so a year with no rejections no longer errors. Q16 and Q21 are unrelated (field vs lab).
+- Q22: new `q22-meters` table (analyte, meter model from `lab_name`, collection date, results) for in-situ rows, separate from the lab-name tables. Q17 does not need meter models.
+- `q06_in_situ` is a character vector (`$analytical_method` of `in_situ_methods.csv`); using `q06_in_situ$analytical_method` errors.
+- Incident: a script using `unlist(strsplit(x, "\n"))` dropped every blank line in `qaqc.qmd` (strsplit on `""` returns nothing). Repaired by rebuilding from HEAD plus the Q10-Q22 edits. When splicing, never split lines that may be empty; keep the `readLines`/`writeLines` vector as is.
+- Phase C question porting is complete. Remaining: render and fix, remove legacy folders, MANUAL lines are per-year prose (generic prompts, not template work). Phase E: delete `year_files/2025_q42_decision_draft.csv` with the other 2025 files (user: hold until the blank-template conversion). Q8 text and `reference/qapp_methods.csv` accepted as is for now.
+- Open: Q21 `Rejected` pivot issue fixed; Q22 site-label table is unaffected by meter models (YSI `sample` is the mapped site).

@@ -6,7 +6,8 @@
 #   HTML: the full table in a scroll box with a pinned header row (plain HTML table).
 #   docx (and other non-HTML formats): a flextable; tables above max_rows or max_cols are
 #   replaced by a note that points to the HTML report and the CSV.
-# The CSV location is shown under every table; with a github_url it becomes a link.
+# The CSV location is shown under every table; with a github_url (see resolve_github_url) it
+# becomes a link.
 
 csv_rel_dir <- "output/qaqc/tables"
 
@@ -63,6 +64,29 @@ prep_table_csv <- function(df) {
     if (is.list(x)) vapply(x, function(v) paste(format(v), collapse = ", "), "") else x
   })
   df
+}
+
+# Repo URL for table links: github_url if set; else github_org + repo name from the git origin
+# remote (read from .git/config), else the project folder name. "" gives plain paths.
+resolve_github_url <- function(github_url = "", github_org = "", root = here::here()) {
+  if (!is.null(github_url) && !is.na(github_url) && nzchar(github_url)) return(github_url)
+  if (is.null(github_org) || is.na(github_org) || !nzchar(github_org)) return("")
+  repo <- NA_character_
+  git_config <- file.path(root, ".git", "config")
+  if (file.exists(git_config)) {
+    lines <- trimws(readLines(git_config, warn = FALSE))
+    in_origin <- FALSE
+    for (ln in lines) {
+      if (startsWith(ln, "[")) in_origin <- grepl("^\\[remote \"origin\"\\]$", ln)
+      else if (in_origin && grepl("^url\\s*=", ln)) {
+        url <- trimws(sub("^url\\s*=", "", ln))
+        repo <- sub("\\.git$", "", basename(sub("[:/]+$", "", url)))
+        break
+      }
+    }
+  }
+  if (is.na(repo) || !nzchar(repo)) repo <- basename(normalizePath(root, winslash = "/"))
+  paste0(sub("/+$", "", github_org), "/", repo)
 }
 
 csv_reference <- function(id, github_url = "") {

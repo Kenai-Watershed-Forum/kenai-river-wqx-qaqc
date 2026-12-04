@@ -32,11 +32,14 @@ cdx:
 
 # Table display in qaqc.qmd (functions/show_table.R). Every table is also saved as a CSV in
 # output/qaqc/tables/. HTML shows full tables; in docx, tables larger than these limits are replaced
-# by a note pointing to the HTML report and the CSV. github_url (optional, e.g.
-# "https://github.com/<org>/<repo>") turns the CSV path into a link.
+# by a note pointing to the HTML report and the CSV. The CSV path becomes a GitHub link:
+# github_org + the repo name (read from the git "origin" remote, else the project folder name).
+# github_url (optional, "https://github.com/<org>/<repo>") overrides this. Links resolve only
+# once output/qaqc/tables/ is committed and pushed. Leave both blank for plain paths.
 report:
   docx_max_rows: 40
   docx_max_cols: 10
+  github_org: "https://github.com/Kenai-Watershed-Forum"
   github_url: ""
 
 # Date reference/baseline_sites.csv was last compared with the WQP station list (shown in Q28)

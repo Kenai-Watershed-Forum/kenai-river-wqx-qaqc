@@ -10,7 +10,7 @@ This document runs one project year's raw lab files through ingestion, QA/QC eva
 
 The structure of Part C follows the Data Evaluation Checklist provided by the Alaska Department of Environmental Conservation. Results that fail QA/QC are marked Rejected before upload to the EPA Water Quality Exchange (WQX); they remain in the public record.
 
-Question tags in Part C (AUTO, MANUAL, MIXED) are provisional and show how much of each answer the pipeline can compute. Chunks marked `eval: false` are not yet ported from `project_year/2025.qmd`.
+Question tags in Part C (AUTO, MANUAL, MIXED) are provisional and show how much of each answer the pipeline can compute.
 
 ------------------------------------------------------------------------
 
@@ -61,7 +61,7 @@ source(here("functions", "show_table.R"))
 register_table_printing(
   max_rows   = config$report$docx_max_rows,
   max_cols   = config$report$docx_max_cols,
-  github_url = config$report$github_url
+  github_url = resolve_github_url(config$report$github_url, config$report$github_org)
 )
 ```
 
@@ -398,64 +398,80 @@ MANUAL: yes or no, are the site names, dates and times correct and as expected? 
 
 **10.) Were there any issues with instrument calibration?**
 
-```{r q10}
-#| eval: false
-# MANUAL: not yet ported from project_year/2025.qmd
-```
+Calibration records are scanned or handwritten (field sheets, calibration forms) and are not part of the data files, so this question is answered by hand. Instrument IDs are not recorded consistently on the field data sheets, so records cannot be matched to results by script. The QAPP (section B7) requires field instruments to be calibrated or verified before use, against standards of known traceability within their expiration dates.
+
+MANUAL: yes or no, were there any issues with instrument calibration? For each field instrument and field date, state whether a calibration or verification record was found. For any problem (failed calibration, expired standard, drift at a post-use check, missing record), give the date, the instrument, the parameter and the action taken.
 
 <br>
 
 **11.) Did the instruments perform as expected?**
 
-```{r q11}
-#| eval: false
-# MANUAL: not yet ported from project_year/2025.qmd
-```
+Instrument performance is judged from field notes, calibration and post-use check records, and any meter display or data-file problems. None of this is in the result files, so this question is answered by hand.
+
+MANUAL: yes or no, did the instruments perform as expected? Describe any malfunction, drift, unstable readings, battery or probe problems, or replacement during the season, with the date, instrument and parameter, and list the results affected.
 
 <br>
 
 **12.) Was instrument calibration performed according to the QAPP and instrument recommendations?**
 
-```{r q12}
-#| eval: false
-# MANUAL: not yet ported from project_year/2025.qmd
-```
+The QAPP (section B7 and Appendix H) sets the calibration procedure for the field meters; manufacturer manuals give the model-specific steps. The comparison is made by hand against the calibration records.
+
+MANUAL: yes or no, was instrument calibration performed according to the QAPP and the instrument recommendations? Name the QAPP section and manufacturer document used for the comparison. For any departure (standards, frequency, steps, expired standards), give the date, the instrument and the reason.
 
 <br>
 
 **13.) Was instrument verification during the field season performed according to the QAPP and instrument recommendations?**
 
-```{r q13}
-#| eval: false
-# MANUAL: not yet ported from project_year/2025.qmd
-```
+Verification is a check of a calibrated instrument against a known standard or reference during the field season (for example before or after a sampling day). The QAPP (section B7) calls for field instruments to be calibrated or verified within tolerance before use. Verification records are not in the result files, so this question is answered by hand.
+
+MANUAL: yes or no, was instrument verification during the field season performed according to the QAPP and the instrument recommendations? Name the documents used for the comparison. For each instrument, state when verification was done and whether it was within tolerance. For any missed or out-of-tolerance check, give the date, the instrument, the parameter and the action taken.
 
 <br>
 
 **14.) Were instrument calibration verification logs or records kept?**
 
-```{r q14}
-#| eval: false
-# MANUAL: not yet ported from project_year/2025.qmd
-```
+Calibration and verification records are kept as scanned or handwritten forms outside the data files, so this question is answered by hand. The QAPP (section B7) states that records are made available to partner agencies on request.
+
+MANUAL: yes or no, were instrument calibration and verification logs or records kept? Name the file or form for each instrument and field date, and where it is stored. For any missing record, state why and whether a copy was requested or the gap was documented.
 
 <br>
 
 **15.) Do the instrument data files site IDs, time stamps and file names match?**
 
-```{r q15}
-#| eval: false
-# MANUAL: not yet ported from project_year/2025.qmd
-```
+Instrument data files (meter downloads, logger exports or photographs of meter displays) and the field data sheets are not part of the result files, and instrument IDs are not recorded consistently on the field data sheets, so this question is answered by hand.
+
+MANUAL: yes or no, do the instrument data file site IDs, time stamps and file names match the field data sheets and the results? Name the files compared. For any mismatch (site ID, time stamp offset or file name), give the date, the site, what each source says and how it was resolved.
 
 <br>
 
 **16.) Is any insitu field data rejected and why?**
 
-```{r q16}
-#| eval: false
-# MANUAL: not yet ported from project_year/2025.qmd
+In-situ results are meter readings taken in the field (the methods listed in `reference/wqx_templates/in_situ_methods.csv`). Their final `qc_status` comes from the same `finalize_qc_status()` step as the laboratory results. Hold time does not apply to them (Q17), so an in-situ result is Rejected through a field duplicate RPD fail (Q19) or a decision recorded as Y in `year_files/{year}_data_flag_decisions.csv` (Q18, Q19). Rejected results stay in the export with a flag; they are not deleted. Laboratory results are covered under Q21.
+
+```{r q16-summary}
+q16_dat <- export_dat |>
+  filter(result_analytical_method_id %in% q06_in_situ)
+
+q16_dat |>
+  group_by(characteristic_name) |>
+  summarise(
+    results = n(),
+    accepted = sum(qc_status == "Accepted"),
+    rejected = sum(qc_status == "Rejected"),
+    percent_rejected = round(100 * rejected / results, 1)
+  )
 ```
+
+```{r q16-list}
+q16_dat |>
+  filter(qc_status == "Rejected") |>
+  select(monitoring_location_id, activity_start_date, activity_type, characteristic_name,
+         result_value, result_unit, qc_fail_reason)
+```
+
+The table above lists every Rejected in-situ result with the reason(s); it is empty when none are rejected.
+
+MANUAL: yes or no, is any in-situ field data rejected, and why? Include any reading that should be rejected for a field-side reason the pipeline cannot see (for example a meter fault noted on the field sheet), and confirm that a flag decision for it was entered in `year_files/{year}_data_flag_decisions.csv`.
 
 <br>
 
@@ -647,13 +663,20 @@ MANUAL: laboratory discrepancies, errors and narrative review (not yet written f
 
 **21.) Is any laboratory data rejected and why?**
 
-A result is Rejected when any of these apply: a failed laboratory QC record (Q20), a blank fail (Q20), a field duplicate RPD fail under QAPP v3 (Q19), a decision recorded as Y in `year_files/{year}_data_flag_decisions.csv` (Q18, Q19), or a missed holding time (Q17). `finalize_qc_status()` combines them, so `export_dat` holds each result's final `qc_status` and every reason in `qc_fail_reason`. Rejected results stay in the export with a flag; they are not deleted.
+This question covers laboratory results; in-situ field readings are covered under Q16. A result is Rejected when any of these apply: a failed laboratory QC record (Q20), a blank fail (Q20), a field duplicate RPD fail under QAPP v3 (Q19), a decision recorded as Y in `year_files/{year}_data_flag_decisions.csv` (Q18, Q19), or a missed holding time (Q17). `finalize_qc_status()` combines them, so `export_dat` holds each result's final `qc_status` and every reason in `qc_fail_reason`. Rejected results stay in the export with a flag; they are not deleted.
 
 ```{r q21-summary}
-export_dat |>
-  count(activity_type, qc_status) |>
-  pivot_wider(names_from = qc_status, values_from = n, values_fill = 0) |>
-  mutate(percent_rejected = round(100 * Rejected / (Accepted + Rejected), 1))
+q21_dat <- export_dat |>
+  # Laboratory results only; in-situ field readings are Q16
+  filter(!result_analytical_method_id %in% q06_in_situ)
+
+q21_dat |>
+  group_by(activity_type) |>
+  summarise(
+    Accepted = sum(qc_status == "Accepted"),
+    Rejected = sum(qc_status == "Rejected"),
+    percent_rejected = round(100 * Rejected / (Accepted + Rejected), 1)
+  )
 ```
 
 ```{r q21-reasons}
@@ -666,7 +689,7 @@ reason_patterns <- c(
   "Manual flag" = "Manual flag"
 )
 
-rejected <- export_dat |>
+rejected <- q21_dat |>
   filter(qc_status == "Rejected")
 
 tibble(
@@ -681,7 +704,7 @@ tibble(
 rejected |>
   count(characteristic_name, result_sample_fraction, name = "rejected") |>
   left_join(
-    export_dat |> count(characteristic_name, result_sample_fraction, name = "total"),
+    q21_dat |> count(characteristic_name, result_sample_fraction, name = "total"),
     by = c("characteristic_name", "result_sample_fraction")
   ) |>
   arrange(desc(rejected))
@@ -726,6 +749,16 @@ dat |>
 ```
 
 The table above is empty when no method names were changed.
+
+Field meter models. For in-situ readings the ingest function stores the meter model from the field-meter workbook in `lab_name`. The table shows each meter model by parameter and collection date, kept apart from the laboratory tables above and below. It lists only what the workbook records; no instrument ID is recorded.
+
+```{r q22-meters}
+dat |>
+  filter(epa_analysis_id %in% q06_in_situ) |>
+  group_by(analyte, meter_model = lab_name, collect_date) |>
+  summarise(results = n(), .groups = "drop") |>
+  arrange(analyte, collect_date)
+```
 
 Field-meter value corrections. A correction is made in the source workbook: the corrected number goes in the `Corrected Value` column and the reason in the row's QC Notes. A result is its `Corrected Value` when one is present, otherwise its `Value`. The table lists every replicate where the corrected value replaced the original, before replicates were averaged (`excel_row` is the row in the workbook).
 
