@@ -1,0 +1,10 @@
+lab_name,collect_date,sample_type,n_lab_samples,n_site_labels
+SGS,2025-04-30,PS,39,25
+SGS,2025-04-30,Total,39,25
+SGS,2025-07-23,PS,43,26
+SGS,2025-07-23,TB,2,2
+SGS,2025-07-23,Total,45,28
+SWWTP,2025-04-30,PS,44,25
+SWWTP,2025-04-30,Total,44,25
+SWWTP,2025-07-23,PS,48,48
+SWWTP,2025-07-23,Total,48,48
