@@ -42,6 +42,54 @@ report:
   github_org: "https://github.com/Kenai-Watershed-Forum"
   github_url: ""
 
+# Preliminary report (prelim_report.qmd). Image paths are relative to the project root; a blank or
+# missing image is skipped. resources: rows of the Overview link table (label, url).
+prelim_report:
+  organization: "Kenai Watershed Forum"
+  address: "44129 Sterling Highway, Soldotna, AK 99669"
+  website: "www.kenaiwatershed.org"
+  contact_name: "Benjamin Meyer, Research Coordinator"
+  contact_phone: "(907) 260-5449"
+  contact_email: "hydrology@kenaiwatershed.org"
+  # Static images live in reference/images/; the year's fieldwork photo goes in year_files/images/
+  logo: "reference/images/KWF_logo_resized.png"
+  fieldwork_image: "year_files/images/fieldwork.jpeg"
+  fieldwork_caption: "Alaska Department of Environmental Conservation staff collect water samples on the middle Kenai River in 2025."
+  map_watershed: "reference/images/kenai_watershed_map.jpg"
+  map_sites: "reference/images/kenai_river_map_bw.png"
+  # Optional; leave blank to omit
+  ai_disclosure: "This document was drafted with assistance from Posit Assistant, an AI tool developed by Posit PBC. Posit Assistant was used to help write data processing code, interpret preliminary results, and draft text. All analytical decisions, data quality judgments, and factual content were reviewed and approved by KWF staff."
+  # Appendix: Project Collaborators; leave collaborators empty to omit the appendix
+  collaborators_note: "This project is also supported by a Memorandum of Understanding among participating organizations. For the current partner list and MOU, see kenaiwatershed.org/kenai-river-baseline-water-quality-monitoring."
+  collaborators:
+    - "Alaska Department of Environmental Conservation"
+    - "Alaska Department of Fish and Game"
+    - "Alaska Department of Natural Resources"
+    - "City of Kenai"
+    - "City of Soldotna"
+    - "Cook Inlet Aquaculture Association"
+    - "Defenders of Wildlife"
+    - "Kenai National Wildlife Refuge"
+    - "Kenai Peninsula Borough"
+    - "Kenai Peninsula Fish Habitat Partnership"
+    - "Kenai Peninsula Trout Unlimited"
+    - "Kenaitze Indian Tribe"
+    - "Mister Kenai Sportfishing"
+    - "Salamatof Tribe"
+    - "SGS North America, Inc."
+    - "Tyonek Tribal Conservation District"
+    - "U.S. Fish and Wildlife Service"
+    - "U.S. Forest Service"
+  resources:
+    - {label: "Project website", url: "https://www.kenaiwatershed.org/kenai-river-baseline-water-quality-monitoring/"}
+    - {label: "Full report (in progress)", url: "https://kenai-watershed-forum.github.io/kenai-river-wqx/"}
+
+# Preliminary threshold comparison (prelim_report.qmd; criteria in reference/threshold_criteria.csv).
+# ADEC Criteria Manual: the hardness used in hardness-dependent equations may not exceed 400 mg/L
+# as CaCO3 (below 25 mg/L the actual hardness is used).
+thresholds:
+  hardness_max_mg_l: 400
+
 # Date reference/baseline_sites.csv was last compared with the WQP station list (shown in Q28)
 sites:
   verified_date: "2026-11-25"

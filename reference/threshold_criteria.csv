@@ -1,0 +1,9 @@
+characteristic_name,result_sample_fraction,basis,m_c,b_c,cf_a,cf_b,value,unit,standard_label,source
+Cadmium,Dissolved,hardness,0.7409,-4.719,1.101672,0.041838,,ug/L,Aquatic life chronic (ADEC 18 AAC 70),"master_reg_limits.xlsx, sheet diss_metals_hard_parameters (ADEC Criteria Manual p. 29)"
+Chromium,Dissolved,hardness,0.819,0.6848,0.86,0,,ug/L,Aquatic life chronic (ADEC 18 AAC 70),"master_reg_limits.xlsx, sheet diss_metals_hard_parameters (chromium III)"
+Copper,Dissolved,hardness,0.8545,-1.702,0.96,0,,ug/L,Aquatic life chronic (ADEC 18 AAC 70),"master_reg_limits.xlsx, sheet diss_metals_hard_parameters"
+Lead,Dissolved,hardness,1.273,-4.705,1.46203,0.145712,,ug/L,Aquatic life chronic (ADEC 18 AAC 70),"master_reg_limits.xlsx, sheet diss_metals_hard_parameters"
+Zinc,Dissolved,hardness,0.8473,0.884,0.986,0,,ug/L,Aquatic life chronic (ADEC 18 AAC 70),"master_reg_limits.xlsx, sheet diss_metals_hard_parameters"
+Arsenic,Dissolved,static,,,,,10,ug/L,Drinking water (ADEC 18 AAC 80),"master_reg_limits.xlsx, sheet static_regulatory_values"
+Iron,Unfiltered,static,,,,,1,mg/L,Aquatic life chronic (ADEC 18 AAC 70; USEPA 1976),"master_reg_limits.xlsx, sheet static_regulatory_values (value is in mg/L)"
+Nitrate + Nitrite,Total,static,,,,,10,mg/L,Drinking water (ADEC 18 AAC 70),"master_reg_limits.xlsx, sheet static_regulatory_values"

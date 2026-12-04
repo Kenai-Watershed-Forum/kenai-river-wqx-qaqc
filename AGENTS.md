@@ -2,7 +2,9 @@
 
 Core memory loads every session; keep it short (target 11 KB, now about 10 KB). Details live in `other/agent_context/topics/` (read the relevant file on demand, see "Topic index"). Put new detail in a topic file, not here; put test-fixture counts and validation narratives in topic files or the session log. Pre-trim copy: `other/agent_context/archive/AGENTS_2026-12-02_pre-trim.md`.
 
-## Next steps (updated 2026-12-03)
+## Next steps (updated 2026-12-04)
+
+Phase D draft is written (2026-12-04): `chapters/prelim_report/prelim_report.qmd` is a book chapter; chapters moved to `chapters/`; legacy `project_year/` archived under `other/agent_context/archive/`. NEXT: the user runs a full `quarto render` and we fix path or layout errors (an include path was already fixed; the filter path and docx cover are unverified). Details: `topics/pending_tasks.md` section "Phase D". Items 1 and 4 below are partly superseded: `project_year/` and `output/legacy_project_year/` are already archived, not pending removal.
 
 Read `topics/pending_tasks.md` first (section "Status snapshot moved from AGENTS.md" has the full status, decisions and open items).
 
@@ -26,7 +28,7 @@ Flow: this repo submits to EPA WQX via CDX, EPA publishes to WQP, the report rep
 
 - Function code contains nothing year-specific. Year-specific values live only in `config.yml`, `year_files/` and reference tables.
 - At the end (Phase E), 2025 data and outputs are removed, the repo becomes a GitHub template, and a trimmed example folder stays. Legacy `project_year/`, `output/legacy_project_year/` and the other years under `data/` are removed; `README.md` is rewritten as a copy-the-template checklist.
-- Phases: A contract/layout (largely done), B ingest (done), C `qaqc.qmd` (in progress), D `prelim_report.qmd` (reads only `output/qaqc/assessed_results.csv`, `config.yml`, reference data), E blank the template. Detail in `topics/pending_tasks.md`.
+- Phases: A contract/layout (largely done), B ingest (done), C `qaqc.qmd` (in progress), D `chapters/prelim_report/prelim_report.qmd` (draft written; reads only `output/qaqc/assessed_results.csv`, `config.yml`, reference data), E blank the template. Detail in `topics/pending_tasks.md`.
 
 ## ID rule
 
@@ -41,8 +43,9 @@ kenai-river-wqx-qaqc/
 ├── functions/        # ingest_*.R, format_wqx.R, apply_qaqc_flags.R, generate_cdx_export.R, check_*.R (incl. check_methods, check_sampling_plan, check_blanks), planned_samples.R, plausible_ranges.R, pdf_extract/
 ├── reference/        # dat_contract.md, wqx_templates/, wqx_domains/, baseline_sites.csv, plausible_ranges.csv, qapp_methods.csv, master_reg_limits.xlsx
 ├── year_files/       # Working-year inputs: flag decisions, planned_samples.xlsx, sampled_locations.csv, AWQMS file
-├── output/           # Working-year outputs: cdx/ (upload files), qaqc/ (assessed_results, lab_qc_assessed, q28 table), intermediate/, report/, legacy_project_year/
-├── qaqc.qmd          # Active pipeline and QA/QC report (target); project_year/2025.qmd is the legacy version
+├── output/           # Working-year outputs: cdx/ (upload files), qaqc/ (assessed_results, lab_qc_assessed, q28 table), intermediate/, report/ (book; chapter HTML under report/chapters/)
+├── index.qmd         # Book home page (kept at the root: Quarto books need it there)
+├── chapters/         # Book chapters: qaqc.qmd (pipeline and QA/QC report), cdx_upload.qmd, intro.qmd, references.qmd, prelim_report/ (preliminary report chapter, its own bib and set_metadata.R pre-render)
 ├── other/            # agent_context/ (topics/, plans/, archive/), documents/, misc/ (stale, do not edit), (input/ removed 2026-12-03)
 ├── tests/            # testthat files
 └── README.md         # STALE

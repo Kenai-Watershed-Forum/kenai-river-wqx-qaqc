@@ -1,6 +1,8 @@
 project:
   type: book
   output-dir: output/report
+  # Writes chapters/prelim_report/_metadata.yml (year-specific title and docx file name) from config.yml
+  pre-render: Rscript chapters/prelim_report/set_metadata.R
   resources:
     - reference/lab_docs/*
 
@@ -11,14 +13,17 @@ book:
   page-navigation: true
   chapters:
     - index.qmd
-    - intro.qmd
-    - references.qmd
+    - chapters/intro.qmd
+    - chapters/references.qmd
     - part: "Working year"
       chapters:
-      - qaqc.qmd
+      - chapters/qaqc.qmd
+    - part: "Preliminary report"
+      chapters:
+      - chapters/prelim_report/prelim_report.qmd
     - part: "Procedures"
       chapters:
-      - cdx_upload.qmd
+      - chapters/cdx_upload.qmd
   repo-url: https://github.com/Kenai-Watershed-Forum/kenai-river-wqx-qaqc
   search:
     location: sidebar

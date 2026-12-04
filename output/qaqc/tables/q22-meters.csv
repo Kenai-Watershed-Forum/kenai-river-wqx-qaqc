@@ -1,0 +1,11 @@
+analyte,meter_model,collect_date,results
+Dissolved Oxygen,YSI ProQuatro,2025-04-30,18
+Dissolved Oxygen,YSI ProQuatro,2025-07-23,24
+Specific Conductance,YSI ProQuatro,2025-04-30,21
+Specific Conductance,YSI ProQuatro,2025-07-23,24
+Turbidity,Hach,2025-04-30,21
+Turbidity,Hach,2025-07-23,24
+Water Temperature,YSI ProQuatro,2025-04-30,21
+Water Temperature,YSI ProQuatro,2025-07-23,24
+pH,YSI ProQuatro,2025-04-30,21
+pH,YSI ProQuatro,2025-07-23,24

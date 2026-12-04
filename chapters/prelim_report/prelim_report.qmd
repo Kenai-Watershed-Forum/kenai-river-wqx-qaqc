@@ -1,0 +1,595 @@
+---
+format:
+  docx:
+    highlight-style: none
+bibliography: references.bib
+filters:
+  - ../../reference/pagebreak-h2.lua
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+library(tidyverse)
+library(flextable)
+library(officer)
+
+# Project root = nearest parent folder holding config.yml (here() can stop at prelim_report/_quarto.yml)
+root <- normalizePath(getwd(), winslash = "/")
+while (!file.exists(file.path(root, "config.yml")) && dirname(root) != root) root <- dirname(root)
+here <- function(...) file.path(root, ...)
+
+source(here("functions", "prelim_helpers.R"))
+source(here("functions", "assess_rpd.R"))
+
+cfg <- yaml::read_yaml(here("config.yml"))
+pr <- cfg$prelim_report
+report_year <- cfg$year
+
+# The report reads only the QA/QC pipeline output, config.yml and reference data
+assessed_path <- here("output", "qaqc", "assessed_results.csv")
+if (!file.exists(assessed_path)) {
+  stop("output/qaqc/assessed_results.csv not found. Render qaqc.qmd first.")
+}
+res <- read_csv(assessed_path, show_col_types = FALSE) |>
+  mutate(
+    season = assign_season(activity_start_date, cfg$sampling$spring_date, cfg$sampling$summer_date),
+    analyte_group = add_analyte_group(
+      pick(characteristic_name, result_sample_fraction),
+      read_csv(here("reference", "analyte_groups.csv"), show_col_types = FALSE),
+      read_csv(here("reference", "wqx_templates", "analytes_list_manual_edit.csv"),
+               show_col_types = FALSE)
+    )
+  )
+
+# Primary (non-QC) results; Accepted and Rejected both count as results collected
+primary <- res |> filter(activity_type == "Field Msr/Obs")
+# Results tables use Accepted results only
+accepted <- primary |> filter(qc_status == "Accepted")
+n_rejected <- sum(primary$qc_status == "Rejected")
+
+event_date <- function(s) {
+  d <- primary$activity_start_date[primary$season == s]
+  if (all(is.na(d))) NA_character_ else fmt_date(min(d, na.rm = TRUE))
+}
+
+fmt_date <- function(d) format(as.Date(d), "%B %d, %Y") |> str_replace(" 0", " ")
+img_ok <- function(path) !is.null(path) && !is.na(path) && nzchar(path) && file.exists(here(path))
+
+sites_ref <- read_csv(here("reference", "baseline_sites.csv"), show_col_types = FALSE)
+```
+
+```{r cover-html}
+#| output: asis
+#| eval: !expr knitr::is_html_output()
+cat("# Kenai River Baseline Water Quality Monitoring: ", report_year, " Field Season Summary\n\n", sep = "")
+cat("**PRELIMINARY** - Results subject to change pending QA/QC review and EPA WQX submission.\n\n")
+cat("*", pr$organization, " | ", pr$address, " | ", pr$website, "*\n\n", sep = "")
+cat("*", pr$contact_name, " | ", pr$contact_phone, " | ", pr$contact_email, "*\n\n", sep = "")
+cat("*", format(Sys.Date(), "%B %Y"), "*\n\n", sep = "")
+if (img_ok(pr$fieldwork_image)) {
+  cat("![*", pr$fieldwork_caption, "*](", here(pr$fieldwork_image), "){fig-align=\"center\" width=\"50%\"}\n\n", sep = "")
+}
+cat("------------------------------------------------------------------------\n")
+```
+
+```{r cover-docx}
+#| output: asis
+#| eval: !expr identical(knitr::pandoc_to(), "docx")
+docx_raw(
+  docx_par(before = 1440),
+  "<w:p><w:pPr><w:jc w:val=\"center\"/></w:pPr></w:p>"
+)
+if (img_ok(pr$logo)) {
+  cat("![](", here(pr$logo), "){fig-align=\"center\" width=\"2in\"}\n\n", sep = "")
+}
+docx_raw(
+  docx_par("Kenai River Baseline Water Quality Monitoring", size = 52, bold = TRUE, before = 240, after = 120),
+  docx_par(paste(report_year, "Field Season Summary"), size = 40, bold = TRUE, after = 360),
+  docx_par("PRELIMINARY", size = 24, bold = TRUE, italic = TRUE, color = "C0392B", before = 240, after = 80),
+  docx_par("Results subject to change pending QA/QC review and EPA WQX submission",
+           size = 20, italic = TRUE, color = "C0392B"),
+  docx_par(before = 2160),
+  docx_par("Prepared by:", size = 22, after = 80),
+  docx_par(pr$organization, size = 24, bold = TRUE, after = 80),
+  docx_par(pr$address, size = 20, after = 60),
+  docx_par(pr$website, size = 20, after = 60),
+  docx_par(pr$contact_name, size = 20, before = 120),
+  docx_par(paste("Phone:", pr$contact_phone), size = 20),
+  docx_par(pr$contact_email, size = 20, after = 60),
+  docx_par(format(Sys.Date(), "%B %Y"), size = 22, before = 120),
+  "<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>",
+  "<w:p><w:pPr><w:pStyle w:val=\"Heading1\"/><w:spacing w:before=\"0\" w:after=\"240\"/></w:pPr><w:r><w:t>Contents</w:t></w:r></w:p>",
+  "<w:p><w:r><w:rPr><w:noProof/></w:rPr><w:fldChar w:fldCharType=\"begin\" w:dirty=\"true\"/></w:r><w:r><w:instrText xml:space=\"preserve\"> TOC \\o \"1-2\" \\h \\z \\u </w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r></w:p>"
+)
+if (!is.null(pr$ai_disclosure) && nzchar(pr$ai_disclosure)) {
+  docx_raw(docx_par(paste("AI disclosure:", pr$ai_disclosure), size = 16, italic = TRUE, before = 480))
+}
+docx_raw("<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>")
+if (img_ok(pr$fieldwork_image)) {
+  cat("![*", pr$fieldwork_caption, "*](", here(pr$fieldwork_image), "){fig-align=\"center\" width=\"50%\"}\n\n", sep = "")
+}
+```
+
+```{r summary-data}
+# Objects shared by the Executive Summary and later sections
+criteria <- read_csv(here("reference", "threshold_criteria.csv"), show_col_types = FALSE)
+hardness <- hardness_by_event(accepted)
+cmp <- compare_thresholds(accepted, criteria, hardness,
+                          hardness_max = cfg$thresholds$hardness_max_mg_l)
+
+# Field duplicate result at the same site, date, characteristic and fraction (any QC status)
+dup_lookup <- res |>
+  filter(activity_type == "Quality Control Field Replicate Msr/Obs") |>
+  summarise(
+    dup = if (all(result_qualifier %in% "U")) "Non-detect" else
+      paste(fmt_num(max(result_value, na.rm = TRUE)), first(result_unit)),
+    .by = c(monitoring_location_id, activity_start_date, characteristic_name, result_sample_fraction)
+  )
+
+exceedances <- cmp |>
+  filter(exceeds) |>
+  left_join(dup_lookup, by = c("monitoring_location_id", "activity_start_date",
+                               "characteristic_name", "result_sample_fraction")) |>
+  mutate(dup = coalesce(dup, "None collected")) |>
+  arrange(characteristic_name, season, activity_start_date, monitoring_location_id)
+
+n_not_evaluated <- cmp |> filter(!evaluated) |> nrow()
+
+blanks <- res |>
+  filter(activity_type == "Quality Control Sample-Field Blank") |>
+  mutate(detected = !(result_qualifier %in% "U") & !is.na(result_value))
+n_blank_events <- blanks |> distinct(monitoring_location_id, activity_start_date) |> nrow()
+
+trips <- res |>
+  filter(activity_type == "Quality Control Sample-Trip Blank") |>
+  mutate(detected = !(result_qualifier %in% "U") & !is.na(result_value))
+
+rpd <- assess_rpd(rpd_input(res)) |>
+  mutate(
+    season = assign_season(activity_start_date, cfg$sampling$spring_date, cfg$sampling$summer_date),
+    site = site_label(monitoring_location_id, sites_ref)
+  )
+n_needs_decision <- sum(rpd$needs_decision, na.rm = TRUE)
+```
+
+## Executive Summary
+
+```{r exec-summary}
+#| output: asis
+events <- c(Spring = event_date("Spring"), Summer = event_date("Summer"))
+events <- events[!is.na(events)]
+n_primary <- nrow(primary)
+exc_params <- exceedances |>
+  distinct(characteristic_name, result_sample_fraction) |>
+  mutate(label = if_else(result_sample_fraction == "Dissolved",
+                         paste(characteristic_name, "(dissolved)"), characteristic_name)) |>
+  pull(label)
+
+cat(
+  "This is a preliminary summary of the ", report_year, " Kenai River baseline water quality monitoring season. ",
+  "Samples were collected at ", n_distinct(primary$monitoring_location_id), " monitoring sites during the ",
+  paste0(tolower(names(events)), " (", events, ")", collapse = " and "), " sampling events. ",
+  "The data set contains ", n_primary, " primary results for ", n_distinct(primary$characteristic_name),
+  " parameters.\n\n",
+  sep = ""
+)
+cat(
+  "- **Data quality:** ", n_rejected, " of ", n_primary, " primary results (",
+  round(100 * n_rejected / n_primary, 1), "%) failed a QA/QC check and were designated Rejected; ",
+  "the ", n_primary - n_rejected, " Accepted results are summarized in this report. ",
+  "Rejected results remain in the data submitted to EPA.\n",
+  sep = ""
+)
+if (length(exc_params) > 0) {
+  cat("- **Threshold comparison:** ", nrow(exceedances), " Accepted results exceeded a preliminary threshold, for ",
+      paste(exc_params, collapse = ", "), ".\n", sep = "")
+} else {
+  cat("- **Threshold comparison:** no Accepted results exceeded a preliminary threshold.\n")
+}
+cat(
+  "- **Field blanks and trip blanks:** ", sum(blanks$detected), " detections among ", nrow(blanks),
+  " field blank results and ", sum(trips$detected), " detections among ", nrow(trips), " trip blank results.\n",
+  "- **Field duplicates:** ", sum(rpd$qapp_v3 %in% c("Pass", "Fail")), " of ", nrow(rpd),
+  " duplicate pairs could be evaluated against the QAPP v3 precision criteria, and ",
+  sum(rpd$qapp_v3 %in% "Fail"), " failed.\n\n",
+  sep = ""
+)
+cat("All values in this report are preliminary and subject to change pending final QA/QC review. ",
+    "No regulatory determination can be made from these data.\n", sep = "")
+```
+
+{{< include ../../reference/usability_statement.md >}}
+
+```{r usability-counts}
+#| output: asis
+rejected <- primary |> filter(qc_status == "Rejected")
+if (nrow(rejected) > 0) {
+  reasons <- rejected$qc_fail_reason
+  by_check <- tibble(
+    Check = c("Laboratory blanks", "Field duplicates", "Documented project team decision", "Laboratory QC"),
+    `Rejected results` = c(
+      sum(grepl("Blank fail", reasons)),
+      sum(grepl("Field duplicate", reasons)),
+      sum(grepl("Manual flag", reasons)),
+      sum(!grepl("Blank fail|Field duplicate|Manual flag", reasons))
+    )
+  )
+  cat("Primary results designated Rejected this year, by the check that failed ",
+      "(a result that failed more than one check is counted under each):\n\n", sep = "")
+  print(knitr::kable(by_check, format = "pipe"))
+  cat("\n")
+} else {
+  cat("No primary results were designated Rejected this year.\n\n")
+}
+```
+
+```{r tbl-qualifiers}
+#| tbl-cap: "Result qualifiers present in this year's data."
+quals <- read_csv(here("reference", "qualifier_definitions.csv"), show_col_types = FALSE) |>
+  filter(table == "qualifier")
+codes <- res$result_qualifier |>
+  na.omit() |>
+  strsplit("[,;]") |>
+  unlist() |>
+  trimws() |>
+  unique()
+if (n_rejected > 0) codes <- union(codes, "QCF")
+quals |>
+  filter(code %in% codes) |>
+  transmute(Qualifier = code, Definition = definition, Source = source) |>
+  fmt_table(col_widths = c(0.9, 4.0, 1.6))
+```
+
+## Acronyms
+
+```{r tbl-acronyms}
+#| tbl-cap: "Acronyms used in this report."
+tibble(
+  Acronym = c("ADEC", "BTEX", "CDX", "EPA", "FC", "J (flag)", "KWF", "LOQ", "MDL",
+              "QAPP", "QC", "RM", "RPD", "SGS", "TSS", "U (flag)", "WQP", "WQX"),
+  Definition = c(
+    "Alaska Department of Environmental Conservation",
+    "Benzene, Toluene, Ethylbenzene, and Xylenes (petroleum hydrocarbons)",
+    "EPA Central Data Exchange (data submission portal)",
+    "U.S. Environmental Protection Agency",
+    "Fecal Coliform",
+    "Estimated value; detected between the method detection level and the quantitation limit",
+    "Kenai Watershed Forum",
+    "Limit of Quantitation; the lowest concentration that can be reliably measured and reported",
+    "Method Detection Level; the lowest concentration at which a compound can be reliably detected",
+    "Quality Assurance Project Plan",
+    "Quality Control",
+    "River Mile",
+    "Relative Percent Difference; a measure of agreement between two measurements of the same sample",
+    "SGS North America (environmental laboratory)",
+    "Total Suspended Solids",
+    "Non-detect; the compound was not detected at or above the detection limit",
+    "EPA Water Quality Portal (public data repository)",
+    "Water Quality Exchange (EPA data standard and submission system)"
+  )
+) |>
+  fmt_table(col_widths = c(1.0, 5.5))
+```
+
+## Overview
+
+```{r overview-lead}
+#| output: asis
+labs <- primary |>
+  filter(!is.na(laboratory_name)) |>
+  distinct(laboratory_name) |>
+  pull(laboratory_name)
+n_sites_all <- n_distinct(primary$monitoring_location_id)
+main_rm <- sites_ref$river_mile[sites_ref$tributary_mainstem == "mainstem"]
+
+cat(
+  "Kenai Watershed Forum (KWF) coordinates baseline water quality monitoring on the Kenai River and its major tributaries. ",
+  "More information about the project and access to data and reports are available at the links below.\n\n",
+  sep = ""
+)
+if (length(pr$resources) > 0) {
+  cat("| Resource | Link |\n|----|----|\n")
+  for (r in pr$resources) cat("| ", r$label, " | [", r$url, "](", r$url, ") |\n", sep = "")
+  cat("\n")
+}
+cat(
+  "Sampling occurs twice each year, in spring and summer, at up to ", nrow(sites_ref),
+  " established monitoring sites spanning the river from Kenai Lake (River Mile ",
+  max(main_rm, na.rm = TRUE), ") to the river mouth (River Mile ",
+  min(main_rm, na.rm = TRUE), "). ",
+  "Laboratories and field instruments contributing results this year: ", paste(labs, collapse = ", "), ".\n\n",
+  sep = ""
+)
+cat(
+  "Results are submitted to the U.S. EPA Water Quality Portal, where they are accessible to the public ",
+  "and used by the Alaska Department of Environmental Conservation (ADEC) in its Integrated Report ",
+  "on water quality conditions in Alaska.\n",
+  sep = ""
+)
+```
+
+## Study Area
+
+```{r study-area}
+#| output: asis
+if (img_ok(pr$map_watershed)) {
+  cat("![Location of the Kenai River Watershed within Alaska.](", here(pr$map_watershed), "){#fig-map1 width=\"100%\"}\n\n", sep = "")
+}
+if (img_ok(pr$map_sites)) {
+  cat("![Location of water quality sampling sites on the Kenai River and its major tributaries.](", here(pr$map_sites), "){#fig-map2 width=\"100%\"}\n\n", sep = "")
+}
+```
+
+## `r report_year` Sampling Events
+
+```{r tbl-sampling}
+#| tbl-cap: !expr paste0(report_year, " sampling events.")
+primary |>
+  filter(!is.na(season)) |>
+  group_by(Season = season) |>
+  summarise(
+    Date = if_else(
+      min(activity_start_date) == max(activity_start_date),
+      fmt_date(min(activity_start_date)),
+      paste(fmt_date(min(activity_start_date)), "to", fmt_date(max(activity_start_date)))
+    ),
+    `Monitoring sites` = n_distinct(monitoring_location_id),
+    Notes = paste(
+      intersect(
+        c("Dissolved metals", "Total metals", "Nutrients", "Hydrocarbons (BTEX)",
+          "Fecal coliform", "TSS", "Field parameters", "Turbidity"),
+        unique(analyte_group)
+      ),
+      collapse = "; "
+    ),
+    .groups = "drop"
+  ) |>
+  arrange(factor(Season, levels = c("Spring", "Summer"))) |>
+  rename(`Analyte groups` = Notes) |>
+  fmt_table(col_widths = c(0.7, 1.6, 0.75, 3.45))
+```
+
+
+## Parameters Analyzed
+
+```{r tbl-params}
+#| tbl-cap: 'Parameters analyzed by season and analytical fraction. "Dissolved" metals were filtered prior to analysis; "Unfiltered" metals were not. The laboratory or instrument is shown in the last column.'
+primary |>
+  filter(!is.na(season)) |>
+  group_by(analyte_group, characteristic_name, result_sample_fraction, laboratory_name) |>
+  summarise(seasons = paste(sort(unique(season)), collapse = " and "), .groups = "drop") |>
+  mutate(analyte_group = factor(analyte_group, levels = group_order)) |>
+  arrange(analyte_group, characteristic_name, result_sample_fraction) |>
+  transmute(
+    `Parameter group` = as.character(analyte_group),
+    Parameter = characteristic_name,
+    Fraction = result_sample_fraction,
+    `Seasons sampled` = seasons,
+    `Measured by` = laboratory_name
+  ) |>
+  fmt_table(col_widths = c(1.4, 1.6, 0.9, 1.3, 1.3))
+```
+
+## Preliminary Results
+
+```{r results-intro}
+#| output: asis
+cat(
+  "The tables below summarize measured values across all primary sampling sites. ",
+  "Ranges show the minimum and maximum detected values; where a parameter was not detected, the method detection level (MDL) is shown. ",
+  "Some parameters were analyzed at a subset of sites. \"J\" indicates a qualified detection between the MDL and the LOQ. ",
+  "Results that failed QC and were designated Rejected by KWF (", n_rejected,
+  " this year) are excluded from these tables; they remain in the data submitted to EPA.\n",
+  sep = ""
+)
+```
+
+### Spring `r report_year` (`r event_date("Spring")`)
+
+```{r tbl-spring}
+#| tbl-cap: !expr paste0("Spring ", report_year, " preliminary results summary (Accepted results).")
+accepted |>
+  filter(season == "Spring") |>
+  results_summary() |>
+  fmt_table(col_widths = c(1.3, 1.5, 0.85, 0.5, 0.55, 1.8))
+```
+
+### Summer `r report_year` (`r event_date("Summer")`)
+
+```{r tbl-summer}
+#| tbl-cap: !expr paste0("Summer ", report_year, " preliminary results summary (Accepted results).")
+accepted |>
+  filter(season == "Summer") |>
+  results_summary() |>
+  fmt_table(col_widths = c(1.3, 1.5, 0.85, 0.5, 0.55, 1.8))
+```
+
+
+## Preliminary Threshold Comparison
+
+The table below identifies measurements that preliminarily exceed applicable water quality standards. Standards are listed in `reference/threshold_criteria.csv` with their sources:
+
+- **Aquatic life chronic standards** [@adec-aac-70; @usepa-nrwqc]: protect aquatic organisms and salmon habitat; these are the primary regulatory standards for the Kenai River.
+- **Drinking water standards** [@adec-aac-80]: included for context; the Kenai River is not a designated drinking water source.
+
+Thresholds for hardness-dependent dissolved metals are computed for each site and date from the measured total calcium and magnesium (hardness = 2.497 x calcium + 4.118 x magnesium, in mg/L as CaCO~3~), following the ADEC criteria formulas [@adec-aac-70]. The hardness used is capped at `r cfg$thresholds$hardness_max_mg_l` mg/L as CaCO~3~, as the ADEC criteria manual requires. Only Accepted results are compared. Non-detects are not counted as exceedances. Those input values are themselves preliminary and may change after QA/QC. **No regulatory determination can be made from these data.**
+
+```{r exceedance-text}
+#| output: asis
+by_param <- exceedances |>
+  count(characteristic_name, result_sample_fraction, standard_label, name = "n")
+evaluated_n <- cmp |>
+  filter(evaluated) |>
+  count(characteristic_name, result_sample_fraction, name = "n_eval")
+none <- cmp |>
+  filter(evaluated) |>
+  distinct(characteristic_name) |>
+  filter(!characteristic_name %in% by_param$characteristic_name) |>
+  pull(characteristic_name)
+
+if (nrow(by_param) > 0) {
+  cat("Results above a threshold, by parameter:\n\n")
+  for (i in seq_len(nrow(by_param))) {
+    n_eval <- evaluated_n$n_eval[evaluated_n$characteristic_name == by_param$characteristic_name[i] &
+                                   evaluated_n$result_sample_fraction == by_param$result_sample_fraction[i]]
+    cat("- **", by_param$characteristic_name[i], "** (", tolower(by_param$result_sample_fraction[i]), "): ",
+        by_param$n[i], " of ", n_eval, " evaluated results exceeded the ",
+        by_param$standard_label[i], " threshold.\n", sep = "")
+  }
+  cat("\n")
+} else {
+  cat("No exceedances were identified in this data set.\n\n")
+}
+if (length(none) > 0) {
+  cat("No exceedances were identified for: ", paste(none, collapse = ", "), ".\n\n", sep = "")
+}
+if (n_not_evaluated > 0) {
+  cat(n_not_evaluated, " results with a hardness-dependent criterion could not be evaluated because calcium or magnesium was missing for that site and date.\n\n")
+}
+```
+
+```{r tbl-exceedances}
+#| tbl-cap: 'Preliminary threshold comparisons for values with potential exceedances. "Ratio" = measured value divided by the applicable threshold. "Field duplicate" shows the result of the field duplicate for the same site, date and parameter. PRELIMINARY: values have not been fully QA/QC reviewed.'
+if (nrow(exceedances) > 0) {
+  exceedances |>
+    transmute(
+      Season = season,
+      Site = site_label(monitoring_location_id, sites_ref),
+      Parameter = if_else(result_sample_fraction == "Dissolved",
+                          paste(characteristic_name, "(dissolved)"), characteristic_name),
+      Measured = paste(fmt_num(result_value), result_unit),
+      Threshold = paste(fmt_num(threshold), result_unit),
+      Ratio = round(ratio, 2),
+      Standard = standard_label,
+      `Field duplicate` = dup
+    ) |>
+    fmt_table(col_widths = c(0.6, 1.3, 0.85, 0.7, 0.7, 0.45, 1.2, 0.8), fontsize = 8)
+} else {
+  tibble(Result = "No exceedances identified.") |> fmt_table(col_widths = 6.5)
+}
+```
+
+## Field Quality Control
+
+Field QC samples are collected alongside environmental samples to detect potential contamination introduced during collection, preservation, or transport, and to assess measurement precision. All results below are preliminary.
+
+### Field Blanks
+
+Field blanks are samples of analyte-free water handled like a primary sample. All results should ideally be non-detect; a detection may indicate contamination introduced during sampling. This year `r n_blank_events` field blank samples produced `r nrow(blanks)` results, of which `r sum(blanks$detected)` were detections.
+
+```{r tbl-field-blanks}
+#| tbl-cap: 'Field blank detections (non-detect results not shown). "J" indicates a qualified trace detection between the MDL and the LOQ.'
+if (sum(blanks$detected) > 0) {
+  blanks |>
+    filter(detected) |>
+    arrange(season, monitoring_location_id, characteristic_name) |>
+    transmute(
+      Season = season,
+      Site = site_label(monitoring_location_id, sites_ref),
+      Parameter = if_else(result_sample_fraction == "Dissolved",
+                          paste(characteristic_name, "(dissolved)"), characteristic_name),
+      Result = paste(fmt_num(result_value), result_unit,
+                     if_else(result_qualifier %in% "J", "(J)", "")) |> str_squish(),
+      `QC status` = qc_status
+    ) |>
+    fmt_table(col_widths = c(0.7, 1.9, 1.5, 1.4, 1.0))
+} else {
+  tibble(Result = "No field blank detections.") |> fmt_table(col_widths = 6.5)
+}
+```
+
+### Trip Blanks
+
+A trip blank travels with the sample containers throughout collection and is used to detect contamination from the sampling process or transport. This year `r n_distinct(trips$activity_id)` trip blank samples produced `r nrow(trips)` results, of which `r sum(trips$detected)` were detections.
+
+```{r tbl-trip-blanks}
+#| tbl-cap: "Trip blank results by sample."
+trips |>
+  summarise(
+    Season = first(season),
+    Site = site_label(first(monitoring_location_id), sites_ref),
+    `Compounds analyzed` = n(),
+    Detections = if (any(detected)) {
+      paste0(characteristic_name[detected], " (", fmt_num(result_value[detected]), " ",
+             result_unit[detected], ")", collapse = "; ")
+    } else "None",
+    .by = activity_id
+  ) |>
+  arrange(Season, Site) |>
+  select(`Trip blank` = activity_id, Season, Site, `Compounds analyzed`, Detections) |>
+  fmt_table(col_widths = c(1.9, 0.6, 1.6, 0.9, 1.5))
+```
+
+### Field Duplicates
+
+Field duplicates are second samples collected at the same site and time as a primary sample; the relative percent difference (RPD) between them indicates measurement precision. This project operates under QAPP version 3, which evaluates RPD only when at least one result is above the LOQ and at least one is at least twice the LOQ; otherwise the pair is "Not evaluable". Fecal coliform has no precision criterion in the QAPP. RPD limits are 20% for metals and field parameters, 25% for nutrients and 5% for suspended solids. A failing pair rejects both of its results.
+
+```{r tbl-duplicates}
+#| tbl-cap: "Field duplicate precision summary by site and season (QAPP v3 evaluation)."
+rpd |>
+  summarise(
+    Pairs = n(),
+    Evaluated = sum(qapp_v3 %in% c("Pass", "Fail")),
+    Failed = sum(qapp_v3 %in% "Fail"),
+    `Failed parameters` = if (any(qapp_v3 %in% "Fail")) {
+      paste(unique(characteristic_name[qapp_v3 %in% "Fail"]), collapse = ", ")
+    } else "None",
+    .by = c(season, site)
+  ) |>
+  arrange(season, site) |>
+  rename(Season = season, Site = site) |>
+  fmt_table(col_widths = c(0.65, 1.8, 0.5, 0.75, 0.6, 2.2))
+```
+
+```{r duplicate-failures}
+#| output: asis
+fails <- rpd |> filter(qapp_v3 %in% "Fail")
+if (nrow(fails) > 0) {
+  cat("Table @tbl-dup-fails lists the pairs that failed.\n\n")
+}
+if (n_needs_decision > 0) {
+  cat(n_needs_decision, " failing pair(s) had one result below the LOQ (for example a detected value against a non-detect). ",
+      "These are rejected only when the project team records a decision, per the QA/QC report (Q19).\n\n", sep = "")
+}
+```
+
+```{r tbl-dup-fails}
+#| tbl-cap: "Field duplicate pairs that failed the QAPP v3 RPD criterion. Non-detects are shown as 0."
+if (nrow(rpd |> filter(qapp_v3 %in% "Fail")) > 0) {
+  rpd |>
+    filter(qapp_v3 %in% "Fail") |>
+    arrange(season, site, characteristic_name) |>
+    transmute(
+      Season = season, Site = site, Parameter = characteristic_name, Unit = unit,
+      Original = fmt_num(result_orig), Duplicate = fmt_num(result_rep),
+      `RPD (%)` = round(rpd_pct, 1), `Limit (%)` = threshold
+    ) |>
+    fmt_table(col_widths = c(0.65, 1.7, 1.2, 0.55, 0.65, 0.65, 0.5, 0.6), fontsize = 8.5)
+}
+```
+
+## Next Steps
+
+The following steps remain before the `r report_year` data are final:
+
+1.  **Final QA/QC review** in accordance with the KWF QAPP, including resolution of any failing or undecided duplicate pairs and review of the Rejected results described in the Data usability statement.
+2.  **Data submission to EPA WQX** via the EPA Central Data Exchange (CDX). After a successful upload, `r report_year` results become publicly accessible through the EPA Water Quality Portal.
+3.  **Integration into the KWF baseline water quality report**, covering the full period of record.
+
+Questions about this summary may be directed to `r pr$contact_name` (`r pr$contact_email`). The data processing pipeline is maintained at [github.com/Kenai-Watershed-Forum/kenai-river-wqx](https://github.com/Kenai-Watershed-Forum/kenai-river-wqx).
+
+```{r collaborators}
+#| output: asis
+if (length(pr$collaborators) > 0) {
+  cat("## Appendix: Project Collaborators\n\n")
+  cat("The following organizations provided in-kind and/or financial support for baseline water quality sampling in ",
+      report_year, ".", if (!is.null(pr$collaborators_note) && nzchar(pr$collaborators_note)) paste0(" ", pr$collaborators_note),
+      "\n\n", sep = "")
+  cat("**Current Entities Contributing In-kind and/or Financial Support**\n\n")
+  for (x in sort(unlist(pr$collaborators))) cat("- ", x, "\n", sep = "")
+  cat("\n")
+}
+```

@@ -1,0 +1,1885 @@
+---
+title: "Annual QA/QC Pipeline"
+---
+
+# Annual QA/QC Pipeline {.unnumbered}
+
+## Introduction
+
+This document runs one project year's raw lab files through ingestion, QA/QC evaluation, WQX formatting and CDX export. Everything year-specific is read from `config.yml`, `year_files/` and `reference/`.
+
+The structure of Part C follows the Data Evaluation Checklist provided by the Alaska Department of Environmental Conservation. Results that fail QA/QC are marked Rejected before upload to the EPA Water Quality Exchange (WQX); they remain in the public record.
+
+Question tags in Part C (AUTO, MANUAL, MIXED) are provisional and show how much of each answer the pipeline can compute.
+
+------------------------------------------------------------------------
+
+## Setup
+
+```{r setup, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(readxl)
+library(janitor)
+library(lubridate)
+library(here)
+
+config <- yaml::read_yaml(here("config.yml"))
+source(here("functions", "check_config.R"))
+check_config(config)
+year <- config$year
+
+# format_wqx.R expects the spring date as M/D/YYYY
+spring_d <- ymd(config$sampling$spring_date)
+spring_sample_date <- sprintf("%d/%d/%d", month(spring_d), day(spring_d), year(spring_d))
+
+cfg <- list(
+  year                  = year,
+  templates_dir         = here("reference/wqx_templates"),
+  wqx_template_file     = here("year_files", paste0("AWQMS_KWF_Baseline_", year, ".xlsx")),
+  wqx_intermediate_path = here("output/intermediate", paste0(year, "_kwf_baseline_results_wqx.csv")),
+  flagged_export_path   = here("output/intermediate", paste0(year, "_export_data_flagged.csv")),
+  flag_decisions_path   = here("year_files", paste0(year, "_data_flag_decisions.csv")),
+  planned_samples_path  = here("year_files/planned_samples.xlsx"),
+  wqx_downloads_dir     = here("data/wqx_downloads"),
+  activity_media_name   = config$wqx$activity_media_name,
+  activity_media_subdivision_name = config$wqx$activity_media_subdivision_name,
+  thermal_preservative  = config$wqx$thermal_preservative,
+  blank_multiple        = config$qc$blank_multiple,
+  loq_limit_type        = config$wqx$loq_limit_type,
+  mdl_limit_type        = config$wqx$mdl_limit_type,
+  activity_depth_measure = config$wqx$activity_depth_measure,
+  activity_depth_unit   = config$wqx$activity_depth_unit,
+  activity_relative_depth_name = config$wqx$activity_relative_depth_name,
+  spring_sample_date    = spring_sample_date,
+  summer_sample_date    = config$sampling$summer_date
+)
+
+for (out_dir in c("output/intermediate", "output/qaqc", "output/cdx", "output/qaqc/tables")) dir.create(here(out_dir), recursive = TRUE, showWarnings = FALSE)
+
+# Data frames left visible by a chunk render as flextables and are saved to output/qaqc/tables/
+source(here("functions", "show_table.R"))
+register_table_printing(
+  max_rows   = config$report$docx_max_rows,
+  max_cols   = config$report$docx_max_cols,
+  github_url = resolve_github_url(config$report$github_url, config$report$github_org)
+)
+```
+
+------------------------------------------------------------------------
+
+## Pipeline Run
+
+Required order: planned-samples gate, combine_dat, assess_lab_qc, assign_qc_status, assess_holding_times, format_wqx, apply_qaqc_flags, generate_cdx_export. The `format_wqx.R`, `apply_qaqc_flags.R` and `generate_cdx_export.R` scripts read and write the global environment.
+
+The planned-samples gate reads `year_files/planned_samples.xlsx` (what was planned for this year, filled in before the run) and stops the run, listing every problem, until the workbook is complete. Q23, Q25 and Q26 use the same plan.
+
+```{r pipeline, message=FALSE, warning=FALSE}
+fn_files <- c("resolve_rm_site", "numeric_utils", "clock_utils", "check_dat_contract",
+              "ingest_sgs", "ingest_fc", "ingest_tss", "ingest_ysi", "combine_dat",
+              "assess_lab_qc", "assign_qc_status", "assess_holding_times",
+              "planned_samples")
+for (f in fn_files) source(here("functions", paste0(f, ".R")))
+
+planned_plan <- check_planned_samples(read_planned_samples(cfg$planned_samples_path))
+planned <- expand_planned_samples(planned_plan)
+
+res <- combine_dat(config)
+lab_qc <- assess_lab_qc(res$lab_qc)
+qc <- assign_qc_status(res$dat, res$sample_batches, lab_qc, config$qc$blank_multiple)
+dat <- qc$dat
+# Row key shared with format_wqx.R, which keeps an existing dat_row
+dat$dat_row <- seq_len(nrow(dat))
+lab_qc_actions <- qc$lab_qc_actions
+
+# Q17 hold times feed the QC status, so they are assessed before the export is finalized
+holding_times <- assess_holding_times(
+  dat,
+  read.csv(file.path(cfg$templates_dir, "sample_holding_times.csv")),
+  read.csv(file.path(cfg$templates_dir, "in_situ_methods.csv"), colClasses = "character")
+)
+
+source(here("functions/format_wqx.R"))
+source(here("functions/apply_qaqc_flags.R"))
+
+# The CDX export needs station and project downloads from WQP; skip when absent
+wqp_project_file <- file.path(cfg$wqx_downloads_dir, "project/project.csv")
+if (file.exists(wqp_project_file)) {
+  source(here("functions/generate_cdx_export.R"))
+} else {
+  message("generate_cdx_export skipped: WQP downloads not found in ", cfg$wqx_downloads_dir)
+}
+
+# Plan vs received results, shared by Q3, Q23, Q25 and Q26. Final QC status lives in
+# export_dat; dat_row links the two tables
+planned_cmp <- compare_planned_to_dat(
+  planned,
+  dat |>
+    select(-any_of(c("qc_status", "qc_fail_reason"))) |>
+    left_join(select(export_dat, dat_row, qc_status), by = "dat_row"),
+  config$sampling$spring_date, config$sampling$summer_date
+)
+
+# Inputs for prelim_report.qmd
+write.csv(export_dat, here("output/qaqc/assessed_results.csv"), row.names = FALSE)
+write.csv(lab_qc, here("output/qaqc/lab_qc_assessed.csv"), row.names = FALSE)
+```
+
+------------------------------------------------------------------------
+
+## Part C: QA/QC Checklist
+
+**1.) Were the appropriate analytical methods used for all parameters?**
+
+The QAPP names an analytical method for each parameter (Tables 2 to 5). `reference/qapp_methods.csv` holds those methods, one row per parameter, with the spellings accepted as the same method (case and punctuation are ignored when comparing). Edit that file when a new QAPP is approved. The table below compares the method recorded for every result with the QAPP. This check is informational and never stops the run: a method that differs from the QAPP needs a written reason, which is a judgment call for the project, not a data defect. `analytical_method` is the cleaned value; `analytical_method_raw` is what the lab file reported (see Q22 for any renaming).
+
+```{r q01-methods}
+source(here("functions", "check_methods.R"))
+qapp_ref <- read_qapp_methods(here("reference/qapp_methods.csv"))
+
+check_methods(dat, qapp_ref)
+```
+
+`differs from QAPP` means the QAPP names another method for that parameter and fraction. `not in QAPP table` means the QAPP has no row for that parameter and fraction in the reference file (the QAPP may not list it, or the reference file may need a row).
+
+QAPP parameters with no result this year (informational; whether each planned result arrived is assessed in Q23).
+
+```{r q01-missing}
+qapp_without_results(dat, qapp_ref)
+```
+
+The table above is empty when every QAPP parameter has at least one result.
+
+MANUAL: yes or no, were the appropriate methods used for all parameters? For every `differs from QAPP` or `not in QAPP table` row give the reason (for example, a lab's current equivalent method or a method change approved by the QAPP addendum), and note any change of laboratory or method during the season (not yet written for this year).
+
+<br>
+
+**2.) Were there any deviations from the sampling plan?**
+
+Q2 shows the deviations that Q23 and Q3 do not: when samples were collected and which sites were sampled. Missing results by analyte are in Q23 and the field QC samples are in Q3, so neither is repeated here. Both tables below use primary results only and are informational; they never stop the run.
+
+Collection dates found in the data, by sampling event (the event nearest each date), against the planned date in `config.yml`. `matches_plan` is FALSE for a collection date other than the planned one.
+
+```{r q02-dates}
+source(here("functions", "check_sampling_plan.R"))
+
+check_sampling_dates(dat, config$sampling$spring_date, config$sampling$summer_date)
+```
+
+Site coverage against the plan's site list (the `site_list` sheet of `year_files/planned_samples.xlsx`). A site counts as sampled in an event when it has at least one primary result that season; a shortfall in some analytes at a sampled site is shown in Q23. Q28 compares the reference site list with the results, whereas this table uses the plan.
+
+```{r q02-sites}
+site_cover <- check_site_coverage(
+  dat, planned_plan$sites, config$sampling$spring_date, config$sampling$summer_date
+)
+site_cover$summary
+```
+
+Sites planned but not sampled, and sites sampled that are not on the plan.
+
+```{r q02-site-deviations}
+site_cover$deviations
+```
+
+The table above is empty when every planned site was sampled at each event and no other site was sampled.
+
+MANUAL: deviations the data cannot show, such as schedule changes, sites moved or unreachable, changes of method or equipment, and crew or access issues; if there were none, say so explicitly. Reasons for the missing results and sites above belong here or in Q23 (not yet written for this year).
+
+<br>
+
+**3.) Were field duplicates, blanks, and/or other QC samples collected as planned?**
+
+The planned field QC samples come from the `qc_samples` sheet of `year_files/planned_samples.xlsx` (field duplicates, field blanks, trip blanks; one trip blank row per cooler, counted per site the cooler covers). Q23 compares the whole plan with `dat`; this question lists the same comparison one QC sample at a time. Lab-internal QC (method blanks, laboratory control samples, matrix spikes) is not planned per site and is assessed in Q20. Counts are results (one per analyte), so a sample missing some analytes shows as `partial`.
+
+Each planned field QC sample, by season, sample type and site.
+
+```{r q03-planned}
+site_rm_q3 <- read_planned_samples(cfg$planned_samples_path)$sites |>
+  transmute(monitoring_location_id = as.character(monitoring_location_id), river_mile)
+
+qc_by_site <- planned_cmp |>
+  filter(sample_type != "Primary") |>
+  summarise(
+    planned  = sum(planned),
+    received = sum(received) - sum(unplanned),
+    extra    = sum(unplanned),
+    .by = c(season, sample_type, monitoring_location_id)
+  ) |>
+  left_join(site_rm_q3, by = "monitoring_location_id") |>
+  mutate(sample_type = factor(sample_type, c("Field Duplicate", "Field Blank", "Trip Blank")))
+
+qc_by_site |>
+  filter(planned > 0) |>
+  mutate(status = case_when(
+    received >= planned ~ "collected",
+    received == 0       ~ "not collected",
+    TRUE                ~ "partial"
+  )) |>
+  select(season, sample_type, river_mile, monitoring_location_id, planned, received, status) |>
+  arrange(season, sample_type, river_mile)
+```
+
+Field QC samples collected at a site where none was planned (for example a duplicate taken at a different site than the one entered on the plan).
+
+```{r q03-unplanned}
+qc_by_site |>
+  filter(planned == 0, extra > 0) |>
+  select(season, sample_type, river_mile, monitoring_location_id, results = extra) |>
+  arrange(season, sample_type, river_mile)
+```
+
+The first table lists every planned QC sample, so check its `status` column; the second is empty when every QC sample was planned.
+
+Field duplicate frequency. QAPP B.5 calls for field duplicates on a minimum fraction of samples at each sampling event (`qc: duplicate_min_fraction` in `config.yml`). We count a sample as one site-event (one site on one sampling event, whatever the number of analytes), so `primary_sites` is the number of sites with primary results and `duplicate_sites` the number of sites with a field duplicate. `min_required` is the minimum fraction times `primary_sites`, rounded up. The QAPP is inconsistent on how many replicates are required per event and the unit of "samples" is our interpolation (see `topics/qapp_revision_notes.md`). The table is informational and never stops the run.
+
+```{r q03-frequency}
+season_of <- function(d) {
+  d <- as.Date(d)
+  ifelse(abs(as.numeric(d - as.Date(config$sampling$spring_date))) <=
+           abs(as.numeric(d - as.Date(config$sampling$summer_date))),
+         "spring", "summer")
+}
+
+dat |>
+  mutate(season = season_of(collect_date)) |>
+  summarise(
+    primary_sites   = n_distinct(monitoring_location_id[is.na(sample_condition)]),
+    duplicate_sites = n_distinct(monitoring_location_id[sample_condition %in% "Field Duplicate"]),
+    .by = season
+  ) |>
+  mutate(
+    duplicate_pct = round(100 * duplicate_sites / primary_sites, 1),
+    min_required  = ceiling(config$qc$duplicate_min_fraction * primary_sites),
+    meets_minimum = duplicate_sites >= min_required
+  ) |>
+  arrange(season)
+```
+
+MANUAL: reasons for any planned QC sample not collected or taken at a different site, and, where `meets_minimum` is FALSE, how the shortfall against the QAPP minimum is explained (not yet written for this year).
+
+<br>
+
+**4.) Do the laboratory reports provide results for all sites and parameters?**
+
+Q4 shows each laboratory's report, and each field instrument's records, against the sampling plan. `source_type` separates laboratories (which report analytical results) from field instruments (meters read in the field, such as a multiparameter probe or a turbidimeter); `source` is the laboratory or the instrument model. Missing results by analyte and site are in Q23 and the sites sampled are in Q2, so neither is repeated here. Primary results and field QC samples (duplicates, field blanks, trip blanks) are both counted, because a report that lacks a planned QC sample is also incomplete. The tables are informational and never stop the run.
+
+Each planned analyte is assigned to the source that reported it; an analyte with no results takes the source of the other analytes in its group, and `(no lab identified)` appears when none can be inferred. `received` is capped at `planned`, so extra results never offset a missing one (extras are listed in Q23).
+
+For each planned analyte, site, sample type and season (one cell), `planned` is the number of results the plan expects and `received` is the number of results in the data, capped at `planned`. The tables sum these over the grouping shown.
+
+$$\text{received (capped)} = \min(\text{results in data},\ \text{planned}) \qquad \text{pct\_received} = 100 \times \frac{\text{received (capped)}}{\text{planned}}$$
+
+```{r q04-lab}
+source(here("functions", "check_lab_completeness.R"))
+
+q04_in_situ <- read.csv(file.path(cfg$templates_dir, "in_situ_methods.csv"),
+                       colClasses = "character")$analytical_method
+
+lab_completeness(planned_cmp, dat, q04_in_situ)
+```
+
+Site-events where a source reported some, but not all, of the planned analytes. The table is empty when no report is partial at a site.
+
+```{r q04-partial}
+lab_partial_sites(planned_cmp, dat, q04_in_situ)
+```
+
+Site name mapping. Laboratories label samples differently (a river-mile and site name, a river mile only, or a location ID), and the ingest step maps every label to a `monitoring_location_id` through the lab's matching table (an unmapped label stops the run). The table lists every label as the laboratory wrote it, the site it was mapped to, and the site name from `reference/baseline_sites.csv`. `label_rm_agrees` compares a river mile written in the label with the mapped site's river mile (`NA` when the label names none, so check those by eye; a label naming two river miles, such as a trip blank, agrees when either matches). `FALSE` is a possible mapping error: confirm the label against the chain of custody and the lab's matching table.
+
+```{r q04-labels}
+q04_sites_ref <- read.csv(here("reference/baseline_sites.csv"), colClasses = "character")
+
+audit_site_labels(dat, q04_sites_ref, q04_in_situ)
+```
+
+MANUAL: yes or no, do the laboratory reports provide results for all sites and parameters? For every partial or missing result give the reason and say whether the laboratory was asked to resend or rerun the sample. Confirm that each `label_rm_agrees = FALSE` row is a labeling difference and not a wrong site (not yet written for this year).
+
+<br>
+
+**5.) Is a copy of the Chain of Custody included with the laboratory reports?**
+
+MANUAL: yes or no, is a copy of the chain of custody included with the laboratory reports for every sampling event and every laboratory? Name the file for each event and laboratory (stored beside the lab reports in `data/<year>/`), and for any event or laboratory without one, say why and whether a copy was requested (not yet written for this year).
+
+<br>
+
+**6.) Do the laboratory reports match the Chain of Custody and requested methods throughout?**
+
+The pipeline cannot read the chain of custody (CoC): the documents are usually scanned PDFs mixing handwriting and print, so that comparison is done by eye. The two tables below show what the laboratory reports say, grouped by laboratory and collection date, for checking against the CoC. In-situ meter results are left out because they have no CoC. Q1 compares the methods with the QAPP and Q4 audits the site labels; this question checks the reports against the CoC.
+
+Methods as the laboratory reported them (`analytical_method_raw`), with the cleaned value and the analytes run under each method. Compare with the analyses requested on the CoC.
+
+```{r q06-methods}
+source(here("functions", "check_coc_reference.R"))
+
+q06_in_situ <- read.csv(file.path(cfg$templates_dir, "in_situ_methods.csv"),
+                       colClasses = "character")$analytical_method
+
+coc_methods_table(dat, q06_in_situ)
+```
+
+Samples as the laboratory reported them, including field duplicates and blanks. `sample` is the site label as the lab wrote it and `lab_sample` is the laboratory's sample ID. Compare the IDs, collection dates and times, and requested tests with the CoC.
+
+```{r q06-samples}
+coc_samples_table(dat, q06_in_situ)
+```
+
+MANUAL: yes or no, do the laboratory reports match the CoC and the requested methods throughout? For each mismatch give the sample or method, what the CoC says, and how it was resolved (lab reissue, CoC correction, or accepted as is). Note any CoC entry that was illegible and how it was read (not yet written for this year).
+
+<br>
+
+**7.) Are the number of samples on the laboratory reports the same as on the Chain of Custody?**
+
+The pipeline cannot read the chain of custody (CoC), so the sample counts are compared by eye. The table counts samples as the laboratory reports show them, by laboratory, collection date and sample type, with a `Total` row for each laboratory and date. `n_lab_samples` counts distinct laboratory sample IDs; `n_site_labels` counts distinct site labels as the lab wrote them. Laboratories differ in whether one site visit gets one sample ID or one per bottle, so compare against whichever count the CoC uses. In-situ meter results are left out because they have no CoC. Q6 lists the individual samples when a count differs.
+
+```{r q07-counts}
+coc_counts_table(dat, q06_in_situ)
+```
+
+MANUAL: yes or no, are the numbers of samples on the laboratory reports the same as on the CoC? For each difference give the laboratory and date, the count on the lab report against the count on the CoC, and the explanation (a missing or extra sample, a crossed-out CoC entry, a different counting unit, or a lab report error), and whether the lab was asked to resend or correct (not yet written for this year).
+
+<br>
+
+**8.) Was all supporting info provided in the laboratory report, such as reporting limits for all analyses and definitions?**
+
+Reporting limits and definitions come from two places. Laboratories that deliver an electronic file with limits (for example SGS, or Analytica in older years) are checked by the tables below. Laboratories whose deliverable has no limits or definitions (the wastewater treatment plant results for TSS and fecal coliform) have their limits entered by the project (`config.yml`, `qc: project_entered_limit_labs`, with the values in `tss:` and the fecal coliform ingest code); their limits and definitions come from the laboratory's standard operating procedures (SOPs).
+
+Supporting documents (stored in `reference/lab_docs/`):
+
+- [SGS explainer: DL, LOD, LOQ Interpretation (PDF)](../reference/lab_docs/DL%2C%20LOD%2C%20LOQ%20Interpretation.pdf) defines the detection limit (DL), limit of detection (LOD) and limit of quantitation (LOQ) as SGS reports them.
+- [SOP 003 TSS (Word)](../reference/lab_docs/SOP%20003%20TSS.docx) gives the total suspended solids reporting limits and definitions for the wastewater laboratory.
+- [SOP 002 Fecal Coliform (Word)](../reference/lab_docs/SOP%20002%20Fecal%20Coliform.docx) gives the fecal coliform reporting limits and definitions for the wastewater laboratory.
+
+The table shows, for each laboratory and method, the share of results that carry each limit and a unit. `limit_source` is `Project-entered` for laboratories whose limits the project supplies. In-situ meter results are left out because they have no laboratory reporting limit.
+
+```{r q08-limits}
+source(here("functions", "check_lab_supporting_info.R"))
+
+lab_limit_summary(dat, q06_in_situ, config$qc$project_entered_limit_labs)
+```
+
+Results from laboratory files with no reporting limit or no unit (the table is empty when none are missing).
+
+```{r q08-missing}
+lab_missing_limits(dat, q06_in_situ, config$qc$project_entered_limit_labs)
+```
+
+MANUAL: yes or no, did the laboratory reports provide reporting limits for all analyses and the definitions needed to read them? For any gap give the laboratory and analyte and say where the limit was found instead (an SOP, the QAPP, or a request to the laboratory). Confirm that the documents linked above are the current versions and that the project-entered limits match the SOPs (not yet written for this year).
+
+<br>
+
+**9.) Are site names, dates, and times correct and as expected?**
+
+Site names and dates are not left to a visual check alone. The pipeline enforces them at several stages, listed below; this question adds a grid of collection times and asks for a manual review.
+
+| Stage | What it enforces | Where |
+|----|----|----|
+| Label mapping | Every sample label from a laboratory file maps to a `monitoring_location_id` through the lab's matching table (`sgs_site_names_matching_table.xlsx`) or the label mapping in `config.yml`. An unmapped label stops the run. | `functions/ingest_*.R` |
+| Data contract | IDs are bare digits and exist in `reference/baseline_sites.csv`; the site code agrees with the reference river mile and mainstem or tributary class; collection dates fall on the configured sampling dates and in the configured year; run and receipt dates are not before the collection date. Errors stop the run. | `check_dat_contract()` |
+| Label audit | A river mile written in a lab's label is compared with the mapped site (Q4). | `audit_site_labels()` |
+| Plan comparison | Collection dates and sites are compared with the plan (Q2, Q23). | `check_sampling_dates()`, `check_site_coverage()` |
+| Export guard | Upload IDs carry no `KENAI_WQX-` prefix and match the registered stations (Q28). | `check_cdx_ids()` |
+
+The grid below shows each site in river-mile order (names from `reference/baseline_sites.csv`) with one column per collection date found in the data. A cell holds the earliest collection time (HH:MM) among the site's primary results that day; field QC samples are left out. A blank cell means no primary result for that site and date, and `(no time)` means results exist but none has a collection time.
+
+```{r q09-grid}
+source(here("functions", "check_site_times.R"))
+
+site_event_times(dat, q04_sites_ref)
+```
+
+Result rows with no collection time (the table is empty when every result has one).
+
+```{r q09-missing-times}
+missing_collect_times(dat)
+```
+
+MANUAL: yes or no, are the site names, dates and times correct and as expected? Give the reason for any time far from the others (for example a late site or a resample on another day), and confirm that every `label_rm_agrees = FALSE` row from Q4 was reviewed (not yet written for this year).
+
+<br>
+
+**10.) Were there any issues with instrument calibration?**
+
+Calibration records are scanned or handwritten (field sheets, calibration forms) and are not part of the data files, so this question is answered by hand. Instrument IDs are not recorded consistently on the field data sheets, so records cannot be matched to results by script. The QAPP (section B7) requires field instruments to be calibrated or verified before use, against standards of known traceability within their expiration dates.
+
+MANUAL: yes or no, were there any issues with instrument calibration? For each field instrument and field date, state whether a calibration or verification record was found. For any problem (failed calibration, expired standard, drift at a post-use check, missing record), give the date, the instrument, the parameter and the action taken.
+
+<br>
+
+**11.) Did the instruments perform as expected?**
+
+Instrument performance is judged from field notes, calibration and post-use check records, and any meter display or data-file problems. None of this is in the result files, so this question is answered by hand.
+
+MANUAL: yes or no, did the instruments perform as expected? Describe any malfunction, drift, unstable readings, battery or probe problems, or replacement during the season, with the date, instrument and parameter, and list the results affected.
+
+<br>
+
+**12.) Was instrument calibration performed according to the QAPP and instrument recommendations?**
+
+The QAPP (section B7 and Appendix H) sets the calibration procedure for the field meters; manufacturer manuals give the model-specific steps. The comparison is made by hand against the calibration records.
+
+MANUAL: yes or no, was instrument calibration performed according to the QAPP and the instrument recommendations? Name the QAPP section and manufacturer document used for the comparison. For any departure (standards, frequency, steps, expired standards), give the date, the instrument and the reason.
+
+<br>
+
+**13.) Was instrument verification during the field season performed according to the QAPP and instrument recommendations?**
+
+Verification is a check of a calibrated instrument against a known standard or reference during the field season (for example before or after a sampling day). The QAPP (section B7) calls for field instruments to be calibrated or verified within tolerance before use. Verification records are not in the result files, so this question is answered by hand.
+
+MANUAL: yes or no, was instrument verification during the field season performed according to the QAPP and the instrument recommendations? Name the documents used for the comparison. For each instrument, state when verification was done and whether it was within tolerance. For any missed or out-of-tolerance check, give the date, the instrument, the parameter and the action taken.
+
+<br>
+
+**14.) Were instrument calibration verification logs or records kept?**
+
+Calibration and verification records are kept as scanned or handwritten forms outside the data files, so this question is answered by hand. The QAPP (section B7) states that records are made available to partner agencies on request.
+
+MANUAL: yes or no, were instrument calibration and verification logs or records kept? Name the file or form for each instrument and field date, and where it is stored. For any missing record, state why and whether a copy was requested or the gap was documented.
+
+<br>
+
+**15.) Do the instrument data files site IDs, time stamps and file names match?**
+
+Instrument data files (meter downloads, logger exports or photographs of meter displays) and the field data sheets are not part of the result files, and instrument IDs are not recorded consistently on the field data sheets, so this question is answered by hand.
+
+MANUAL: yes or no, do the instrument data file site IDs, time stamps and file names match the field data sheets and the results? Name the files compared. For any mismatch (site ID, time stamp offset or file name), give the date, the site, what each source says and how it was resolved.
+
+<br>
+
+**16.) Is any insitu field data rejected and why?**
+
+In-situ results are meter readings taken in the field (the methods listed in `reference/wqx_templates/in_situ_methods.csv`). Their final `qc_status` comes from the same `finalize_qc_status()` step as the laboratory results. Hold time does not apply to them (Q17), so an in-situ result is Rejected through a field duplicate RPD fail (Q19) or a decision recorded as Y in `year_files/{year}_data_flag_decisions.csv` (Q18, Q19). Rejected results stay in the export with a flag; they are not deleted. Laboratory results are covered under Q21.
+
+```{r q16-summary}
+q16_dat <- export_dat |>
+  filter(result_analytical_method_id %in% q06_in_situ)
+
+q16_dat |>
+  group_by(characteristic_name) |>
+  summarise(
+    results = n(),
+    accepted = sum(qc_status == "Accepted"),
+    rejected = sum(qc_status == "Rejected"),
+    percent_rejected = round(100 * rejected / results, 1)
+  )
+```
+
+```{r q16-list}
+q16_dat |>
+  filter(qc_status == "Rejected") |>
+  select(monitoring_location_id, activity_start_date, activity_type, characteristic_name,
+         result_value, result_unit, qc_fail_reason)
+```
+
+The table above lists every Rejected in-situ result with the reason(s); it is empty when none are rejected.
+
+MANUAL: yes or no, is any in-situ field data rejected, and why? Include any reading that should be rejected for a field-side reason the pipeline cannot see (for example a meter fault noted on the field sheet), and confirm that a flag decision for it was entered in `year_files/{year}_data_flag_decisions.csv`.
+
+<br>
+
+**17.) Were preservation, hold time and temperature requirements met?**
+
+Hold time is the elapsed time from collection to the start of analysis, compared with `reference/wqx_templates/sample_holding_times.csv`. In-situ meter readings are Not applicable. A missing time of day is bracketed (earliest and latest possible elapsed time); a row is Not evaluable only when the answer depends on the missing value, or when the method has no limit in the table. A result that exceeds its limit is Rejected in the export (reason `Hold time exceeded`). Lab receipt is not used in the calculation; it is cross-checked only (collection, receipt and analysis must be in order).
+
+```{r q17-holdtimes}
+holding_times |>
+  filter(hold_status != "Not applicable") |>
+  summarise(
+    results = n(),
+    limit_hours = first(max_hold_hours),
+    max_elapsed_hours = if (all(is.na(elapsed_hours))) NA_real_ else max(elapsed_hours, na.rm = TRUE),
+    pass = sum(hold_status == "Pass"),
+    fail = sum(hold_status == "Fail"),
+    not_evaluable = sum(hold_status == "Not evaluable"),
+    .by = c(lab_name, epa_analysis_id)
+  )
+```
+
+```{r q17-exceptions}
+holding_times |>
+  filter(hold_status %in% c("Fail", "Not evaluable") | receipt_check == "Out of order") |>
+  select(sample, analyte, lab_name, epa_analysis_id, elapsed_hours, max_hold_hours,
+         hold_status, hold_note, receipt_check)
+```
+
+The table above is empty when every evaluable result passed and every recorded receipt is in order.
+
+```{r q17-receipt}
+holding_times |>
+  filter(receipt_check != "Not applicable") |>
+  count(lab_name, receipt_check)
+```
+
+Receipt times for the wastewater treatment plant samples (fecal coliform and TSS) are sometimes hand-written on the chain of custody, so they are entered by hand in `config.yml` (`rec_date`, `rec_time`). "Not recorded" above means that entry is blank. Sample temperature at receipt and preservation are not in the lab data tables; confirm them against the laboratory receipt documentation and chain of custody and record the finding in the text below.
+
+```{r q17-preservation}
+dat |>
+  filter(!epa_analysis_id %in% read.csv(file.path(cfg$templates_dir, "in_situ_methods.csv"),
+                                        colClasses = "character")$analytical_method) |>
+  distinct(lab_name, epa_analysis_id, result_sample_fraction, preservative) |>
+  arrange(lab_name, epa_analysis_id)
+```
+
+MANUAL: receipt temperature and preservation finding (not yet written for this year).
+
+<br>
+
+**18.) Are dissolved metal quantities less than total metals quantities?**
+
+For every characteristic measured in both fractions at the same location and date (primary samples only), the dissolved result is compared with the total result. A Dissolved result comes from a filtered sample and a total result from an unfiltered one (SGS flags these `L` and `.` in its data deliverable; `Total` and `Unfiltered` are both treated as total). Results are compared in ug/L. A pair is Not comparable when either result is a non-detect or below the quantification limit. Dissolved above total is reported in two tiers: within tolerance, when the relative percent difference is no larger than the duplicate RPD limit for that characteristic (`rpd_threshold()`), or exceeding tolerance. The tolerance is a project convention; the QAPP does not state one.
+
+This comparison does not reject anything by itself. Every pair that exceeds tolerance needs a decision recorded in `year_files/{year}_data_flag_decisions.csv` (`flag` Y rejects, N accepts, with `notes`; a blank `result_sample_fraction` applies to both results). The pipeline stops before the export until each exceedance has a decision.
+
+```{r q18-summary}
+dt_pairs |>
+  count(characteristic_name, dt_status) |>
+  pivot_wider(names_from = dt_status, values_from = n, values_fill = 0)
+```
+
+```{r q18-exceptions}
+dt_pairs |>
+  filter(startsWith(dt_status, "Dissolved >")) |>
+  select(monitoring_location_id, activity_start_date, characteristic_name, unit,
+         dissolved_result, total_result, rpd_pct, threshold, dt_status)
+```
+
+The table above lists every pair with dissolved above total; it is empty when there are none.
+
+```{r q18-decisions}
+dt_pairs |>
+  filter(dt_status == "Dissolved > total (exceeds tolerance)") |>
+  left_join(
+    read.csv(cfg$flag_decisions_path, colClasses = "character") |>
+      mutate(activity_start_date = mdy(activity_start_date)) |>
+      select(monitoring_location_id, activity_start_date, characteristic_name,
+             result_sample_fraction, decision = flag, notes),
+    by = c("monitoring_location_id", "activity_start_date", "characteristic_name")
+  ) |>
+  select(monitoring_location_id, activity_start_date, characteristic_name,
+         result_sample_fraction, decision, notes)
+```
+
+MANUAL: interpretation of any dissolved-above-total pairs and the decision rationale (not yet written for this year).
+
+<br>
+
+**19.) Are the duplicate sample(s) RPD (Relative Percent Difference) within range described in QAPP?**
+
+Each original and field duplicate pair is evaluated under two rules side by side (`assess_rpd()`): QAPP v3, the rule this project operates under, and the ADEC 2026 QAPP guidance. Under QAPP v3, RPD is used only when one or both results are above the LOQ and one or both are at least 2x the LOQ; otherwise the pair is Not evaluable. ADEC 2026 differs for results below the LOQ: RPD is skipped when the other result is under 2x the LOQ, and the pair fails when the other result is at least 2x the LOQ. Non-detects arrive with value 0. RPD limits are those of QAPP v3 Tables 4 and 5: 20% for metals, 25% for nutrients, 5% for suspended solids.
+
+Fecal coliform has no precision criterion in QAPP v3 Table 5 (only sterility and temperature checks), so its pairs are shown with the RPD and the status No criterion, and they never reject results. This is a project decision; a criterion should be written into the next QAPP (`topics/qapp_revision_notes.md`).
+
+A pair that fails under QAPP v3 rejects both the original and the duplicate result in the export (reason `Field duplicate RPD fail (QAPP v3)`). The exception is a failing pair in which one result is below the LOQ (for example a detect against a non-detect). Those pairs need a decision recorded in `year_files/{year}_data_flag_decisions.csv` (`flag` Y rejects both results, N accepts, with `notes`); the pipeline stops before the export until each has one, and they are rejected only on Y.
+
+```{r q19-summary}
+rpd_pairs |>
+  summarise(pairs = n(), .by = c(qapp_v3, adec_2026)) |>
+  arrange(qapp_v3, adec_2026)
+```
+
+```{r q19-by-analyte}
+rpd_pairs |>
+  summarise(
+    pairs = n(),
+    limit_pct = first(threshold),
+    pass = sum(qapp_v3 == "Pass"),
+    fail = sum(qapp_v3 == "Fail"),
+    not_evaluable = sum(qapp_v3 == "Not evaluable"),
+    no_criterion = sum(qapp_v3 == "No criterion"),
+    .by = c(characteristic_name, sample_fraction)
+  ) |>
+  arrange(characteristic_name, sample_fraction)
+```
+
+```{r q19-exceptions}
+rpd_pairs |>
+  filter(qapp_v3 == "Fail" | adec_2026 == "Fail" | !rules_agree) |>
+  select(monitoring_location_id, activity_start_date, characteristic_name, sample_fraction,
+         result_orig, result_rep, loq, rpd_pct, threshold, qapp_v3, adec_2026, needs_decision)
+```
+
+The table above lists every pair that fails under either rule, or on which the two rules disagree. `needs_decision` is TRUE for pairs that wait on a decision.
+
+DECISION PENDING: dissolved lead at 10000015 on 7/23/2025 (original 7.36 ug/L, replicate not detected, LOQ 2, DL 0.5) fails both rules with one result below the LOQ. A Y or N row is needed in `year_files/2025_data_flag_decisions.csv` before the pipeline can reach the export.
+
+MANUAL: discussion of the RPD results and any decisions made (not yet written for this year).
+
+<br>
+
+**20.) Were there any laboratory discrepancies, errors, data qualifiers, or QC failures (review laboratory duplicates, matrix spikes and blanks)?**
+
+The laboratory QC records (`lab_qc`: blanks, laboratory control and fortified samples, matrix spikes and duplicates, calibration checks, surrogates) are assessed by `assess_lab_qc()` against the limits the laboratory reports with each record; nothing is hardcoded. A record is Fail if any applicable check fails, Pass if at least one check passes and none fail, and Not evaluable otherwise (including a missing limit). Low-level QC (LLQC) records carry no recovery limits from SGS, so they are Not evaluable here.
+
+Blanks are assessed under two rules side by side: the QAPP v3 rule (primary; any detection above the detection limit fails) and the ADEC 2026 rule (fails at or above the LOQ). Only the QAPP rule sets the record's result.
+
+A failed record rejects results through `assign_qc_status()`, by scope:
+
+- Batch controls (LCS, LCSD, CCV, ICV and similar): every result in the same batch with the same laboratory, method, analyte and fraction.
+- Blanks: detected results in the same batch, method, analyte and fraction that are below `blank_multiple` times the blank result. The multiple is a project convention set in `config.yml`; the QAPP does not state one.
+- Matrix spikes and duplicates: the parent sample only.
+
+The Rejected results themselves are reported under Q21.
+
+```{r q20-summary}
+lab_qc |>
+  count(lab_name, qc_group, qc_result) |>
+  pivot_wider(names_from = qc_result, values_from = n, values_fill = 0) |>
+  arrange(lab_name, qc_group)
+```
+
+```{r q20-fails}
+lab_qc |>
+  filter(qc_result == "Fail") |>
+  select(lab_name, season, qc_group, sample_type, sample_id, analyte, analytical_method,
+         qc_check, result, resultflag, units, loq, dl, percent_recovered, rec_limit_low,
+         rec_limit_high, sample_rpd, rpd_limit_high, anl_batch)
+```
+
+The table above lists every failed laboratory QC record; it is empty when there are none.
+
+```{r q20-blank-rules}
+lab_qc |>
+  filter(qc_group == "blank") |>
+  count(lab_name, blank_qapp, blank_adec) |>
+  arrange(lab_name, blank_qapp, blank_adec)
+```
+
+```{r q20-actions}
+lab_qc_actions
+```
+
+The table above shows, for each failed record, its scope, how many results it matched (`n_matched`) and how many were Rejected (`n_rejected`).
+
+```{r q20-qualifiers}
+dat |>
+  filter(!is.na(resultflag)) |>
+  count(lab_name, resultflag) |>
+  arrange(lab_name, resultflag)
+```
+
+Result flags above are the laboratory's own (`=` detected, `J` estimated between the detection limit and the LOQ, `U` not detected). Laboratory narrative notes, discrepancies and errors are not in the data tables; review the laboratory reports and record the finding below.
+
+MANUAL: laboratory discrepancies, errors and narrative review (not yet written for this year).
+
+<br>
+
+**21.) Is any laboratory data rejected and why?**
+
+This question covers laboratory results; in-situ field readings are covered under Q16. A result is Rejected when any of these apply: a failed laboratory QC record (Q20), a blank fail (Q20), a field duplicate RPD fail under QAPP v3 (Q19), a decision recorded as Y in `year_files/{year}_data_flag_decisions.csv` (Q18, Q19), or a missed holding time (Q17). `finalize_qc_status()` combines them, so `export_dat` holds each result's final `qc_status` and every reason in `qc_fail_reason`. Rejected results stay in the export with a flag; they are not deleted.
+
+```{r q21-summary}
+q21_dat <- export_dat |>
+  # Laboratory results only; in-situ field readings are Q16
+  filter(!result_analytical_method_id %in% q06_in_situ)
+
+q21_dat |>
+  group_by(activity_type) |>
+  summarise(
+    Accepted = sum(qc_status == "Accepted"),
+    Rejected = sum(qc_status == "Rejected"),
+    percent_rejected = round(100 * Rejected / (Accepted + Rejected), 1)
+  )
+```
+
+```{r q21-reasons}
+# A result can carry several reasons, so the rows below can sum to more than the Rejected count
+reason_patterns <- c(
+  "Blank fail" = "^Blank fail|; Blank fail",
+  "Lab QC fail" = "Lab QC fail",
+  "Field duplicate RPD fail" = "Field duplicate RPD fail",
+  "Hold time exceeded" = "Hold time exceeded",
+  "Manual flag" = "Manual flag"
+)
+
+rejected <- q21_dat |>
+  filter(qc_status == "Rejected")
+
+tibble(
+  reason = names(reason_patterns),
+  results = map_int(reason_patterns, \(p) sum(grepl(p, rejected$qc_fail_reason)))
+) |>
+  add_row(reason = "Other (not matched above)",
+          results = sum(!Reduce(`|`, map(reason_patterns, \(p) grepl(p, rejected$qc_fail_reason)))))
+```
+
+```{r q21-by-analyte}
+rejected |>
+  count(characteristic_name, result_sample_fraction, name = "rejected") |>
+  left_join(
+    q21_dat |> count(characteristic_name, result_sample_fraction, name = "total"),
+    by = c("characteristic_name", "result_sample_fraction")
+  ) |>
+  arrange(desc(rejected))
+```
+
+```{r q21-list}
+rejected |>
+  select(monitoring_location_id, activity_start_date, activity_type, characteristic_name,
+         result_sample_fraction, result_value, result_unit, qc_fail_reason)
+```
+
+The table above lists every Rejected result with the reason(s); it is empty when none are rejected. Each blank-fail reason names the blank, its result and its batch.
+
+MANUAL: discussion of the rejected data (not yet written for this year).
+
+<br>
+
+**22.) During the field season, review raw data files (EDDs, instrument records) as they are received. Document changes and corrections to methods as needed.**
+
+Raw files are read once, by the ingest functions, and are never edited. Every change made on the way in is listed below, derived from the data, so the list stays complete without a hand-written note.
+
+Site labels. SGS labels resolve through `sgs_site_names_matching_table.xlsx` (a lookup, not a correction). Other labs' labels resolve by river mile in `resolve_rm_site()`, which accepts underscores and tolerates spacing and letter-for-zero typos. The table shows each label that was not already in the form `RM <number>` or `RM <number> DUP`.
+
+```{r q22-site-labels}
+dat |>
+  filter(lab_name != "SGS", grepl("^RM", sample), !grepl("^RM [0-9.]+( DUP)?$", sample)) |>
+  distinct(lab_name, sample, monitoring_location_id) |>
+  mutate(change = if_else(
+    grepl("^RM [0-9.]+( DUP)?$", gsub("_", " ", sample)),
+    "Underscore read as space",
+    "Spelling or spacing normalized"
+  )) |>
+  arrange(change, lab_name, monitoring_location_id)
+```
+
+Method names. `analytical_method_raw` holds the method exactly as the lab file reports it; `analytical_method` is the cleaned value used for the lookups.
+
+```{r q22-methods}
+dat |>
+  filter(analytical_method != analytical_method_raw) |>
+  count(lab_name, analytical_method_raw, analytical_method, name = "results")
+```
+
+The table above is empty when no method names were changed.
+
+Field meter models. For in-situ readings the ingest function stores the meter model from the field-meter workbook in `lab_name`. The table shows each meter model by parameter and collection date, kept apart from the laboratory tables above and below. It lists only what the workbook records; no instrument ID is recorded.
+
+```{r q22-meters}
+dat |>
+  filter(epa_analysis_id %in% q06_in_situ) |>
+  group_by(analyte, meter_model = lab_name, collect_date) |>
+  summarise(results = n(), .groups = "drop") |>
+  arrange(analyte, collect_date)
+```
+
+Field-meter value corrections. A correction is made in the source workbook: the corrected number goes in the `Corrected Value` column and the reason in the row's QC Notes. A result is its `Corrected Value` when one is present, otherwise its `Value`. The table lists every replicate where the corrected value replaced the original, before replicates were averaged (`excel_row` is the row in the workbook).
+
+```{r q22-ysi}
+res$ysi_corrected
+```
+
+The table above is empty when no values were corrected.
+
+MANUAL: corrections made outside the code (lab reissues, hand-edited files, corrected copies such as `<name>_corrected.xlsx` with their `corrections_log` sheet) and any change to methods during the season (not yet written for this year).
+
+<br>
+
+**23.) Is the dataset complete and did you receive the expected number of results?**
+
+Expected results come from `year_files/planned_samples.xlsx`, checked by the gate in the pipeline run. Expected = planned primary results plus planned field QC results (field duplicates, field blanks, trip blanks). Lab-internal QC (method blanks, LCS, matrix spikes) is not counted. The QAPP does not say whether planned field QC counts toward the expected total; see `topics/qapp_revision_notes.md`. Season is the sampling event nearest to each result's collection date. Every planned result not received counts as a shortfall.
+
+For each planned analyte, site, sample type and season (one cell):
+
+$$\text{missing} = \max(\text{planned} - \text{received},\ 0) \qquad \text{unplanned} = \max(\text{received} - \text{planned},\ 0)$$
+
+$$\text{received (planned only)} = \sum \text{received} - \sum \text{unplanned}$$
+
+The tables sum these over the grouping shown, so `received` in the tables below counts only planned results.
+
+```{r q23-compare}
+# planned_cmp is built at the end of the pipeline chunk
+planned_cmp |>
+  summarise(
+    planned  = sum(planned),
+    received = sum(received) - sum(unplanned),
+    missing  = sum(missing),
+    .by = c(season, sample_type)
+  ) |>
+  mutate(sample_type = factor(sample_type,
+                              c("Primary", "Field Duplicate", "Field Blank", "Trip Blank"))) |>
+  arrange(season, sample_type)
+```
+
+The table above counts only planned results in `received`; results collected but not planned are listed separately below and stay out of the expected total.
+
+```{r q23-totals}
+planned_cmp |>
+  summarise(
+    planned  = sum(planned),
+    received = sum(received) - sum(unplanned),
+    missing  = sum(missing),
+    .by = sample_type
+  ) |>
+  bind_rows(
+    summarise(planned_cmp, sample_type = "All planned",
+              planned = sum(planned), received = sum(received) - sum(unplanned),
+              missing = sum(missing))
+  )
+```
+
+Planned results not received, by season, sample type, analyte and fraction, with the river miles affected.
+
+```{r q23-missing}
+site_rm <- read_planned_samples(cfg$planned_samples_path)$sites |>
+  transmute(monitoring_location_id = as.character(monitoring_location_id), river_mile)
+
+planned_cmp |>
+  filter(missing > 0) |>
+  left_join(site_rm, by = "monitoring_location_id") |>
+  summarise(
+    missing     = sum(missing),
+    river_miles = paste(sort(unique(river_mile)), collapse = "; "),
+    .by = c(season, sample_type, analyte, sample_fraction)
+  ) |>
+  arrange(season, sample_type, desc(missing), analyte)
+```
+
+The table above is empty when no planned result is missing.
+
+Results received but not planned (not counted in the expected total, and never raise the accepted count).
+
+```{r q23-unplanned}
+planned_cmp |>
+  filter(unplanned > 0) |>
+  left_join(site_rm, by = "monitoring_location_id") |>
+  select(season, sample_type, river_mile, analyte, sample_fraction, unplanned) |>
+  arrange(season, river_mile, analyte)
+```
+
+The table above is empty when every received result was planned.
+
+MANUAL: reasons for each shortfall (for example, sites the crews could not reach, lost or broken samples, lab omissions) and whether each unplanned result was deliberate (not yet written for this year).
+
+<br>
+
+**24.) Was the data collected representative of environmental conditions?**
+
+The two sampling events for this year, from `config.yml`.
+
+```{r q24}
+tibble(
+  season = c("Spring", "Summer"),
+  sample_date = c(config$sampling$spring_date, config$sampling$summer_date)
+)
+```
+
+MANUAL: whether the events represent typical conditions (for example, river stage and discharge on each sampling day, recent rain or flood events, unusual temperatures, and how the dates compare with the QAPP's target sampling windows). Not yet written for this year; the legacy `2025.qmd` also left this question to manual prose.
+
+<br>
+
+**25.) Does project meet Completeness Measure A criteria?**
+
+Measure A = Accepted results / results collected, for primary results only. The QAPP wording of this ratio is inverted; this definition is our interpolation (see `topics/qapp_revision_notes.md`). Goals are set in `config.yml` (QAPP and ADEC range).
+
+$$\text{Measure A (\%)} = 100 \times \frac{\text{accepted primary results}}{\text{primary results collected}}$$
+
+An accepted result is one whose final `qc_status` is Accepted (not Rejected). Results collected are all primary results in the data, including any that were not planned. The ratio is computed overall, and by analyte and fraction. A row meets the goal when Measure A is at least `goal_a`.
+
+Primary results are results from the routine environmental samples at each site and sampling event. They exclude field duplicates, field blanks and trip blanks (field QC samples), and lab-internal QC (method blanks, laboratory control samples, matrix spikes), which is kept in a separate table and never enters this measure. We chose primary results only because Measure A is meant to describe how much of the environmental data collected is usable. Field QC samples exist to evaluate data quality rather than to characterize the river, so counting them would let the pass rate of QC samples change the completeness of the environmental record. Field QC results are still counted in Measure B (Q26), through the same expected total used in Q23.
+
+```{r q25}
+completeness_tbl <- function(x, num, den, goal) {
+  x |>
+    summarise(n_num = sum({{ num }}), n_den = sum({{ den }}), .by = c(analyte, sample_fraction)) |>
+    filter(n_den > 0) |>
+    mutate(pct = round(100 * n_num / n_den, 1),
+           meets_goal = n_num / n_den >= goal) |>
+    arrange(analyte, sample_fraction)
+}
+
+cma_primary <- planned_cmp |> filter(sample_type == "Primary")
+
+cma_overall <- cma_primary |>
+  summarise(accepted = sum(accepted), collected = sum(received)) |>
+  mutate(measure_a_pct = round(100 * accepted / collected, 1),
+         goal_pct = 100 * config$completeness$goal_a,
+         meets_goal = accepted / collected >= config$completeness$goal_a)
+cma_overall
+
+completeness_tbl(cma_primary, accepted, received, config$completeness$goal_a) |>
+  rename(accepted = n_num, collected = n_den, measure_a_pct = pct)
+```
+
+The first table is the overall result and the second is by analyte and fraction. The goal is `goal_a` in `config.yml`; the ADEC range is shown there for comparison.
+
+MANUAL: discussion of any analyte below the goal (not yet written for this year).
+
+<br>
+
+**26.) Does project meet Completeness Measure B criteria?**
+
+Measure B = Accepted results / planned results, using the same expected total as Q23 (primary plus planned field QC). Only accepted results that were planned count in the numerator, so unplanned extras never raise the figure. The QAPP wording is inverted here too (see `topics/qapp_revision_notes.md`).
+
+$$\text{Measure B (\%)} = 100 \times \frac{\sum \min(\text{accepted},\ \text{planned})}{\sum \text{planned}}$$
+
+The minimum is taken for each planned analyte, site, sample type and season (one cell), so a cell with more accepted results than planned (for example a repeat result) cannot raise the numerator above its planned count. Sums run over the grouping shown (sample type, or analyte and fraction). A row meets the goal when Measure B is at least `goal_b`.
+
+```{r q26}
+cmb_overall <- planned_cmp |>
+  summarise(accepted_planned = sum(accepted_planned), planned = sum(planned),
+            .by = sample_type) |>
+  bind_rows(
+    summarise(planned_cmp, sample_type = "All planned",
+              accepted_planned = sum(accepted_planned), planned = sum(planned))
+  ) |>
+  mutate(measure_b_pct = round(100 * accepted_planned / planned, 1),
+         goal_pct = 100 * config$completeness$goal_b,
+         meets_goal = accepted_planned / planned >= config$completeness$goal_b)
+cmb_overall
+
+planned_cmp |>
+  filter(planned > 0) |>
+  completeness_tbl(accepted_planned, planned, config$completeness$goal_b) |>
+  rename(accepted_planned = n_num, planned = n_den, measure_b_pct = pct)
+```
+
+The first table is by sample type and overall; the second is by analyte and fraction, over all planned sample types.
+
+MANUAL: discussion of any analyte below the goal, and the causes of shortfalls already described in Q23 (not yet written for this year).
+
+<br>
+
+**27.) Was the QA officer consulted for any data concerns?**
+
+MANUAL: whether the QA officer was consulted about any data concerns this year, with the date, the concern, and the outcome (not yet written for this year).
+
+<br>
+
+**28.) Are the correct monitoring locations associated with the project? Are latitude and longitude filled out in a consistent format?**
+
+Project policy: all results are submitted under the monitoring locations already registered in CDX (the sites in the approved QAPP). New locations are not created, because that would require a modified and re-approved QAPP. When the place actually sampled differs slightly from a registered location, the difference is described in a note and the registered location is still used.
+
+`reference/baseline_sites.csv` is the single source of site coordinates for the whole pipeline: the locations and coordinates registered in CDX. The ingest contract check, the Activity Latitude and Longitude in the export, and this section all read it (its identifiers carry the `KENAI_WQX-` prefix, removed here to match the upload IDs; the contract check and `format_wqx.R` stop if a location is not in that file).
+
+Places the crews actually sample that differ from a registered location are recorded by the user in `year_files/sampled_locations.csv` (columns `monitoring_location_id`, `sampled_latitude`, `sampled_longitude`, `notes`; a header-only file means no differences). Nothing in the pipeline can detect a changed sampling location, so fill this file in each year from field records. Entries that differ from the registered coordinates by more than the tolerance below are listed for your attention, because the QAPP coordinates no longer describe where samples are collected. Assumption: `baseline_sites.csv` holds the coordinates registered in CDX; it was last checked against the Water Quality Portal listing of the organization's locations on `r config$sites$verified_date` (set in `config.yml`; update it when you re-check) and should be re-checked whenever sites change. Every ID in `sampled_locations.csv` must exist in `baseline_sites.csv` (the render stops otherwise); IDs with no results this year raise a warning.
+
+Format consistency: every coordinate in the export is taken from `baseline_sites.csv`, so all locations share one source and format. The checks below therefore test that each value is numeric, that longitude is negative, and that it matches the registered value, rather than comparing the number of decimal places.
+
+```{r q28-check}
+# Differences below this distance are treated as rounding
+tolerance_m <- 10
+
+haversine_m <- function(lat1, lon1, lat2, lon2) {
+  rad <- pi / 180
+  a <- sin((lat2 - lat1) * rad / 2)^2 +
+    cos(lat1 * rad) * cos(lat2 * rad) * sin((lon2 - lon1) * rad / 2)^2
+  round(2 * 6371000 * asin(sqrt(a)), 1)
+}
+
+ref_sites <- read_csv(here("reference/baseline_sites.csv"), show_col_types = FALSE) |>
+  transmute(
+    monitoring_location_id = str_remove(MonitoringLocationIdentifier, "^KENAI_WQX-"),
+    ref_lat = latitude, ref_lon = longitude, river_mile
+  )
+
+sampled_path <- here("year_files/sampled_locations.csv")
+sampled_sites <- if (file.exists(sampled_path)) {
+  read_csv(sampled_path, show_col_types = FALSE,
+           col_types = cols(monitoring_location_id = col_character(),
+                            sampled_latitude = col_double(), sampled_longitude = col_double(),
+                            .default = col_character())) |>
+    transmute(monitoring_location_id, sampled_lat = sampled_latitude, sampled_lon = sampled_longitude,
+              sampled_note = notes)
+} else {
+  tibble(monitoring_location_id = character(), sampled_lat = double(), sampled_lon = double(),
+         sampled_note = character())
+}
+
+unknown_sampled <- setdiff(sampled_sites$monitoring_location_id, ref_sites$monitoring_location_id)
+if (length(unknown_sampled) > 0) {
+  stop("year_files/sampled_locations.csv has IDs not in reference/baseline_sites.csv: ",
+       paste(unknown_sampled, collapse = ", "))
+}
+
+site_check <- export_dat |>
+  distinct(monitoring_location_id, activity_latitude, activity_longitude) |>
+  mutate(
+    monitoring_location_id = as.character(monitoring_location_id),
+    lat = suppressWarnings(as.numeric(activity_latitude)),
+    lon = suppressWarnings(as.numeric(activity_longitude))
+  ) |>
+  left_join(ref_sites, by = "monitoring_location_id") |>
+  left_join(sampled_sites, by = "monitoring_location_id") |>
+  mutate(
+    in_reference   = !is.na(ref_lat),
+    numeric_ok     = !is.na(lat) & !is.na(lon),
+    # Kenai Peninsula, longitude west of Greenwich is negative
+    sign_ok        = numeric_ok & lon < 0,
+    export_matches = in_reference & numeric_ok & haversine_m(lat, lon, ref_lat, ref_lon) <= tolerance_m,
+    sampled_differs = in_reference & !is.na(sampled_lat) &
+      haversine_m(sampled_lat, sampled_lon, ref_lat, ref_lon) > tolerance_m
+  )
+
+sampled_no_results <- setdiff(sampled_sites$monitoring_location_id, site_check$monitoring_location_id)
+if (length(sampled_no_results) > 0) {
+  warning("sampled_locations.csv lists locations with no results this year (ignored): ",
+          paste(sampled_no_results, collapse = ", "), call. = FALSE)
+}
+
+site_check |>
+  summarise(
+    locations                          = n_distinct(monitoring_location_id),
+    not_in_reference                   = sum(!in_reference),
+    non_numeric_coords                 = sum(!numeric_ok),
+    wrong_longitude_sign               = sum(!sign_ok),
+    export_differs_from_registered     = sum(in_reference & !export_matches),
+    sampled_location_differs_from_qapp = sum(sampled_differs),
+    locations_with_several_coord_pairs = sum(duplicated(monitoring_location_id))
+  )
+```
+
+Every count above should be zero except `sampled_location_differs_from_qapp`, which is informational (the registered location is still used for the upload). Each location with a problem or a sampled-location difference is listed below and written to `output/qaqc/q28_coordinate_differences.csv`. Use the blank `notes` column to describe each one (where the crew sampled and why); a difference is documented, not fixed by adding a new location. Notes already in that file are kept when the document is re-rendered (matched on location ID and issue).
+
+```{r q28-problems}
+q28_path <- here("output/qaqc/q28_coordinate_differences.csv")
+
+coord_diffs <- site_check |>
+  filter(!in_reference | !numeric_ok | !sign_ok | !export_matches | sampled_differs) |>
+  mutate(
+    issue = case_when(
+      !in_reference   ~ "Location not registered in CDX",
+      !numeric_ok     ~ "Non-numeric coordinates",
+      !sign_ok        ~ "Longitude is not negative",
+      !export_matches ~ "Export coordinates differ from registered coordinates",
+      TRUE            ~ "Sampled location differs from QAPP-registered location"
+    ),
+    distance_m = case_when(
+      sampled_differs ~ haversine_m(sampled_lat, sampled_lon, ref_lat, ref_lon),
+      TRUE            ~ haversine_m(lat, lon, ref_lat, ref_lon)
+    )
+  ) |>
+  select(monitoring_location_id, river_mile, issue,
+         sampled_latitude = sampled_lat, sampled_longitude = sampled_lon,
+         registered_latitude = ref_lat, registered_longitude = ref_lon, distance_m,
+         sampled_note) |>
+  arrange(monitoring_location_id)
+
+# Carry over notes typed into a previous version of the file
+coord_diffs$notes <- rep("", nrow(coord_diffs))
+if (file.exists(q28_path)) {
+  old <- read_csv(q28_path, col_types = cols(.default = col_character()))
+  if (all(c("monitoring_location_id", "issue", "notes") %in% names(old))) {
+    prior <- old$notes[match(paste(coord_diffs$monitoring_location_id, coord_diffs$issue),
+                             paste(old$monitoring_location_id, old$issue))]
+    coord_diffs$notes <- coalesce(prior, "")
+  }
+}
+# Seed empty notes from the user's sampled_locations.csv note
+coord_diffs <- coord_diffs |>
+  mutate(notes = if_else(notes == "" & issue == "Sampled location differs from QAPP-registered location",
+                         coalesce(sampled_note, ""), notes)) |>
+  select(-sampled_note)
+
+write_csv(coord_diffs, q28_path)
+coord_diffs
+```
+
+The table above is empty when every location passes (the CSV is then written with only its header row).
+
+```{r q28-download}
+#| results: asis
+if (knitr::is_html_output()) {
+  uri <- paste0("data:text/csv;base64,", jsonlite::base64_enc(readBin(q28_path, "raw", file.size(q28_path))))
+  cat(sprintf('<p><a download="q28_coordinate_differences.csv" href="%s">Download q28_coordinate_differences.csv</a></p>', uri))
+}
+```
+
+The link above downloads the table as a CSV that you can fill in; to keep notes in the repo, edit `output/qaqc/q28_coordinate_differences.csv` directly.
+
+```{r q28-cue}
+#| results: asis
+if (any(coord_diffs$issue == "Sampled location differs from QAPP-registered location")) {
+  cat("::: {.callout-warning}\n## Action needed: sampled location differs from the QAPP\n\n",
+      "For the location(s) below, the coordinates where crews sample differ from the coordinates ",
+      "registered in CDX and listed in the QAPP. The upload uses the registered location. ",
+      "Describe the difference where appropriate in this report (and in the `notes` column of ",
+      "the CSV above). The QAPP site coordinates should be updated at the next QAPP revision.\n\n",
+      paste0("- ", unique(coord_diffs$monitoring_location_id[
+        coord_diffs$issue == "Sampled location differs from QAPP-registered location"]),
+        collapse = "\n"),
+      "\n:::\n", sep = "")
+}
+```
+
+Reference sites with no results in this year's data (informational; planned-but-missing sites are handled in Q23):
+
+```{r q28-absent}
+ref_sites |>
+  anti_join(site_check, by = "monitoring_location_id") |>
+  arrange(river_mile)
+```
+
+Map of the registered locations used in the export (blue markers); red circles mark where crews actually sample when that differs from the registered location.
+
+```{r q28-map}
+if (knitr::is_html_output()) {
+  site_check |>
+    filter(numeric_ok) |>
+    distinct(monitoring_location_id, lat, lon) |>
+    leaflet::leaflet() |>
+    leaflet::addTiles() |>
+    leaflet::addMarkers(~lon, ~lat,
+                        popup = ~monitoring_location_id, label = ~monitoring_location_id) |>
+    leaflet::addCircleMarkers(
+      data = filter(site_check, sampled_differs),
+      lng = ~sampled_lon, lat = ~sampled_lat, color = "red",
+      label = ~paste(monitoring_location_id, "(sampled location)"))
+} else {
+  site_check |> distinct(monitoring_location_id, lat, lon)
+}
+```
+
+MANUAL: confirm the registered location list in CDX still matches the QAPP and that the map looks right; describe in `notes` (and here) any place where sampling differed from a registered location (not yet written for this year).
+
+<br>
+
+**29.) Are the QAPP and other supporting documents attached?**
+
+The documents attached to the project in CDX are set in `config.yml` (`cdx:`). The QAPP filename is written to `project.csv` as `ProjectAttachmentFileName` by `generate_cdx_export.R`; the file itself is attached by hand in WQX Web.
+
+```{r q29}
+cdx_docs <- tibble(
+  document = c("QAPP", rep("Supporting document", length(config$cdx$supporting_documents))),
+  filename = c(config$cdx$qapp_filename, unlist(config$cdx$supporting_documents))
+) |>
+  mutate(
+    # Informational: the PDFs are often kept outside the repo
+    found_in_repo = tolower(filename) %in% tolower(basename(
+      list.files(here(c("other", "reference", "year_files")), recursive = TRUE)))
+  )
+cdx_docs
+```
+
+`found_in_repo = FALSE` is informational only (the attachment is uploaded from wherever you keep it). The QAPP filename must be the currently approved version.
+
+MANUAL: confirm that the QAPP named above is the approved version and is attached to the project in CDX, and list any other supporting documents attached (not yet written for this year).
+
+<br>
+
+**30.) Is all project metadata correct?**
+
+The project metadata submitted to CDX is set in `config.yml` (`cdx:`) and written to `project.csv` and to the `Project ID` column of the results file by `generate_cdx_export.R`. The table shows what will be submitted, and the checks below test structure only (values present, ID numeric, URL form, and agreement with the WQP project record when that download is available).
+
+```{r q30}
+project_meta <- tibble(
+  field = c("Project ID", "Project name", "QAPP approved", "QAPP approval agency",
+            "Project description URL", "QAPP filename"),
+  value = c(config$cdx$project_id, config$cdx$project_name, config$cdx$qapp_approved,
+            config$cdx$qapp_approval_agency, config$cdx$project_description_url,
+            config$cdx$qapp_filename) |> as.character()
+)
+
+wqp_project <- if (file.exists(wqp_project_file)) read_csv(wqp_project_file, show_col_types = FALSE) else NULL
+
+project_checks <- tibble(
+  check = c("All fields filled", "Project ID is numeric", "QAPP approved is Yes or No",
+            "Description is a web address",
+            "Project ID and name match the WQP project record"),
+  passed = c(
+    all(!is.na(project_meta$value) & nzchar(project_meta$value)),
+    grepl("^[0-9]+$", as.character(config$cdx$project_id)),
+    config$cdx$qapp_approved %in% c("Yes", "No"),
+    grepl("^https?://", config$cdx$project_description_url),
+    if (is.null(wqp_project)) NA else
+      any(as.character(wqp_project$ProjectIdentifier) == as.character(config$cdx$project_id) &
+            wqp_project$ProjectName == config$cdx$project_name)
+  )
+)
+
+project_meta
+project_checks
+```
+
+`passed = NA` on the last check means the WQP project download was not available, so the comparison with the registered project was not made. Any `FALSE` needs fixing in `config.yml` before upload.
+
+```{r q30-stop}
+if (any(project_checks$passed %in% FALSE)) {
+  stop("Q30 project metadata check failed: ",
+       paste(project_checks$check[project_checks$passed %in% FALSE], collapse = "; "))
+}
+```
+
+MANUAL: confirm the project ID, name, QAPP approval status and agency, and description URL against the project record in WQX Web, and note any change since last year (not yet written for this year).
+
+<br>
+
+**31.) Is the organization ID correct?**
+
+The organization ID is set in `config.yml` (`cdx: organization_id`). WQX Web prepends it, followed by a hyphen, to every uploaded location and activity ID, so the upload files must carry bare IDs and the registered locations must already carry this prefix.
+
+```{r q31}
+org_id <- config$cdx$organization_id
+org_prefix <- paste0(org_id, "-")
+
+has_prefix <- function(x) !is.na(x) & startsWith(as.character(x), org_id)
+
+org_checks <- tibble(
+  check = c("Organization ID is set",
+            "Every registered location in baseline_sites.csv starts with the organization ID",
+            "No location ID in the export carries the prefix",
+            "No activity ID in the export carries the prefix",
+            "Organization ID matches the WQP project record"),
+  passed = c(
+    !is.null(org_id) && !is.na(org_id) && nzchar(org_id),
+    all(startsWith(read_csv(here("reference/baseline_sites.csv"), show_col_types = FALSE)$MonitoringLocationIdentifier,
+                   org_prefix)),
+    !any(has_prefix(export_dat$monitoring_location_id)),
+    !any(has_prefix(export_dat$activity_id)),
+    if (is.null(wqp_project) || !"OrganizationIdentifier" %in% names(wqp_project)) NA else
+      all(wqp_project$OrganizationIdentifier == org_id)
+  )
+)
+
+tibble(organization_id = org_id, upload_prefix_added_by_wqx_web = org_prefix)
+org_checks
+```
+
+`passed = NA` on the last check means the WQP project download was not available. Any `FALSE` needs fixing before upload.
+
+```{r q31-stop}
+if (any(org_checks$passed %in% FALSE)) {
+  stop("Q31 organization ID check failed: ",
+       paste(org_checks$check[org_checks$passed %in% FALSE], collapse = "; "))
+}
+```
+
+MANUAL: confirm that the organization ID matches the one shown in your WQX Web account (not yet written for this year).
+
+<br>
+
+**32.) Are the time zones consistent and correct (AKDT in summer)?**
+
+All sampling is in the Kenai watershed, so the correct zone follows from the date alone: AKDT from the second Sunday of March to the first Sunday of November, AKST otherwise (`akt_zone()` in `functions/clock_utils.R`, from the time zone database). The results file has no time zone columns. The WQX Web import configuration adds Activity Start and Analysis Start Time Zone as a constant (`cdx: import_config_time_zone` in `config.yml`, `AKDT` in the saved import configuration), so this check confirms that every activity and analysis date falls in that zone. If any date is AKST, the import configuration must be changed before upload.
+
+```{r q32}
+zone_tbl <- bind_rows(
+  tibble(date_type = "Activity start", date = as.Date(export_dat$activity_start_date)),
+  tibble(date_type = "Analysis start", date = ymd(export_dat$analysis_start_date))
+) |>
+  filter(!is.na(date)) |>
+  distinct() |>
+  mutate(expected_zone = akt_zone(date),
+         import_config_zone = config$cdx$import_config_time_zone,
+         consistent = expected_zone == import_config_zone) |>
+  arrange(date_type, date)
+zone_tbl
+
+# Zone labels cannot show that the recorded clock times are local (a logger set to UTC would
+# shift times by 8-9 hours), so activity start times are checked against a daytime window.
+window_start_h <- 5
+window_end_h <- 22
+
+time_window <- export_dat |>
+  mutate(start_hour = suppressWarnings(lubridate::hour(lubridate::hms(as.character(activity_start_time))))) |>
+  filter(!is.na(start_hour)) |>
+  summarise(n_with_time = n(),
+            earliest_hour = min(start_hour), latest_hour = max(start_hour),
+            n_outside_window = sum(start_hour < window_start_h | start_hour >= window_end_h),
+            .by = activity_start_date) |>
+  arrange(activity_start_date)
+time_window
+```
+
+`n_outside_window` counts activity start times before 05:00 or at or after 22:00 (a plausibility window chosen for daytime field sampling, not a QAPP rule). Results with no recorded time are not counted.
+
+```{r q32-stop}
+if (any(!zone_tbl$consistent)) {
+  stop("Q32: dates outside ", config$cdx$import_config_time_zone, ": ",
+       paste(unique(zone_tbl$date[!zone_tbl$consistent]), collapse = ", "),
+       ". Change the time zone constant in the WQX Web import configuration and config.yml.")
+}
+if (any(time_window$n_outside_window > 0)) {
+  warning("Q32: some activity start times fall outside ", window_start_h, ":00-", window_end_h,
+          ":00; check that clocks were set to local time.", call. = FALSE)
+}
+```
+
+MANUAL: confirm that field and lab clocks were set to local Alaska time, and note any event close to a daylight-saving change (not yet written for this year).
+
+<br>
+
+**33.) Are all media types included? Media types appropriate to Characteristic?**
+
+Every upload row carries the Activity Media Name set in `config.yml` (`wqx: activity_media_name`), and each Characteristic Name is checked against EPA's WQX Characteristic domain list (accepted names only). Both lists are copies of EPA's downloads in `reference/wqx_domains/` (downloaded `r config$wqx$domain_download_date`; see the README there). This program samples surface water only, so one media type is expected; the check confirms that the configured value is valid and that no row is blank or different.
+
+```{r q33}
+source(here("functions/check_wqx_domain.R"))
+
+media_cfg <- config$wqx$activity_media_name
+media_bad <- check_wqx_domain(export_dat$activity_media_name, "ActivityMedia")
+char_bad <- check_wqx_domain(export_dat$characteristic_name, "Characteristic")
+
+q33_checks <- tibble(
+  check = c("Configured media name is in the WQX Activity Media list",
+            "Every export row has a valid Activity Media Name",
+            "Every export row has the configured media name",
+            "Every Characteristic Name is an accepted WQX name"),
+  passed = c(!is.null(media_cfg) && media_cfg %in% read_wqx_domain("ActivityMedia"),
+             nrow(media_bad) == 0,
+             all(export_dat$activity_media_name == media_cfg, na.rm = TRUE),
+             nrow(char_bad) == 0)
+)
+q33_checks
+
+export_dat |> count(activity_media_name, name = "n_results")
+```
+
+```{r q33-stop}
+if (any(!q33_checks$passed)) {
+  stop("Q33: media or characteristic name not accepted by WQX: ",
+       paste(c(media_bad$value, char_bad$value), collapse = "; "))
+}
+```
+
+MANUAL: confirm that no non-water media (sediment, tissue, air) were sampled this year (not yet written for this year).
+
+<br>
+
+**34.) Check Sample Collection, Preparation and Preservation Methods, Thermal Preservative, Equipment ID, Activity Media. Is supporting information included and correct?**
+
+Container type, container color, thermal preservative and Equipment ID are checked against EPA's WQX domain lists in `reference/wqx_domains/` (downloaded `r config$wqx$domain_download_date`; see the README there). WQX Web rejects values that do not match a list entry exactly. Meter readings (methods listed in `reference/wqx_templates/in_situ_methods.csv`) have no container, thermal preservative or chemical preservative; laboratory results must have all of them. Chemical Preservative has no WQX list, so it is shown for review but not validated.
+
+```{r q34}
+in_situ_ids <- read.csv(here("reference/wqx_templates/in_situ_methods.csv"), colClasses = "character")$analytical_method
+x34 <- export_dat |>
+  mutate(in_situ = result_analytical_method_id %in% in_situ_ids,
+         across(c(sample_container_type, sample_container_color, thermal_preservative, chemical_preservative),
+                \(v) if_else(is.na(v), "", v)))
+lab34 <- filter(x34, !in_situ)
+insitu34 <- filter(x34, in_situ)
+
+bad34 <- bind_rows(
+  check_wqx_domain(x34$equipment_id, "SampleCollectionEquipment") |> mutate(field = "Equipment ID"),
+  check_wqx_domain(lab34$sample_container_type, "SampleContainerType") |> mutate(field = "Sample Container Type (lab)"),
+  check_wqx_domain(lab34$sample_container_color, "SampleContainerColor") |> mutate(field = "Sample Container Color (lab)"),
+  check_wqx_domain(lab34$thermal_preservative, "ThermalPreservativeUsed") |> mutate(field = "Thermal Preservative (lab)")
+)
+
+q34_checks <- tibble(
+  check = c("Equipment ID is in the WQX list on every row",
+            "Lab rows: container type, color and thermal preservative are in the WQX lists",
+            "Meter rows: no container, color, thermal or chemical preservative"),
+  passed = c(!any(bad34$field == "Equipment ID"),
+             !any(bad34$field != "Equipment ID"),
+             all(insitu34$sample_container_type == "", insitu34$sample_container_color == "",
+                 insitu34$thermal_preservative == "", insitu34$chemical_preservative == ""))
+)
+q34_checks
+
+bad34
+
+x34 |>
+  count(result_analytical_method_id, equipment_id, thermal_preservative, sample_container_type,
+        sample_container_color, chemical_preservative, name = "n_results")
+```
+
+```{r q34-stop}
+if (any(!q34_checks$passed)) {
+  stop("Q34: supporting information not accepted by WQX: ",
+       paste(unique(bad34$field), collapse = "; "), "; see the Q34 tables.")
+}
+```
+
+Sample Collection Method ID is optional; `r sum(!is.na(export_dat$sample_collection_method_id) & export_dat$sample_collection_method_id != "")` of `r nrow(export_dat)` rows carry one. The thermal preservative is a fixed value in `config.yml` (`wqx: thermal_preservative`), so the sample temperature at receipt is not verified here (Q17).
+
+MANUAL: confirm the container, preservative and equipment descriptions against the laboratory sample receipt and the field sampling log, and decide whether a Sample Collection Method ID should be supplied (not yet written for this year).
+
+<br>
+
+**35.) Are all expected activity types present and are QC samples correctly identified?**
+
+Activity Type values come from `functions/activity_coding.R` and are checked against EPA's WQX Activity Type list (`reference/wqx_domains/ActivityType.CSV`, downloaded `r config$wqx$domain_download_date`). The Activity ID suffix comes from the same file, so the check confirms that each suffix and Activity Type travel together. This program uses these Activity Types:
+
+- `Field Msr/Obs`: a routine result, with no suffix. WQX describes it as something measured in its environmental setting, or observed; we use it for both meter readings and laboratory results, as in the 2021 upload.
+- `Quality Control Field Replicate Msr/Obs` (suffix `DUP`): a field duplicate.
+- `Quality Control Sample-Field Blank` (suffix `FB`): analyte-free water poured into a container in the field and shipped with the samples.
+- `Quality Control Sample-Trip Blank` (suffix `Blank`): analyte-free media carried from the laboratory to the site and back unopened.
+
+WQX also has `Sample-Routine` and `Quality Control Sample-Field Replicate`, which KWF used in its 2000 to 2013 uploads. The template keeps the `Msr/Obs` wording (decision recorded 2026-11-25) because the 2021 upload, the report repo and the QC functions use it.
+
+```{r q35}
+source(here("functions/activity_coding.R"))
+
+# Suffix and type pairs, taken from the same functions format_wqx.R uses
+conditions <- c(NA, "Field Duplicate", "Field Blank", "Trip Blank")
+expected_pairs <- tibble(
+  sample_type   = c("Primary", "Field Duplicate", "Field Blank", "Trip Blank"),
+  suffix        = coalesce(condition_abbrev(conditions), "(none)"),
+  activity_type = activity_type(conditions, NA_character_)
+)
+expected_pairs
+
+x35 <- export_dat |>
+  mutate(suffix = coalesce(str_match(activity_id, "-(DUP|FB|Blank)$")[, 2], "(none)"))
+
+type_bad <- check_wqx_domain(x35$activity_type, "ActivityType")
+
+pair_bad <- x35 |>
+  anti_join(expected_pairs, by = c("suffix", "activity_type")) |>
+  count(suffix, activity_type, name = "n_results")
+
+multi_type <- x35 |>
+  distinct(activity_id, activity_type) |>
+  count(activity_id) |>
+  filter(n > 1)
+
+q35_checks <- tibble(
+  check = c("Every Activity Type is in the WQX Activity Type list",
+            "Every Activity ID suffix has the Activity Type that goes with it",
+            "No Activity ID has more than one Activity Type"),
+  passed = c(nrow(type_bad) == 0, nrow(pair_bad) == 0, nrow(multi_type) == 0)
+)
+q35_checks
+
+# Planned QC types present: planned and received counts per sample type from Q23
+planned_cmp |>
+  summarise(planned = sum(planned), received = sum(received) - sum(unplanned), .by = sample_type) |>
+  left_join(expected_pairs, by = "sample_type") |>
+  left_join(count(x35, activity_type, name = "rows_in_export"), by = "activity_type") |>
+  mutate(rows_in_export = coalesce(rows_in_export, 0L)) |>
+  arrange(match(sample_type, expected_pairs$sample_type))
+```
+
+```{r q35-stop}
+if (any(!q35_checks$passed)) {
+  stop("Q35: Activity Type problems: not in WQX list: ", paste(type_bad$value, collapse = "; "),
+       "; suffix and type disagree: ", paste(pair_bad$suffix, pair_bad$activity_type, sep = " / ", collapse = "; "),
+       "; Activity IDs with several types: ", nrow(multi_type))
+}
+planned_types <- planned_cmp |> summarise(planned = sum(planned), .by = sample_type) |> filter(planned > 0)
+type_missing <- planned_types |>
+  inner_join(expected_pairs, by = "sample_type") |>
+  filter(!activity_type %in% x35$activity_type)
+if (nrow(type_missing) > 0) {
+  warning("Q35: planned but absent from the export: ", paste(type_missing$activity_type, collapse = "; "), call. = FALSE)
+}
+```
+
+Whether each planned QC sample arrived is assessed in Q23. `received` counts only planned results; `rows_in_export` counts every export row of that Activity Type, so it also includes results that were not planned (listed in Q23).
+
+MANUAL: confirm that each QC sample type recorded in the field log (duplicates, field blanks, trip blanks) appears with the Activity Type shown above (not yet written for this year).
+
+<br>
+
+**36.) Is the Activity media subdivision filled in (if relevant)?**
+
+WQX describes the Activity Media Subdivision as optional, but it narrows the media type. This program samples surface water only, so every row carries the value set in `config.yml` (`wqx: activity_media_subdivision_name`). The check confirms that the configured value is in EPA's Activity Media Subdivision list (`reference/wqx_domains/ActivityMediaSubdivision.CSV`, downloaded `r config$wqx$domain_download_date`), that no row is blank or different, and that it belongs with the media name checked in Q33.
+
+```{r q36}
+subdiv_cfg <- config$wqx$activity_media_subdivision_name
+subdiv_bad <- check_wqx_domain(export_dat$activity_media_subdivision_name, "ActivityMediaSubdivision")
+
+q36_checks <- tibble(
+  check = c("Configured subdivision is in the WQX Activity Media Subdivision list",
+            "Every export row has a valid Activity Media Subdivision Name",
+            "Every export row has the configured subdivision",
+            "Subdivision is filled in whenever media is Water"),
+  passed = c(!is.null(subdiv_cfg) && subdiv_cfg %in% read_wqx_domain("ActivityMediaSubdivision"),
+             nrow(subdiv_bad) == 0,
+             all(export_dat$activity_media_subdivision_name == subdiv_cfg, na.rm = TRUE),
+             !any(export_dat$activity_media_name == "Water" &
+                    (is.na(export_dat$activity_media_subdivision_name) |
+                       export_dat$activity_media_subdivision_name == "")))
+)
+q36_checks
+
+export_dat |> count(activity_media_name, activity_media_subdivision_name, name = "n_results")
+```
+
+```{r q36-stop}
+if (any(!q36_checks$passed)) {
+  stop("Q36: Activity Media Subdivision problem: not accepted by WQX: ",
+       paste(subdiv_bad$value, collapse = "; "), "; check `wqx: activity_media_subdivision_name` in config.yml.")
+}
+```
+
+MANUAL: confirm that the subdivision matches the water body sampled (for example, a lake or estuary site would need a different value; not yet written for this year).
+
+<br>
+
+**37.) For Water activity media, is the relative depth filled in?**
+
+All samples are grab samples taken just below the water surface, at about 15 cm (6 in). The upload to CDX reports this in two standard fields: Activity Depth/Height Measure and Unit (the measured depth) and Activity Relative Depth Name (`Surface`, from EPA's Relative Depth list in `reference/wqx_domains/RelativeDepth.CSV`, downloaded `r config$wqx$domain_download_date`). The depth fields hold the exact value; the relative name states the position in the water column. WQX also has `Below Surface`, but its description limits it to continuous monitoring and flow data, so it is not used. The values are set in `config.yml` (`wqx:`). Top and Bottom depth are blank because each sample is a single point, not a range. The Activity Relative Depth Name column is already mapped in the WQX Web import configuration, so no configuration change is needed.
+
+```{r q37}
+depth_unit_codes <- read_csv(here("reference/wqx_templates/wqx_uom_codes.csv"), show_col_types = FALSE)$code
+reldepth_bad <- check_wqx_domain(export_dat$activity_relative_depth_name, "RelativeDepth")
+
+q37_checks <- tibble(
+  check = c("Configured relative depth is in the WQX Relative Depth list",
+            "Relative depth is filled in on every Water row",
+            "Every row has the configured relative depth",
+            "Depth is a positive number and the unit is a WQX unit code on every row",
+            "Every row has the configured depth and unit",
+            "Top and Bottom depth are blank"),
+  passed = c(config$wqx$activity_relative_depth_name %in% read_wqx_domain("RelativeDepth"),
+             !any(export_dat$activity_media_name == "Water" &
+                    (is.na(export_dat$activity_relative_depth_name) | export_dat$activity_relative_depth_name == "")),
+             all(export_dat$activity_relative_depth_name == config$wqx$activity_relative_depth_name, na.rm = TRUE),
+             all(!is.na(suppressWarnings(as.numeric(export_dat$activity_depth_height_measure))) &
+                   suppressWarnings(as.numeric(export_dat$activity_depth_height_measure)) > 0) &&
+               all(export_dat$activity_depth_height_unit %in% depth_unit_codes),
+             all(export_dat$activity_depth_height_measure == config$wqx$activity_depth_measure) &&
+               all(export_dat$activity_depth_height_unit == config$wqx$activity_depth_unit),
+             all(coalesce(as.character(export_dat$activity_top_depth_height_measure), "") == "") &&
+               all(coalesce(as.character(export_dat$activity_bottom_depth_height_measure), "") == ""))
+)
+q37_checks
+
+export_dat |>
+  count(activity_depth_height_measure, activity_depth_height_unit, activity_relative_depth_name, name = "n_results")
+```
+
+```{r q37-stop}
+if (any(!q37_checks$passed)) {
+  stop("Q37: depth or relative depth problem; failed checks: ",
+       paste(q37_checks$check[!q37_checks$passed], collapse = "; "),
+       ". Check `wqx:` depth values in config.yml.")
+}
+```
+
+MANUAL: confirm that every sample was collected at the depth reported, and note any exception (not yet written for this year).
+
+<br>
+
+**38.) Is the number of results for each Characteristic correct?**
+
+Q23 already compares the plan with `dat` by site and analyte. Q38 compares the plan with the file that will be uploaded, by WQX Characteristic Name, Result Sample Fraction and sample type (Primary, Field Duplicate, Field Blank, Trip Blank), in three counts: `planned` (the Q23 plan), `in_dat` (rows in the combined lab and field data) and `in_export` (rows in the upload file). Rejected results are uploaded, so `in_export` includes them; `accepted` and `rejected` split that count by final Result Status. Fraction is used only for characteristics that the plan lists with a fraction (the metals), so a Characteristic with one fraction appears on one line.
+
+Two checks are enforced and the render stops if either fails:
+
+- every row of `dat` appears exactly once in the export, and `in_dat` equals `in_export` for every line (catches rows lost, duplicated or merged by formatting or the Characteristic Name mapping);
+- every analyte in `dat` has a WQX Characteristic Name in `analytes_list_manual_edit.csv`.
+
+The difference between `in_export` and `planned` is informational: a shortfall or a surplus is reported, and its reasons belong in Q23.
+
+```{r q38}
+wqx_map <- read_csv(here("reference/wqx_templates/analytes_list_manual_edit.csv"), show_col_types = FALSE) |>
+  transmute(analyte, characteristic_name = na_if(wqx_characteristic_name, "")) |>
+  filter(!is.na(characteristic_name))
+
+plan_cn <- planned_cmp |> left_join(wqx_map, by = "analyte")
+frac_names <- plan_cn |> filter(!is.na(sample_fraction)) |> distinct(characteristic_name) |> pull()
+
+plan_side <- plan_cn |>
+  summarise(planned = sum(planned), .by = c(characteristic_name, sample_fraction, sample_type))
+
+dat_side <- dat |>
+  left_join(wqx_map, by = "analyte") |>
+  mutate(sample_type = coalesce(sample_condition, "Primary"),
+         sample_fraction = if_else(characteristic_name %in% frac_names, result_sample_fraction, NA_character_)) |>
+  count(characteristic_name, sample_fraction, sample_type, name = "in_dat")
+
+exp_side <- export_dat |>
+  left_join(select(expected_pairs, sample_type, activity_type), by = "activity_type") |>
+  mutate(sample_fraction = if_else(characteristic_name %in% frac_names, result_sample_fraction, NA_character_)) |>
+  summarise(in_export = n(), accepted = sum(qc_status == "Accepted"), rejected = sum(qc_status == "Rejected"),
+            .by = c(characteristic_name, sample_fraction, sample_type))
+
+q38 <- plan_side |>
+  full_join(dat_side, by = c("characteristic_name", "sample_fraction", "sample_type")) |>
+  full_join(exp_side, by = c("characteristic_name", "sample_fraction", "sample_type")) |>
+  mutate(across(c(planned, in_dat, in_export, accepted, rejected), \(x) coalesce(x, 0L)),
+         dat_vs_export = in_export - in_dat,
+         export_vs_plan = in_export - planned,
+         sample_type = factor(sample_type, c("Primary", "Field Duplicate", "Field Blank", "Trip Blank"))) |>
+  arrange(characteristic_name, sample_fraction, sample_type)
+
+q38_checks <- tibble(
+  check = c("Every dat row appears exactly once in the export",
+            "in_dat equals in_export for every Characteristic, fraction and sample type",
+            "Every analyte in dat has a WQX Characteristic Name"),
+  passed = c(setequal(dat$dat_row, export_dat$dat_row) && !anyDuplicated(export_dat$dat_row),
+             all(q38$dat_vs_export == 0),
+             !anyNA(left_join(distinct(dat, analyte), wqx_map, by = "analyte")$characteristic_name))
+)
+q38_checks
+
+q38
+```
+
+Lines where the export count differs from the plan:
+
+```{r q38-differences}
+q38 |>
+  filter(export_vs_plan != 0) |>
+  select(characteristic_name, sample_fraction, sample_type, planned, in_export, export_vs_plan)
+```
+
+The table above is empty when every export count equals its plan. A negative `export_vs_plan` is a shortfall; a positive one is a result collected but not planned (listed by site in Q23).
+
+```{r q38-stop}
+if (any(!q38_checks$passed)) {
+  stop("Q38: dat and export disagree; failed checks: ",
+       paste(q38_checks$check[!q38_checks$passed], collapse = "; "))
+}
+```
+
+MANUAL: confirm that each Characteristic with a shortfall or surplus has an explanation in Q23, and that no Characteristic expected in the QAPP is missing from the plan (not yet written for this year).
+
+<br>
+
+**39.) Do the range of result values make sense?**
+
+Two parts. First, for every Characteristic and unit, the table gives the number of results, the number of non-detects, and the minimum, median and maximum of the detected results (non-detects are excluded from the statistics because they are reported at zero or blank). Second, each result is compared with the plausible range in `reference/plausible_ranges.csv` (columns `min_plausible`, `max_plausible`, blank for no bound, and `basis`), using `functions/plausible_ranges.R`. A Characteristic with its own row uses it (`range_source` = specific). Otherwise the row for `*` in the same unit applies (default; for example, no concentration in ug/L can be negative), so a new analyte is checked against a physical limit without editing the file. Units match regardless of capitalization. Rows marked "physical" are limits that cannot be exceeded; rows marked "project judgment" are starting values that the project team should edit. A result outside its range is listed for review. It is not removed or flagged automatically; a result is flagged only through the flag decisions in Q18.
+
+```{r q39}
+source(here("functions/plausible_ranges.R"))
+ranges <- read_plausible_ranges(here("reference/plausible_ranges.csv"))
+
+q39 <- export_dat |>
+  # A result with no unit (for example a blank non-detect) takes the Characteristic's only other unit
+  mutate(result_unit = coalesce(result_unit, if (n_distinct(result_unit, na.rm = TRUE) == 1)
+                                  first(na.omit(result_unit)) else NA_character_),
+         .by = characteristic_name) |>
+  apply_plausible_ranges(ranges) |>
+  mutate(detected_value = if_else(nondetect, NA_real_, result_value),
+         result_unit = coalesce(result_unit, "(missing)"))
+
+q39 |>
+  summarise(
+    n            = n(),
+    n_nondetect  = sum(nondetect),
+    n_no_value   = sum(is.na(result_value)),
+    min          = min(detected_value, na.rm = TRUE),
+    median       = median(detected_value, na.rm = TRUE),
+    max          = max(detected_value, na.rm = TRUE),
+    range_source = paste(sort(unique(range_source)), collapse = "; "),
+    n_outside    = sum(outside),
+    .by = c(characteristic_name, result_unit)
+  ) |>
+  mutate(across(c(min, median, max), \(x) if_else(is.finite(x), x, NA_real_))) |>
+  arrange(characteristic_name, result_unit)
+```
+
+`n_no_value` counts results with no numeric value (for example non-detects reported blank); how non-detects are reported is checked in Q41. A result with no unit takes the unit of the other results of the same Characteristic when there is only one; a unit of `(missing)` remains only when that is not possible (Q40). Range rows that name a Characteristic are tied to its unit, so if a year reports a Characteristic in a different unit (for example mg/L instead of ug/L), only the default row for that unit applies until a specific row is added.
+
+```{r q39-outside}
+q39 |>
+  filter(outside) |>
+  select(activity_id, characteristic_name, result_value, result_unit, min_plausible, max_plausible, qc_status) |>
+  arrange(characteristic_name, result_value)
+```
+
+The table above is empty when every detected result is inside its plausible range.
+
+```{r q39-no-range}
+no_range <- q39 |>
+  filter(range_source == "none", !is.na(result_value), !nondetect) |>
+  distinct(characteristic_name, result_unit)
+if (nrow(no_range) > 0) {
+  warning("Q39: no plausible range (specific or default) for: ",
+          paste0(no_range$characteristic_name, " (", no_range$result_unit, ")", collapse = "; "), call. = FALSE)
+}
+if (any(q39$outside)) {
+  warning("Q39: ", sum(q39$outside), " result(s) outside the plausible range; see the table above.", call. = FALSE)
+}
+no_range
+```
+
+Characteristics listed above have neither their own row nor a `*` row for their unit in the ranges file; add one to `reference/plausible_ranges.csv`.
+
+MANUAL: compare these ranges with earlier years and with the regulatory limits used in the report, and explain any result outside its range (for example a tidal site with high conductance, or a unit recorded incorrectly). Not yet written for this year. Do not interpret trends in this text.
+
+<br>
+
+**40.) Are units correct and consistent for each parameter?**
+
+Three checks, each of which stops the render on failure. (1) Every unit is in the WQX unit list (`reference/wqx_templates/wqx_uom_codes.csv`), ignoring capitalization. The list spells some units differently from the pipeline (`mg/l`, `ug/l` and `cfu/100ml` against `mg/L` and `ug/L`); `exact_spelling` shows where. Capitalization is not treated as an error because WQP displays these units capitalized (for example `cfu/100mL` and `mg/L` in the 2021 upload); confirm in the trial WQX import (see Q41 MANUAL note). (2) Each Characteristic has exactly one unit. (3) Unit scale: the unit label cannot show results recorded in inconsistent units (for example mS/cm and uS/cm under one `uS/cm` label), so magnitude is used. For each Characteristic and sampling event, the detected values are sorted on a log10 scale and the largest gap between neighbouring values is found (`functions/unit_scale.R`). A gap of at least `qc: unit_scale_gap_decades` in `config.yml` (a project convention; 2 means a 100-fold jump) stops the render and lists the results on each side. This check can also stop on a genuine gap, such as a tidal site, so it prompts a review and does not decide anything. To resolve a stop: for field-meter data, enter the corrected number in the source spreadsheet's `Corrected Value` column and explain it in QC Notes; for a genuine gap, add a row to `year_files/unit_scale_reviewed.csv` (`characteristic_name`, `collect_date`, `reason`).
+
+```{r q40}
+source(here("functions/unit_scale.R"))
+uom <- read.csv(here("reference/wqx_templates/wqx_uom_codes.csv"), colClasses = "character")
+
+q40_units <- export_dat |>
+  mutate(result_unit = coalesce(result_unit, "(missing)")) |>
+  summarise(n = n(), .by = c(characteristic_name, result_unit)) |>
+  mutate(in_wqx_list = tolower(result_unit) %in% tolower(uom$code),
+         exact_spelling = result_unit %in% uom$code) |>
+  arrange(characteristic_name, result_unit)
+
+q40_gaps <- export_dat |>
+  unit_scale_gaps() |>
+  flag_unit_scale(config$qc$unit_scale_gap_decades, read_unit_scale_reviewed(here("year_files/unit_scale_reviewed.csv")))
+
+q40_checks <- tibble(
+  check = c("Every unit is in the WQX unit list",
+            "Each Characteristic has one unit",
+            "No unreviewed unit scale gap"),
+  passed = c(all(q40_units$in_wqx_list),
+             !anyDuplicated(q40_units$characteristic_name),
+             !any(q40_gaps$flagged))
+)
+q40_checks
+
+q40_units
+```
+
+Largest gap per Characteristic and event (in decades; the stop threshold is `qc: unit_scale_gap_decades`). `reviewed_reason` shows acknowledged gaps.
+
+```{r q40-gaps}
+q40_gaps |>
+  slice_head(n = 10) |>
+  select(characteristic_name, result_unit, event, n, gap, lo, hi, flagged, reviewed_reason)
+```
+
+Results on each side of any unreviewed gap:
+
+```{r q40-flagged}
+in_situ_methods <- read.csv(here("reference/wqx_templates/in_situ_methods.csv"), colClasses = "character")$analytical_method
+q40_origin <- export_dat |>
+  distinct(activity_id, dat_row) |>
+  left_join(distinct(dat, dat_row, lab_name, analytical_method), by = "dat_row") |>
+  mutate(origin = if_else(analytical_method %in% in_situ_methods, "Project field data", "External lab")) |>
+  distinct(activity_id, lab_name, origin)
+
+unit_scale_values(export_dat, filter(q40_gaps, flagged)) |>
+  left_join(q40_origin, by = "activity_id")
+```
+
+The table above is empty when no gap needs review. `origin` shows whether the results come from an external laboratory file (an error there is the lab's to correct or explain) or from field-meter data generated by project participants (the source spreadsheet can be edited directly).
+
+```{r q40-stop}
+if (any(!q40_checks$passed)) {
+  stop("Q40: failed checks: ", paste(q40_checks$check[!q40_checks$passed], collapse = "; "),
+       if (any(q40_gaps$flagged)) paste0(". Review the unit scale gap(s) for: ",
+         paste(unique(paste0(q40_gaps$characteristic_name[q40_gaps$flagged], " [",
+                             q40_gaps$event[q40_gaps$flagged], "]")), collapse = "; ")),
+       call. = FALSE)
+}
+```
+
+MANUAL: for any unit error found, record what was changed in the source file (the `Corrected Value` entries and their QC Notes) and what the crew reported (not yet written for this year).
+
+<br>
+
+**41.) Are detection limits and laboratory qualifiers included for analytical results?**
+
+Every check below stops the render on failure (a missing MDL is a warning). Field-meter results (identified by `in_situ_methods.csv`) have no detection limits and are exempt. Each problem is attributed to a source so that a defect in a laboratory's electronic file can be told apart from a project-side error: **External lab** (the value or limit as the lab delivered it), **Project (limits entered in config.yml or ingest code)** (labs listed under `qc: project_entered_limit_labs`, whose reporting limits the project supplies), **Project field data** (meter data generated by project participants) and **Pipeline** (this repository's formatting code). The attribution is a first guide for where to look, not a finding of fault.
+
+1.  Detection conditions, qualifiers and limit types are in the WQX lists (`reference/wqx_domains/`). The limit type names are set in `config.yml` `wqx:`; `Limit of Quantitation` is not a WQX name, so the LOQ is exported as `Practical Quantitation Limit`, as in the 2021 upload.
+2.  Every lab row has an LOQ with a value and unit; an MDL is expected.
+3.  Limit units are in the WQX unit list and equal the result unit.
+4.  Qualifier `U` goes with `Not Detected` and `J` with `Present Below Quantification Limit`, and the reverse.
+5.  A `=` result is at or above its LOQ; a `J` result is below the LOQ and at or above the MDL; a non-detect has a blank value (the detection condition and limits carry the information, as in the 2021 upload).
+6.  LOQs of one Characteristic and sampling event do not span a gap of `qc: unit_scale_gap_decades` or more (the Q40 method), which would suggest a limit reported in a different unit. Acknowledgments in `year_files/unit_scale_reviewed.csv` apply here too.
+
+```{r q41}
+source(here("functions/check_detection_limits.R"))
+uom_codes <- read.csv(here("reference/wqx_templates/wqx_uom_codes.csv"), colClasses = "character")$code
+in_situ_methods <- read.csv(here("reference/wqx_templates/in_situ_methods.csv"), colClasses = "character")$analytical_method
+
+q41 <- assess_detection_limits(
+  export_dat, dat, in_situ_methods,
+  project_limit_labs = config$qc$project_entered_limit_labs,
+  loq_type = cfg$loq_limit_type, mdl_type = cfg$mdl_limit_type,
+  uom_codes = uom_codes,
+  reviewed = read_unit_scale_reviewed(here("year_files/unit_scale_reviewed.csv")),
+  gap_decades = config$qc$unit_scale_gap_decades
+)
+
+q41 |>
+  count(check, severity, source, name = "rows") |>
+  arrange(severity, check, source)
+```
+
+The table above is empty when every check passes. Individual rows:
+
+```{r q41-rows}
+q41 |>
+  arrange(severity, check, source, characteristic_name, activity_id) |>
+  select(severity, source, check, characteristic_name, activity_id, detail)
+```
+
+Values the lab files delivered for non-detects (informational). SGS reports `0` for a non-detect; `format_wqx.R` writes the value blank in the upload, so a non-blank value here is a lab formatting convention, not an error.
+
+```{r q41-lab-nondetects}
+lab_nondetect_values(dat)
+```
+
+Limits in use by Characteristic (laboratory rows):
+
+```{r q41-limits}
+export_dat |>
+  left_join(distinct(dat, dat_row, analytical_method), by = "dat_row") |>
+  filter(!analytical_method %in% in_situ_methods) |>
+  summarise(
+    n            = n(),
+    non_detects  = sum(result_detection_condition %in% "Not Detected"),
+    j_results    = sum(result_qualifier %in% "J"),
+    loq_min      = suppressWarnings(min(as.numeric(result_detection_limit_value_1), na.rm = TRUE)),
+    loq_max      = suppressWarnings(max(as.numeric(result_detection_limit_value_1), na.rm = TRUE)),
+    mdl_min      = suppressWarnings(min(as.numeric(result_detection_limit_value_2), na.rm = TRUE)),
+    mdl_max      = suppressWarnings(max(as.numeric(result_detection_limit_value_2), na.rm = TRUE)),
+    .by = c(characteristic_name, result_unit)
+  ) |>
+  mutate(across(c(loq_min, loq_max, mdl_min, mdl_max), \(x) if_else(is.finite(x), x, NA_real_))) |>
+  arrange(characteristic_name)
+```
+
+```{r q41-stop}
+if (any(q41$severity == "error")) {
+  by_src <- q41 |> filter(severity == "error") |> count(source, name = "rows")
+  stop("Q41: ", sum(by_src$rows), " detection limit or qualifier problem(s). By source: ",
+       paste0(by_src$source, " = ", by_src$rows, collapse = "; "),
+       ". See the table above.", call. = FALSE)
+}
+if (any(q41$severity == "warning")) {
+  warning("Q41: ", sum(q41$severity == "warning"), " warning row(s); see the table above.", call. = FALSE)
+}
+```
+
+MANUAL: confirm the limits against the laboratory reports and QAPP Table 5, and record any laboratory file defect (and the lab's response) found above. Not yet written for this year.
+
+<br>
+
+**42.) Are results trip blanks and/or field blanks above detection limits, and is any related data flagged as a result?**
+
+A trip blank or field blank result is a detection when its detection condition is anything other than `Not Detected`; a J-flagged result (`Present Below Quantification Limit`) counts. Blanks prepared and measured inside the laboratory are covered in Q20. Nothing here rejects data automatically. For every detection, the pipeline lists the primary results (`Field Msr/Obs`) with the same collection date, Characteristic and sample fraction at any site, because a trip blank travels with the whole trip and a field blank can affect any site sampled that day. The pipeline stops before the export until each of those primary results that is itself detected has a recorded decision (a primary result that is a non-detect is listed but needs none) in `year_files/{year}_data_flag_decisions.csv` (`flag` Y rejects the result, N accepts it, with `notes`). A row with a blank `monitoring_location_id` covers every site, and a blank `result_sample_fraction` covers both fractions; a Y row never changes a blank QC sample result. Matching is by fraction, so a blank detection in one fraction relates only to primary results of that fraction.
+
+`ratio` is the primary result divided by the blank result, and `below_multiple` shows whether the primary result is below `qc: blank_multiple` times the blank (the multiple Q20 uses for laboratory blanks; a project convention, not a QAPP rule, see `topics/qapp_revision_notes.md`). Both are information for the decision and decide nothing.
+
+```{r q42-summary}
+export_dat |>
+  filter(activity_type %in% blank_types) |>
+  mutate(
+    blank_type = names(blank_types)[match(activity_type, blank_types)],
+    detected = is.na(result_detection_condition) | result_detection_condition != "Not Detected"
+  ) |>
+  group_by(blank_type) |>
+  summarise(results = n(), detections = sum(detected), .groups = "drop")
+```
+
+```{r q42-detections}
+blank_pairs |>
+  distinct(blank_type, blank_activity_id, blank_location, activity_start_date,
+           characteristic_name, result_sample_fraction, blank_value, blank_unit,
+           blank_condition, blank_limit)
+```
+
+The table above lists every blank result with a detection; it is empty when there are none.
+
+```{r q42-related}
+blank_decision_status(blank_pairs, manual_flags) |>
+  select(blank_type, blank_activity_id, activity_start_date, characteristic_name,
+         result_sample_fraction, blank_value, blank_unit, primary_location,
+         primary_activity_id, primary_value, primary_unit, ratio, below_multiple, needs_decision, decided)
+```
+
+The table above lists the primary results related to each detection and whether a decision is recorded; it is empty when no blank has a detection with related results.
+
+```{r q42-stop}
+check_blank_decisions(blank_pairs, manual_flags)
+```
+
+MANUAL: discussion of any blank detection and the reasoning behind each flagging decision (not yet written for this year).
+
+<br>
+
+------------------------------------------------------------------------
+
+## Part D: CDX Export
+
+```{r cdx-file-summary, message=FALSE}
+cdx_files <- here("output/cdx", c("results_activities.csv", "project.csv", "station.csv"))
+tibble(file = basename(cdx_files),
+       rows = map_int(cdx_files, \(f) if (file.exists(f)) nrow(read.csv(f)) else NA_integer_))
+```
