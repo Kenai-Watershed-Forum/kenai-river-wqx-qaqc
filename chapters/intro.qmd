@@ -1,21 +1,5 @@
 # Introduction
 
-```{r example-callout}
-#| output: asis
-cfg_ex <- yaml::read_yaml(here::here("config.yml"))
-if (isTRUE(cfg_ex$example_output)) {
-  cat("::: {.callout-important}\n## Example output\n\n",
-      "This example output from the template repository uses ", cfg_ex$year, " data for demonstration purposes only. ",
-      "To make the output specific to your year of data:\n\n",
-      "1. Copy the template into a new GitHub repository.\n",
-      "2. Set `year`, the sampling dates, the lab file names and `prelim_report:` details (including `github_repo`) in `config.yml`.\n",
-      "3. Put only that year's raw lab files in `data/<year>/` and fill in the files in `year_files/`.\n",
-      "4. Set `example_output: false` in `config.yml`, then render the book.\n",
-      ":::\n", sep = "")
-}
-```
-
-
 This project prepares one year of Kenai River Baseline Water Quality Monitoring data, collected by the Kenai Watershed Forum, for submission to the U.S. EPA Water Quality Exchange (WQX) through CDX. Once submitted, the data are published through EPA's Water Quality Portal (WQP), where the [report repository](https://github.com/Kenai-Watershed-Forum/kenai-river-wqx) reads them for display and interpretation.
 
 ## One year at a time

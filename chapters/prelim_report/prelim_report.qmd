@@ -78,41 +78,12 @@ if (img_ok(pr$fieldwork_image)) {
 cat("------------------------------------------------------------------------\n")
 ```
 
-```{r cover-docx}
+```{r heading-docx}
 #| output: asis
 #| eval: !expr identical(knitr::pandoc_to(), "docx")
-docx_raw(
-  docx_par(before = 1440),
-  "<w:p><w:pPr><w:jc w:val=\"center\"/></w:pPr></w:p>"
-)
-if (img_ok(pr$logo)) {
-  cat("![](", here_rel(pr$logo), "){fig-align=\"center\" width=\"2in\"}\n\n", sep = "")
-}
-docx_raw(
-  docx_par("Kenai River Baseline Water Quality Monitoring", size = 52, bold = TRUE, before = 240, after = 120),
-  docx_par(paste(report_year, "Field Season Summary"), size = 40, bold = TRUE, after = 360),
-  docx_par("PRELIMINARY", size = 24, bold = TRUE, italic = TRUE, color = "C0392B", before = 240, after = 80),
-  docx_par("Results subject to change pending QA/QC review and EPA WQX submission",
-           size = 20, italic = TRUE, color = "C0392B"),
-  docx_par(before = 2160),
-  docx_par("Prepared by:", size = 22, after = 80),
-  docx_par(pr$organization, size = 24, bold = TRUE, after = 80),
-  docx_par(pr$address, size = 20, after = 60),
-  docx_par(pr$website, size = 20, after = 60),
-  docx_par(pr$contact_name, size = 20, before = 120),
-  docx_par(paste("Phone:", pr$contact_phone), size = 20),
-  docx_par(pr$contact_email, size = 20, after = 60),
-  docx_par(format(Sys.Date(), "%B %Y"), size = 22, before = 120),
-  if (isTRUE(cfg$example_output)) docx_par("Example output from the template repository: demonstration data only (see the Introduction).", size = 18, italic = TRUE, before = 240),
-  "<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>"
-)
-if (!is.null(pr$ai_disclosure) && nzchar(pr$ai_disclosure)) {
-  docx_raw(docx_par(paste("AI disclosure:", pr$ai_disclosure), size = 16, italic = TRUE, before = 480))
-}
+# The docx cover and TOC are built in index.qmd; here only the chapter heading and a page break
 docx_raw("<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>")
-if (img_ok(pr$fieldwork_image)) {
-  cat("![*", pr$fieldwork_caption, "*](", here_rel(pr$fieldwork_image), "){fig-align=\"center\" width=\"50%\"}\n\n", sep = "")
-}
+cat("# Kenai River Baseline Water Quality Monitoring: ", report_year, " Field Season Summary\n\n", sep = "")
 ```
 
 ```{r summary-data}

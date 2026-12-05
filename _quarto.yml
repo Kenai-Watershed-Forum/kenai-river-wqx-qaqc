@@ -39,8 +39,8 @@ format:
     code-tools: true
     code-summary: "Show code"
   docx:
-    toc: true
-    toc-depth: 1
+    reference-doc: reference/reference.docx
+    toc: false
 
 bibliography:
   - references.bib

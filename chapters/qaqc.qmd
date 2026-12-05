@@ -5,7 +5,6 @@ title: "Annual QA/QC Pipeline"
 # Annual QA/QC Pipeline {.unnumbered}
 
 ::: {.content-visible when-format="docx"}
-
 ```{r docx-note}
 #| output: asis
 pr_cfg <- yaml::read_yaml(here::here("config.yml"))$prelim_report
@@ -18,11 +17,9 @@ if (is.null(repo) || is.na(repo) || !nzchar(repo)) {
       tolower(org), ".github.io/", repo, "/) for the full QA/QC pipeline.\n", sep = "")
 }
 ```
-
 :::
 
 ::: {.content-visible when-format="html"}
-
 ## Introduction
 
 This document runs one project year's raw lab files through ingestion, QA/QC evaluation, WQX formatting and CDX export. Everything year-specific is read from `config.yml`, `year_files/` and `reference/`.
@@ -1903,4 +1900,45 @@ tibble(file = basename(cdx_files),
        rows = map_int(cdx_files, \(f) if (file.exists(f)) nrow(read.csv(f)) else NA_integer_))
 ```
 
+<br>
+
+------------------------------------------------------------------------
+
+## Part E: Close Out the Year
+
+Each project year teaches something that can improve the template (a new lab format, a WQX import rule, a QC edge case). The lessons are kept in `other/agent_context/lessons_learned/{year}_lessons_learned.md` in this year's repo. This section only checks that the file exists and has been started; it never stops the run.
+
+```{r lessons-learned-check, results='asis'}
+lessons_path <- here("other/agent_context/lessons_learned",
+                     paste0(cfg$year, "_lessons_learned.md"))
+
+lessons_msg <- if (!file.exists(lessons_path)) {
+  paste0("No lessons file found. Copy `_TEMPLATE_lessons_learned.md` to `",
+         "other/agent_context/lessons_learned/", cfg$year, "_lessons_learned.md` ",
+         "and record what this year taught.")
+} else {
+  txt <- readLines(lessons_path, warn = FALSE)
+  n_entries <- sum(grepl("^### L[0-9]{4}-[0-9]+", txt))
+  n_placeholders <- sum(grepl("\\{[^}]+\\}", txt))
+  if (n_entries == 0 || n_placeholders > 0) {
+    paste0("The lessons file exists but is not finished (", n_entries,
+           " dated entries; ", n_placeholders, " lines still hold `{placeholder}` text). ",
+           "Complete the year summary and entries.")
+  } else NULL
+}
+
+if (is.null(lessons_msg)) {
+  cat("::: {.callout-note}\n## Lessons file present\nThe lessons file for ", cfg$year,
+      " has entries and no placeholder text. When the CDX upload is verified, ",
+      "follow the steps below.\n:::\n", sep = "")
+} else {
+  cat("::: {.callout-warning}\n## Lessons learned file needs attention\n", lessons_msg, "\n:::\n", sep = "")
+}
+```
+
+When the CDX upload is verified on the Water Quality Portal and this year is complete:
+
+1. Finish `{year}_lessons_learned.md` (year summary, entries, reference-data changes, open questions) and commit it in this repo.
+2. Open the main template repo, not this one. Copy the file to `other/agent_context/lessons_learned/received/` there.
+3. Ask the assistant: "Apply `other/agent_context/lessons_learned/received/{year}_lessons_learned.md` to the template." The workflow is in `other/agent_context/lessons_learned/README.md`.
 :::
