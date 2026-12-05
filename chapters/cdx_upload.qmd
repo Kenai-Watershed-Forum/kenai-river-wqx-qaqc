@@ -248,7 +248,7 @@ The 2021 KWF dataset was fully deleted on 3/31/2026 and replaced with a correcte
 - `output/cdx/project.csv`
 - `output/cdx/station.csv`
 
-Corrections addressed: Ca/Mg/Fe unit errors (summer 2021 SGS EDD reported dissolved metals as µg/L when values were on mg/L scale); RM 1.5 site ID mismatch; renamed Activity IDs (`Nitrate_Nitrite-N` → `Total Nitrate/Nitrite-N`, `Total xylenes` → individual xylene names). See @appendix_a for full QA/QC details.
+Corrections addressed: Ca/Mg/Fe unit errors (summer 2021 SGS EDD reported dissolved metals as µg/L when values were on mg/L scale); RM 1.5 site ID mismatch; renamed Activity IDs (`Nitrate_Nitrite-N` → `Total Nitrate/Nitrite-N`, `Total xylenes` → individual xylene names). See Appendix A of the report repository (`chapters/appendix_a.qmd`) for full QA/QC details.
 
 ------------------------------------------------------------------------
 

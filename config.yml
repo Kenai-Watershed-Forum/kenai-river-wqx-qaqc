@@ -42,12 +42,19 @@ report:
   github_org: "https://github.com/Kenai-Watershed-Forum"
   github_url: ""
 
+# TRUE in the template repository's example output: shows a callout that the output uses demonstration data.
+# Set to FALSE for a real year.
+example_output: true
+
 # Preliminary report (prelim_report.qmd). Image paths are relative to the project root; a blank or
 # missing image is skipped. resources: rows of the Overview link table (label, url).
 prelim_report:
   organization: "Kenai Watershed Forum"
   address: "44129 Sterling Highway, Soldotna, AK 99669"
   website: "www.kenaiwatershed.org"
+  github_org: "Kenai-Watershed-Forum"
+  # Repository name for this project year; used in the docx pointer to the full QA/QC pipeline
+  github_repo: "kenai-river-wqx-qaqc"
   contact_name: "Benjamin Meyer, Research Coordinator"
   contact_phone: "(907) 260-5449"
   contact_email: "hydrology@kenaiwatershed.org"

@@ -4,6 +4,25 @@ title: "Annual QA/QC Pipeline"
 
 # Annual QA/QC Pipeline {.unnumbered}
 
+::: {.content-visible when-format="docx"}
+
+```{r docx-note}
+#| output: asis
+pr_cfg <- yaml::read_yaml(here::here("config.yml"))$prelim_report
+repo <- pr_cfg$github_repo
+if (is.null(repo) || is.na(repo) || !nzchar(repo)) {
+  cat("The full QA/QC pipeline is published with the project repository.\n")
+} else {
+  org <- pr_cfg$github_org
+  cat("See the project repository (https://github.com/", org, "/", repo, ") and its published book (https://",
+      tolower(org), ".github.io/", repo, "/) for the full QA/QC pipeline.\n", sep = "")
+}
+```
+
+:::
+
+::: {.content-visible when-format="html"}
+
 ## Introduction
 
 This document runs one project year's raw lab files through ingestion, QA/QC evaluation, WQX formatting and CDX export. Everything year-specific is read from `config.yml`, `year_files/` and `reference/`.
@@ -1883,3 +1902,5 @@ cdx_files <- here("output/cdx", c("results_activities.csv", "project.csv", "stat
 tibble(file = basename(cdx_files),
        rows = map_int(cdx_files, \(f) if (file.exists(f)) nrow(read.csv(f)) else NA_integer_))
 ```
+
+:::

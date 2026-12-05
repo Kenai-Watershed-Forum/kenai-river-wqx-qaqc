@@ -1,13 +1,13 @@
 project:
   type: book
   output-dir: output/report
-  # Writes chapters/prelim_report/_metadata.yml (year-specific title and docx file name) from config.yml
+  # Puts the year in the book title (this file) and the prelim chapter page title (_metadata.yml), from config.yml
   pre-render: Rscript chapters/prelim_report/set_metadata.R
   resources:
     - reference/lab_docs/*
 
 book:
-  title: "Kenai River Baseline Water Quality Project Data QA/QC"
+  title: "Kenai River Baseline Water Quality Project Data QA/QC 2025"
   author: "Benjamin Meyer, Kenai Watershed Forum"
   date: today
   page-navigation: true
@@ -38,8 +38,12 @@ format:
     code-fold: true
     code-tools: true
     code-summary: "Show code"
-  docx: default
+  docx:
+    toc: true
+    toc-depth: 1
 
-bibliography: references.bib
+bibliography:
+  - references.bib
+  - chapters/prelim_report/references.bib
 
 editor: visual

@@ -2,7 +2,8 @@
 format:
   docx:
     highlight-style: none
-bibliography: references.bib
+bibliography:
+  - ./references.bib
 filters:
   - ../../reference/pagebreak-h2.lua
 execute:
@@ -20,6 +21,8 @@ library(officer)
 root <- normalizePath(getwd(), winslash = "/")
 while (!file.exists(file.path(root, "config.yml")) && dirname(root) != root) root <- dirname(root)
 here <- function(...) file.path(root, ...)
+# Quarto resolves image paths against the document folder, so absolute paths break (docx, Windows)
+here_rel <- function(...) as.character(fs::path_rel(here(...), start = getwd()))
 
 source(here("functions", "prelim_helpers.R"))
 source(here("functions", "assess_rpd.R"))
@@ -70,7 +73,7 @@ cat("*", pr$organization, " | ", pr$address, " | ", pr$website, "*\n\n", sep = "
 cat("*", pr$contact_name, " | ", pr$contact_phone, " | ", pr$contact_email, "*\n\n", sep = "")
 cat("*", format(Sys.Date(), "%B %Y"), "*\n\n", sep = "")
 if (img_ok(pr$fieldwork_image)) {
-  cat("![*", pr$fieldwork_caption, "*](", here(pr$fieldwork_image), "){fig-align=\"center\" width=\"50%\"}\n\n", sep = "")
+  cat("![*", pr$fieldwork_caption, "*](", here_rel(pr$fieldwork_image), "){fig-align=\"center\" width=\"50%\"}\n\n", sep = "")
 }
 cat("------------------------------------------------------------------------\n")
 ```
@@ -83,7 +86,7 @@ docx_raw(
   "<w:p><w:pPr><w:jc w:val=\"center\"/></w:pPr></w:p>"
 )
 if (img_ok(pr$logo)) {
-  cat("![](", here(pr$logo), "){fig-align=\"center\" width=\"2in\"}\n\n", sep = "")
+  cat("![](", here_rel(pr$logo), "){fig-align=\"center\" width=\"2in\"}\n\n", sep = "")
 }
 docx_raw(
   docx_par("Kenai River Baseline Water Quality Monitoring", size = 52, bold = TRUE, before = 240, after = 120),
@@ -100,16 +103,15 @@ docx_raw(
   docx_par(paste("Phone:", pr$contact_phone), size = 20),
   docx_par(pr$contact_email, size = 20, after = 60),
   docx_par(format(Sys.Date(), "%B %Y"), size = 22, before = 120),
-  "<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>",
-  "<w:p><w:pPr><w:pStyle w:val=\"Heading1\"/><w:spacing w:before=\"0\" w:after=\"240\"/></w:pPr><w:r><w:t>Contents</w:t></w:r></w:p>",
-  "<w:p><w:r><w:rPr><w:noProof/></w:rPr><w:fldChar w:fldCharType=\"begin\" w:dirty=\"true\"/></w:r><w:r><w:instrText xml:space=\"preserve\"> TOC \\o \"1-2\" \\h \\z \\u </w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r></w:p>"
+  if (isTRUE(cfg$example_output)) docx_par("Example output from the template repository: demonstration data only (see the Introduction).", size = 18, italic = TRUE, before = 240),
+  "<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>"
 )
 if (!is.null(pr$ai_disclosure) && nzchar(pr$ai_disclosure)) {
   docx_raw(docx_par(paste("AI disclosure:", pr$ai_disclosure), size = 16, italic = TRUE, before = 480))
 }
 docx_raw("<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>")
 if (img_ok(pr$fieldwork_image)) {
-  cat("![*", pr$fieldwork_caption, "*](", here(pr$fieldwork_image), "){fig-align=\"center\" width=\"50%\"}\n\n", sep = "")
+  cat("![*", pr$fieldwork_caption, "*](", here_rel(pr$fieldwork_image), "){fig-align=\"center\" width=\"50%\"}\n\n", sep = "")
 }
 ```
 
@@ -316,10 +318,10 @@ cat(
 ```{r study-area}
 #| output: asis
 if (img_ok(pr$map_watershed)) {
-  cat("![Location of the Kenai River Watershed within Alaska.](", here(pr$map_watershed), "){#fig-map1 width=\"100%\"}\n\n", sep = "")
+  cat("![Location of the Kenai River Watershed within Alaska.](", here_rel(pr$map_watershed), "){#fig-map1 width=\"100%\"}\n\n", sep = "")
 }
 if (img_ok(pr$map_sites)) {
-  cat("![Location of water quality sampling sites on the Kenai River and its major tributaries.](", here(pr$map_sites), "){#fig-map2 width=\"100%\"}\n\n", sep = "")
+  cat("![Location of water quality sampling sites on the Kenai River and its major tributaries.](", here_rel(pr$map_sites), "){#fig-map2 width=\"100%\"}\n\n", sep = "")
 }
 ```
 
@@ -351,7 +353,6 @@ primary |>
   rename(`Analyte groups` = Notes) |>
   fmt_table(col_widths = c(0.7, 1.6, 0.75, 3.45))
 ```
-
 
 ## Parameters Analyzed
 
@@ -406,7 +407,6 @@ accepted |>
   results_summary() |>
   fmt_table(col_widths = c(1.3, 1.5, 0.85, 0.5, 0.55, 1.8))
 ```
-
 
 ## Preliminary Threshold Comparison
 
