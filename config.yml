@@ -15,6 +15,9 @@ prelim_report:
   github_org: "Kenai-Watershed-Forum"
   # Repository name for this project year; used in the docx pointer to the full QA/QC pipeline
   github_repo: "kenai-river-wqx-qaqc"
+  # Long-term report that this year's data feeds (named in the Preface); update when its title changes
+  comprehensive_report_title: "Water Quality Assessment of the Kenai River Watershed, 2000 - Present"
+  comprehensive_report_url: "https://kenai-watershed-forum.github.io/kenai-river-wqx/"
   contact_name: "Benjamin Meyer, Research Coordinator"
   contact_phone: "(907) 260-5449"
   contact_email: "hydrology@kenaiwatershed.org"

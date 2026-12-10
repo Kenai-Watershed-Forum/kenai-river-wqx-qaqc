@@ -316,11 +316,13 @@ div.csl-indent {
 <section id="data-usability-statement" class="level2" data-number="4.2">
 <h2 data-number="4.2" class="anchored" data-anchor-id="data-usability-statement"><span class="header-section-number">4.2</span> Data usability statement</h2>
 <p>All results from the monitoring year are submitted to EPA WQX and published through the Water Quality Portal, including results that failed a QA/QC check. Each result carries a Result Status of either Accepted or Rejected.</p>
-<p>A result is Rejected when it fails one of three checks:</p>
+<p>A result is Rejected when it fails one of the automated checks below or is rejected by a manual decision:</p>
 <ul>
 <li><strong>Laboratory QC.</strong> A failing laboratory control sample, calibration verification, surrogate or similar check rejects the results in the same analytical batch for the same analyte and method. A failing matrix spike or matrix spike duplicate rejects only its parent sample, because those failures reflect the sample matrix and not the batch.</li>
 <li><strong>Blanks.</strong> A laboratory blank with any detection rejects detected results in the same batch that are below a set multiple of the blank result. The multiple is a Kenai Watershed Forum project convention, stated in <code>config.yml</code>. The QAPP does not specify one.</li>
 <li><strong>Field duplicates.</strong> A duplicate pair that fails the relative percent difference criterion in the QAPP rejects both results of the pair.</li>
+<li><strong>Holding time.</strong> A laboratory result analyzed after the holding time allowed for its method is Rejected. Holding times do not apply to field meter readings.</li>
+<li><strong>Manual decision.</strong> A result can be rejected by a recorded analyst decision (for example a meter fault noted on the field sheet, or a duplicate pair judged unusable). The decision is entered in the year’s flag decisions file, and the reason in Result Comment begins with “Manual flag”.</li>
 </ul>
 <p>Rejected results are flagged with the qualifier <code>QCF</code> in Result Qualifier, and the reason is recorded in Result Comment. Rejected results are not removed from the dataset. Users who need only data that passed QA/QC should filter on Result Status.</p>
 <p>Field blank and trip blank results are reported and listed in the blank check of the QA/QC report. They do not currently cause other results to be Rejected.</p>
@@ -507,10 +509,10 @@ Table&nbsp;4.6: Summer 2025 preliminary results summary (Accepted results).
 <h2 data-number="4.9" class="anchored" data-anchor-id="preliminary-threshold-comparison"><span class="header-section-number">4.9</span> Preliminary Threshold Comparison</h2>
 <p>The table below identifies measurements that preliminarily exceed applicable water quality standards. Standards are listed in <code>reference/threshold_criteria.csv</code> with their sources:</p>
 <ul>
-<li><strong>Aquatic life chronic standards</strong> <span class="citation" data-cites="adec-aac-70 usepa-nrwqc">(<a href="../references.html#ref-adec-aac-70" role="doc-biblioref">Alaska Department of Environmental Conservation 2023b</a>; <a href="../references.html#ref-usepa-nrwqc" role="doc-biblioref">U.S. Environmental Protection Agency 2024</a>)</span>: protect aquatic organisms and salmon habitat; these are the primary regulatory standards for the Kenai River.</li>
-<li><strong>Drinking water standards</strong> <span class="citation" data-cites="adec-aac-80">(<a href="../references.html#ref-adec-aac-80" role="doc-biblioref">Alaska Department of Environmental Conservation 2023a</a>)</span>: included for context; the Kenai River is not a designated drinking water source.</li>
+<li><strong>Aquatic life chronic standards</strong> <span class="citation" data-cites="adec-aac-70 usepa-nrwqc">(<a href="#ref-adec-aac-70" role="doc-biblioref">Alaska Department of Environmental Conservation 2023b</a>; <a href="#ref-usepa-nrwqc" role="doc-biblioref">U.S. Environmental Protection Agency 2024</a>)</span>: protect aquatic organisms and salmon habitat; these are the primary regulatory standards for the Kenai River.</li>
+<li><strong>Drinking water standards</strong> <span class="citation" data-cites="adec-aac-80">(<a href="#ref-adec-aac-80" role="doc-biblioref">Alaska Department of Environmental Conservation 2023a</a>)</span>: included for context; the Kenai River is not a designated drinking water source.</li>
 </ul>
-<p>Thresholds for hardness-dependent dissolved metals are computed for each site and date from the measured total calcium and magnesium (hardness = 2.497 x calcium + 4.118 x magnesium, in mg/L as CaCO<sub>3</sub>), following the ADEC criteria formulas <span class="citation" data-cites="adec-aac-70">(<a href="../references.html#ref-adec-aac-70" role="doc-biblioref">Alaska Department of Environmental Conservation 2023b</a>)</span>. The hardness used is capped at 400 mg/L as CaCO<sub>3</sub>, as the ADEC criteria manual requires. Only Accepted results are compared. Non-detects are not counted as exceedances. Those input values are themselves preliminary and may change after QA/QC. <strong>No regulatory determination can be made from these data.</strong></p>
+<p>Thresholds for hardness-dependent dissolved metals are computed for each site and date from the measured total calcium and magnesium (hardness = 2.497 x calcium + 4.118 x magnesium, in mg/L as CaCO<sub>3</sub>), following the ADEC criteria formulas <span class="citation" data-cites="adec-aac-70">(<a href="#ref-adec-aac-70" role="doc-biblioref">Alaska Department of Environmental Conservation 2023b</a>)</span>. The hardness used is capped at 400 mg/L as CaCO<sub>3</sub>, as the ADEC criteria manual requires. Only Accepted results are compared. Non-detects are not counted as exceedances. Those input values are themselves preliminary and may change after QA/QC. <strong>No regulatory determination can be made from these data.</strong></p>
 <p>Results above a threshold, by parameter:</p>
 <ul>
 <li><strong>Iron</strong> (unfiltered): 11 of 41 evaluated results exceeded the Aquatic life chronic (ADEC 18 AAC 70; USEPA 1976) threshold.</li>
@@ -587,7 +589,7 @@ Table&nbsp;4.10: Field duplicate precision summary by site and season (QAPP v3 e
 </figure>
 </div>
 </div>
-<p>Table <a href="#tbl-dup-fails" class="quarto-xref">Table&nbsp;<span>4.11</span></a> lists the pairs that failed.</p>
+<p>Table <a href="#tbl-dup-fails" class="quarto-xref">Table&nbsp;<span class="quarto-unresolved-ref">tbl-dup-fails</span></a> lists the pairs that failed.</p>
 <p>1 failing pair(s) had one result below the LOQ (for example a detected value against a non-detect). These are rejected only when the project team records a decision, per the QA/QC report (Q19).</p>
 <div class="cell">
 <div id="tbl-dup-fails" class="cell quarto-float quarto-figure quarto-figure-center anchored">
@@ -643,7 +645,7 @@ Table&nbsp;4.11: Field duplicate pairs that failed the QAPP v3 RPD criterion. No
 
 <!-- -->
 
-<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list" style="display: none">
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
 <div id="ref-adec-aac-80" class="csl-entry" role="listitem">
 Alaska Department of Environmental Conservation. 2023a. <span>“Alaska Drinking Water Regulations: 18 <span>AAC</span> 80.”</span> Juneau, AK: Alaska Department of Environmental Conservation. <a href="https://dec.alaska.gov/eh/dw/">https://dec.alaska.gov/eh/dw/</a>.
 </div>

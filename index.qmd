@@ -100,7 +100,7 @@ if (isTRUE(cfg_ex$example_output)) {
 ```
 
 ::: {.content-visible when-format="html"}
-This document is an annual template for preparation of data that is used in the comprehensive report, [Water Quality Assessment of the Kenai River Watershed, 2000 - Present](https://kenai-watershed-forum.github.io/kenai-river-wqx/).
+This document is an annual template for preparation of data that is used in the comprehensive report, [`r pr$comprehensive_report_title`](`r pr$comprehensive_report_url`).
 
 *Downloads*
 
