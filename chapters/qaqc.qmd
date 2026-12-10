@@ -2,23 +2,6 @@
 title: "Annual QA/QC Pipeline"
 ---
 
-# Annual QA/QC Pipeline {.unnumbered}
-
-::: {.content-visible when-format="docx"}
-```{r docx-note}
-#| output: asis
-pr_cfg <- yaml::read_yaml(here::here("config.yml"))$prelim_report
-repo <- pr_cfg$github_repo
-if (is.null(repo) || is.na(repo) || !nzchar(repo)) {
-  cat("The full QA/QC pipeline is published with the project repository.\n")
-} else {
-  org <- pr_cfg$github_org
-  cat("See the project repository (https://github.com/", org, "/", repo, ") and its published book (https://",
-      tolower(org), ".github.io/", repo, "/) for the full QA/QC pipeline.\n", sep = "")
-}
-```
-:::
-
 ::: {.content-visible when-format="html"}
 ## Introduction
 
@@ -1650,19 +1633,21 @@ q39 <- export_dat |>
   mutate(detected_value = if_else(nondetect, NA_real_, result_value),
          result_unit = coalesce(result_unit, "(missing)"))
 
+# NA (not Inf plus a warning) for a group with no detected value
+stat_or_na <- function(x, f) if (all(is.na(x))) NA_real_ else f(x, na.rm = TRUE)
+
 q39 |>
   summarise(
     n            = n(),
     n_nondetect  = sum(nondetect),
     n_no_value   = sum(is.na(result_value)),
-    min          = min(detected_value, na.rm = TRUE),
-    median       = median(detected_value, na.rm = TRUE),
-    max          = max(detected_value, na.rm = TRUE),
+    min          = stat_or_na(detected_value, min),
+    median       = stat_or_na(detected_value, median),
+    max          = stat_or_na(detected_value, max),
     range_source = paste(sort(unique(range_source)), collapse = "; "),
     n_outside    = sum(outside),
     .by = c(characteristic_name, result_unit)
   ) |>
-  mutate(across(c(min, median, max), \(x) if_else(is.finite(x), x, NA_real_))) |>
   arrange(characteristic_name, result_unit)
 ```
 
@@ -1906,7 +1891,17 @@ tibble(file = basename(cdx_files),
 
 ## Part E: Close Out the Year
 
-Each project year teaches something that can improve the template (a new lab format, a WQX import rule, a QC edge case). The lessons are kept in `other/agent_context/lessons_learned/{year}_lessons_learned.md` in this year's repo. This section only checks that the file exists and has been started; it never stops the run.
+Each project year teaches something that can improve the template (a new lab format, a WQX import rule, a QC edge case). Keep one lessons file per year, in this year's repo, at `other/agent_context/lessons_learned/{year}_lessons_learned.md`. This section only checks that the file exists and has been started; it never stops the run.
+
+How to manage the file:
+
+1.  **Start it at the beginning of the year.** Copy `other/agent_context/lessons_learned/_TEMPLATE_lessons_learned.md` to `{year}_lessons_learned.md` in the same folder (same name pattern, with the actual year).
+2.  **Add an entry whenever something unexpected happens** while you run the pipeline: a workaround, a decision the template did not anticipate, a lab file format change, a WQX or CDX surprise. Add one `### L{year}-nn` entry per item (the template shows the fields). Write it when it happens, not at the end.
+3.  **Do not fix the template from this repo.** This repo is one year's copy; record the problem and the fix you used in the file, and the template maintainer applies it later.
+4.  **Finish it after the CDX upload is verified** on the Water Quality Portal: complete the year summary, reference-data changes and open questions, and remove every `{placeholder}`. The check below turns from a warning to a note when the file has entries and no placeholders.
+5.  **Commit it** with the year's other files, then send it to the template (steps at the end of this section).
+
+If you work with the assistant, it will offer to add an entry when a workaround or surprise comes up.
 
 ```{r lessons-learned-check, results='asis'}
 lessons_path <- here("other/agent_context/lessons_learned",
@@ -1938,7 +1933,7 @@ if (is.null(lessons_msg)) {
 
 When the CDX upload is verified on the Water Quality Portal and this year is complete:
 
-1. Finish `{year}_lessons_learned.md` (year summary, entries, reference-data changes, open questions) and commit it in this repo.
-2. Open the main template repo, not this one. Copy the file to `other/agent_context/lessons_learned/received/` there.
-3. Ask the assistant: "Apply `other/agent_context/lessons_learned/received/{year}_lessons_learned.md` to the template." The workflow is in `other/agent_context/lessons_learned/README.md`.
+1.  Finish `{year}_lessons_learned.md` (year summary, entries, reference-data changes, open questions) and commit it in this repo.
+2.  Open the main template repo, not this one. Copy the file to `other/agent_context/lessons_learned/received/` there.
+3.  Ask the assistant: "Apply `other/agent_context/lessons_learned/received/{year}_lessons_learned.md` to the template." The workflow is in `other/agent_context/lessons_learned/README.md`.
 :::

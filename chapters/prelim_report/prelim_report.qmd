@@ -1,5 +1,7 @@
 ---
 format:
+  html:
+    title: "Preliminary Report"
   docx:
     highlight-style: none
 bibliography:
@@ -564,3 +566,10 @@ if (length(pr$collaborators) > 0) {
   cat("\n")
 }
 ```
+
+::: {.content-visible when-format="docx"}
+## References {.unnumbered}
+
+::: {#refs}
+:::
+:::

@@ -1,0 +1,15 @@
+# Used when no --profile is given (see profile: in _quarto.yml): the full HTML book.
+book:
+  chapters:
+    - index.qmd
+    - chapters/intro.qmd
+    - chapters/references.qmd
+    - part: "Working year"
+      chapters:
+      - chapters/qaqc.qmd
+    - part: "Preliminary report"
+      chapters:
+      - chapters/prelim_report/prelim_report.qmd
+    - part: "Procedures"
+      chapters:
+      - chapters/cdx_upload.qmd

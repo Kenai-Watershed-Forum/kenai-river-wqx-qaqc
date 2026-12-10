@@ -20,39 +20,55 @@ Migration status: the pipeline is being moved from per-year QMDs (`project_year/
 
 ## New-year checklist
 
-1. Confirm the previous year is archived (see below), or that you intend to work two years side by side (not supported; archive first).
-2. Place the labs' files in `data/<year>/` (spring and summer folders, YSI workbook). Do not commit them; `data/.gitignore` already excludes them.
-3. Edit `config.yml`: `year`, `sampling` dates, and every path under `files:`. Lab file names and sheet names change between deliveries, so check each one.
-4. Create `year_files/` inputs: `{year}_data_flag_decisions.csv`, `AWQMS_KWF_Baseline_{year}.xlsx`, `trip_blank_crews_{year}.csv`. Copy from the prior year's bundle (`fetch_raw_data(prior_year, what = "all")`) and edit.
-5. Run the pipeline. Fix intake problems in the working copy of the code; do not work around them downstream.
-6. Check `reference/dat_contract.md` invariants. The pipeline stops on a units-case mismatch (`mg/L`).
-7. Render the report and review outputs in `output/`.
-8. Keep a lessons file: copy `other/agent_context/lessons_learned/_TEMPLATE_lessons_learned.md` to `other/agent_context/lessons_learned/{year}_lessons_learned.md`, add entries as problems come up, and finish it after the CDX upload is verified. The main template repo applies it to the template; see `other/agent_context/lessons_learned/README.md`.
+1.  Confirm the previous year is archived (see below), or that you intend to work two years side by side (not supported; archive first).
+2.  Place the labs' files in `data/<year>/` (spring and summer folders, YSI workbook). Do not commit them; `data/.gitignore` already excludes them.
+3.  Edit `config.yml`: `year`, `sampling` dates, and every path under `files:`. Lab file names and sheet names change between deliveries, so check each one.
+4.  Create `year_files/` inputs: `{year}_data_flag_decisions.csv`, `AWQMS_KWF_Baseline_{year}.xlsx`, `trip_blank_crews_{year}.csv`. Copy from the prior year's bundle (`fetch_raw_data(prior_year, what = "all")`) and edit.
+5.  Run the pipeline. Fix intake problems in the working copy of the code; do not work around them downstream.
+6.  Check `reference/dat_contract.md` invariants. The pipeline stops on a units-case mismatch (`mg/L`).
+7.  Render the report and review outputs in `output/report/`. The HTML book and the Word summary are built separately, from the project root:
+    - HTML book (all chapters, default profile): `quarto render --to html`
+    - Word summary for collaborators (cover, contents, preliminary report only; `--profile docx` is required): `quarto render --profile docx --to docx`
+    - Render the format you want to keep LAST: each render clears the other format's output. Add `--cache-refresh` to either command to re-run cached chunks.
+    - A bare `quarto render` builds both formats with the HTML chapter list, so its docx is the full book, not the summary.
+    - Chapter lists live in `_quarto-html.yml` and `_quarto-docx.yml`, not in `_quarto.yml`. Edit a list in the matching file.
+    - In Word, accept the prompt to update fields so the table of contents fills in.
+8.  Keep a lessons file: copy `other/agent_context/lessons_learned/_TEMPLATE_lessons_learned.md` to `other/agent_context/lessons_learned/{year}_lessons_learned.md`, add entries as problems come up, and finish it after the CDX upload is verified. The main template repo applies it to the template; see `other/agent_context/lessons_learned/README.md`.
 
 ## Archive checklist
 
 Run from the working copy that still holds the year.
 
-1. Confirm `config.yml` has `year: {year}` and that `output/` is final and committed.
-2. Build the bundle:
-   ```r
-   source("functions/archive_year.R")
-   archive_year(2025)
-   ```
-   This writes `archive_staging/raw-data-{year}.zip` (gitignored) and `data/{year}.sha256`. It deletes nothing.
-3. Upload: GitHub, Releases, Draft a new release. Tag `raw-data-{year}`, attach the zip, publish. The repo is public, so everything the labs sent is publicly downloadable.
-4. Promotion review: diff the year's edited code (`project_year/{year}.qmd` or `qaqc.qmd`, `functions/`) against the template and decide which fixes belong in the shared code. Do this before step 5 deletes the year's files. Ask the assistant to draft the diff; you decide what is copied back.
-5. Verify and clear the working year:
-   ```r
-   remove_archived_year(2025)
-   ```
-   This downloads the published asset, checks it against `data/{year}.sha256`, and only then deletes the year's raw files, `year_files/`, and `output/` (after asking for confirmation).
-6. Commit: `data/{year}.sha256`, any promoted code changes, and the removal of the year's working files.
-7. Update both repos' `AGENTS.md` and, if the year's data are now on WQP, run `functions/refresh_wqp_data.R` in the report repo.
+1.  Confirm `config.yml` has `year: {year}` and that `output/` is final and committed.
+
+2.  Build the bundle:
+
+    ``` r
+    source("functions/archive_year.R")
+    archive_year(2025)
+    ```
+
+    This writes `archive_staging/raw-data-{year}.zip` (gitignored) and `data/{year}.sha256`. It deletes nothing.
+
+3.  Upload: GitHub, Releases, Draft a new release. Tag `raw-data-{year}`, attach the zip, publish. The repo is public, so everything the labs sent is publicly downloadable.
+
+4.  Promotion review: diff the year's edited code (`project_year/{year}.qmd` or `qaqc.qmd`, `functions/`) against the template and decide which fixes belong in the shared code. Do this before step 5 deletes the year's files. Ask the assistant to draft the diff; you decide what is copied back.
+
+5.  Verify and clear the working year:
+
+    ``` r
+    remove_archived_year(2025)
+    ```
+
+    This downloads the published asset, checks it against `data/{year}.sha256`, and only then deletes the year's raw files, `year_files/`, and `output/` (after asking for confirmation).
+
+6.  Commit: `data/{year}.sha256`, any promoted code changes, and the removal of the year's working files.
+
+7.  Update both repos' `AGENTS.md` and, if the year's data are now on WQP, run `functions/refresh_wqp_data.R` in the report repo.
 
 ## Restoring an archived year
 
-```r
+``` r
 source("functions/fetch_raw_data.R")
 fetch_raw_data(2025)                 # raw lab files into data/
 fetch_raw_data(2025, what = "all")   # also config, code, outputs and report into archive_restore/2025/

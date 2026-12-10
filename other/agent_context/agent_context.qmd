@@ -117,3 +117,21 @@ before we proceed to q5, we need to do some folder organization. currently we ha
 notes1
 
 lets proceed with q5. i have placed chain of custody documents in the data/2025 folders in the appropriate locations. lets keep this question manual response only
+
+12/10/2026
+
+can config.yml be safely edited to be in a more logical sequential order? if it can be safely edited, i want the config items to appear in sequence of how they first appear in the report
+
+notes1
+
+the docx report is meant to be a standalone document that i can show to external collaborators to summarise annual preliminary field data. they do not need full explanations of the mechanics of data management (sections 1, 4, 5). propose how to address and resolve this.\
+\
+two potentially relevant issue to this proposed change:  1) the docx repeats the title "EPA CDX Upload and Data Management Procedures" twice, for section 4 (which is blank) and then for section 5 again. 2) the html render has some nonsensical chapter titles in the left side navigation bar
+
+notes 2
+
+in the docx, various issues: 1) some tables are split across multiple pages. wherever possible, i want tables to be on just one page. 2) lets have the table of contents in the docx include an additional level of subheading (eg 1.1, 1.2). 3) the references section at the end of the document should be titled as such
+
+notes3
+
+i rendered the qaqc.qmd. here are the issues: 1) under q28, i observe that "New names: • \`\` -\> \`...5\`" is printed, which is stray nonsensical text. 2) under q38, i observed that "New names: • \`\` -\> \`...5\`" is printed, which is stray nonsensical text. 3) under q39, the following text is printed: "Warning: There were 16 warnings in \`summarise()\`. The first warning was: ℹ In argument: \`min = min(detected_value, na.rm = TRUE)\`. ℹ In group 1: \`characteristic_name = "Cadmium"\`, \`result_unit = "ug/L"\`. Caused by warning in \`min()\`: ! no non-missing arguments to min; returning Inf ℹ Run \`dplyr::last_dplyr_warnings()\` to see the 15 remaining warnings." i am uncertain how to best resolve this. 4) i want a clearer description of how the user is supposed to manage the lessons_learned file for each year

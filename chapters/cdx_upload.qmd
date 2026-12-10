@@ -6,8 +6,6 @@ title: "EPA CDX Upload and Data Management Procedures"
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
 ```
 
-# EPA CDX Upload and Data Management Procedures {#cdx-upload}
-
 This chapter documents the annual step-by-step procedures for submitting Kenai River baseline water quality data to the EPA Central Data Exchange (CDX) / Water Quality Exchange (WQX), and for removing or correcting previously submitted data.
 
 > **Note:** This chapter was developed and tested during the 2021 data submission (completed March 31, 2026). Where a step has not been personally verified, it is noted.

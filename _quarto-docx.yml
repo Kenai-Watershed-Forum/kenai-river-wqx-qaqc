@@ -1,0 +1,6 @@
+# Used only with --profile docx: a standalone summary (cover, contents, preliminary report).
+# Chapter lists live in the profile files because profiles append to, not replace, base arrays.
+book:
+  chapters:
+    - index.qmd
+    - chapters/prelim_report/prelim_report.qmd

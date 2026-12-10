@@ -9,6 +9,7 @@ format:
     code-fold: true
     code-tools: true
     code-summary: "Show the code"
+    title: "Preface"
 ---
 
 ```{r fm-setup, include=FALSE}
@@ -72,7 +73,7 @@ docx_raw(
   "<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>",
   "<w:p><w:pPr><w:pStyle w:val=\"TOCHeading\"/></w:pPr><w:r><w:t>Contents</w:t></w:r></w:p>",
   paste0("<w:p><w:r><w:fldChar w:fldCharType=\"begin\" w:dirty=\"true\"/></w:r>",
-         "<w:r><w:instrText xml:space=\"preserve\"> TOC \\o \"1-1\" \\h \\z \\u </w:instrText></w:r>",
+         "<w:r><w:instrText xml:space=\"preserve\"> TOC \\o \"1-2\" \\h \\z \\u </w:instrText></w:r>",
          "<w:r><w:fldChar w:fldCharType=\"separate\"/></w:r>",
          "<w:r><w:t>Right-click here and choose Update Field to build the table of contents.</w:t></w:r>",
          "<w:r><w:fldChar w:fldCharType=\"end\"/></w:r></w:p>"),
@@ -114,14 +115,20 @@ All project files and source code are hosted in a public GitHub repository, whic
 <br>
 :::
 
-:::: {.content-visible when-format="docx"}
-::: {.content-visible when-format="html"}
-This document is an annual template for preparation of data that is used in the comprehensive report, [Water Quality Assessment of the Kenai River Watershed, 2000 - Present](https://kenai-watershed-forum.github.io/kenai-river-wqx/). When completed, it will be an update to historical reports summarising available data to date for this project [@mccard2007; @guerronorejuela2016].
-:::
-
-This template report is best accessed as an online interactive document at https://kenai-watershed-forum.github.io/kenai-river-wqx-report, where it can also be downloaded as an Microsoft Word document.
-
-All project files and source code are hosted in a public GitHub repository, also accessible at the above URL.
-::::
+```{r docx-note}
+#| output: asis
+#| eval: !expr fm_docx
+repo <- pr$github_repo
+org <- pr$github_org
+if (!is.null(repo) && !is.na(repo) && nzchar(repo)) {
+  cat("This document is a summary of the preliminary field data for the ", fm_cfg$year, " sampling year. ",
+      "It omits the detailed documentation of data management, the full QA/QC checklist and the EPA ",
+      "upload procedures. The complete, detailed report is published with the project repository: ",
+      "https://github.com/", org, "/", repo, " (published book: https://", tolower(org), ".github.io/", repo, "/).\n", sep = "")
+} else {
+  cat("This document is a summary of the preliminary field data. The complete, detailed report, ",
+      "including the full QA/QC checklist and data management procedures, is published with the project repository.\n")
+}
+```
 
 \newpage

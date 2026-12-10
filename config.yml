@@ -1,46 +1,6 @@
 # Year configuration. Edit once per repo copy (one data year per repo).
+
 year: 2025
-
-sampling:
-  spring_date: "2025-04-30"
-  summer_date: "2025-07-23"
-
-# Completeness goals: QAPP v3 (A 85%, B 60%); ADEC 2026 guidance range 80-90%
-completeness:
-  goal_a: 0.85
-  goal_b: 0.60
-  adec_min: 0.80
-  adec_max: 0.90
-
-# CDX project submission. qapp_filename is the PDF attached to the project in CDX
-# (written to project.csv as ProjectAttachmentFileName); update it when a new QAPP version is approved.
-cdx:
-  # WQX organization ID; WQX Web prepends "<organization_id>-" to uploaded location and activity IDs (shown in Q31)
-  organization_id: "KENAI_WQX"
-  # Time zone the WQX Web import configuration applies to Activity Start and Analysis Start Time
-  # Zone (a constant in the saved .cfg). Q32 checks every date is in this zone.
-  import_config_time_zone: "AKDT"
-  # Project metadata submitted to CDX (shown in Q30; confirm against WQX Web each year)
-  project_id: 10000007
-  project_name: "Agency Baseline"
-  qapp_approved: "Yes"
-  qapp_approval_agency: "EPA"
-  project_description_url: "https://www.kenaiwatershed.org/kenai-river-baseline-water-quality-monitoring/"
-  qapp_filename: "KenaiWatershedForum_QAPP_v3_2023_with_Addendum_April_2024.pdf"
-  # Other documents attached to the project in CDX (listed in Q29 for you to confirm)
-  supporting_documents: []
-
-# Table display in qaqc.qmd (functions/show_table.R). Every table is also saved as a CSV in
-# output/qaqc/tables/. HTML shows full tables; in docx, tables larger than these limits are replaced
-# by a note pointing to the HTML report and the CSV. The CSV path becomes a GitHub link:
-# github_org + the repo name (read from the git "origin" remote, else the project folder name).
-# github_url (optional, "https://github.com/<org>/<repo>") overrides this. Links resolve only
-# once output/qaqc/tables/ is committed and pushed. Leave both blank for plain paths.
-report:
-  docx_max_rows: 40
-  docx_max_cols: 10
-  github_org: "https://github.com/Kenai-Watershed-Forum"
-  github_url: ""
 
 # TRUE in the template repository's example output: shows a callout that the output uses demonstration data.
 # Set to FALSE for a real year.
@@ -65,7 +25,7 @@ prelim_report:
   map_watershed: "reference/images/kenai_watershed_map.jpg"
   map_sites: "reference/images/kenai_river_map_bw.png"
   # Optional; leave blank to omit
-  ai_disclosure: "This document was drafted with assistance from Posit Assistant, an AI tool developed by Posit PBC. Posit Assistant was used to help write data processing code, interpret preliminary results, and draft text. All analytical decisions, data quality judgments, and factual content were reviewed and approved by KWF staff."
+  ai_disclosure: "This document was drafted with assistance from Posit Assistant, an AI tool developed by Posit PBC. Posit Assistant was used to help draft data processing code and web deployment. All analytical decisions, data quality judgments, and factual content were developed by the author."
   # Appendix: Project Collaborators; leave collaborators empty to omit the appendix
   collaborators_note: "This project is also supported by a Memorandum of Understanding among participating organizations. For the current partner list and MOU, see kenaiwatershed.org/kenai-river-baseline-water-quality-monitoring."
   collaborators:
@@ -91,15 +51,56 @@ prelim_report:
     - {label: "Project website", url: "https://www.kenaiwatershed.org/kenai-river-baseline-water-quality-monitoring/"}
     - {label: "Full report (in progress)", url: "https://kenai-watershed-forum.github.io/kenai-river-wqx/"}
 
-# Preliminary threshold comparison (prelim_report.qmd; criteria in reference/threshold_criteria.csv).
-# ADEC Criteria Manual: the hardness used in hardness-dependent equations may not exceed 400 mg/L
-# as CaCO3 (below 25 mg/L the actual hardness is used).
-thresholds:
-  hardness_max_mg_l: 400
+sampling:
+  spring_date: "2025-04-30"
+  summer_date: "2025-07-23"
 
-# Date reference/baseline_sites.csv was last compared with the WQP station list (shown in Q28)
-sites:
-  verified_date: "2026-11-25"
+# WQX values written to every upload row; must be names in the WQX domain lists (checked in Q33, Q36)
+wqx:
+  activity_media_name: "Water"
+  activity_media_subdivision_name: "Surface Water"
+  # Must match the WQX Thermal Preservative list exactly (checked in Q34)
+  thermal_preservative: "Cold Packs (4 deg C)"
+  # All samples are grab samples taken just below the surface, about 15 cm (6 in). Relative depth
+  # must match the WQX Relative Depth list; the unit must be in wqx_uom_codes.csv (checked in Q37)
+  activity_depth_measure: 15
+  activity_depth_unit: "cm"
+  activity_relative_depth_name: "Surface"
+  # Detection limit type names written to every lab row; must be in the WQX Detection/Quantitation
+  # Limit Type list (checked in Q41). "Limit of Quantitation" is not a WQX name; the 2021 upload used
+  # "Practical Quantitation Limit" for the SGS LOQ.
+  loq_limit_type: "Practical Quantitation Limit"
+  mdl_limit_type: "Method Detection Level"
+  # Date reference/wqx_domains/*.CSV were downloaded from https://cdx.epa.gov/wqx/download/DomainValues/
+  domain_download_date: "2026-11-25"
+
+qc:
+  # A failing lab blank rejects detected sample results below blank_multiple x the blank result
+  # (same batch, analyte and method). The QAPP does not set a multiple; this is a project convention.
+  blank_multiple: 5
+  # Q3: QAPP B.5 asks for field duplicates on at least this fraction of samples (site-events) per
+  # sampling event. Informational; a shortfall is explained in Q3, never stops the run.
+  duplicate_min_fraction: 0.10
+  # Q40 stops when the detected values of one Characteristic and sampling event have a gap this
+  # wide (log10 units, so 2 = a 100-fold jump between neighbours), a sign of mixed units.
+  # A project convention; genuine gaps are acknowledged in year_files/unit_scale_reviewed.csv.
+  unit_scale_gap_decades: 2
+  # Labs whose reporting limits the project enters itself (config.yml tss:, fecal coliform code in
+  # ingest_fc.R) rather than receiving them in the lab's file. Q41 attributes limit problems on
+  # these labs' rows to the project instead of the lab.
+  project_entered_limit_labs: ["SWWTP"]
+
+# Table display in qaqc.qmd (functions/show_table.R). Every table is also saved as a CSV in
+# output/qaqc/tables/. HTML shows full tables; in docx, tables larger than these limits are replaced
+# by a note pointing to the HTML report and the CSV. The CSV path becomes a GitHub link:
+# github_org + the repo name (read from the git "origin" remote, else the project folder name).
+# github_url (optional, "https://github.com/<org>/<repo>") overrides this. Links resolve only
+# once output/qaqc/tables/ is committed and pushed. Leave both blank for plain paths.
+report:
+  docx_max_rows: 40
+  docx_max_cols: 10
+  github_org: "https://github.com/Kenai-Watershed-Forum"
+  github_url: ""
 
 # All paths are relative to data/<year>/ (raw lab files for the working year)
 files:
@@ -126,22 +127,6 @@ sgs:
     "RM1.5&6.5 trip blank": [10000002, 10000005]   # Kenai City Dock, Cunningham Park
     "RM40&43 trip blank":   [10000027, 10000028]   # Bing's Landing, Upstream of Dow Island
 
-qc:
-  # A failing lab blank rejects detected sample results below blank_multiple x the blank result
-  # (same batch, analyte and method). The QAPP does not set a multiple; this is a project convention.
-  blank_multiple: 5
-  # Q3: QAPP B.5 asks for field duplicates on at least this fraction of samples (site-events) per
-  # sampling event. Informational; a shortfall is explained in Q3, never stops the run.
-  duplicate_min_fraction: 0.10
-  # Q40 stops when the detected values of one Characteristic and sampling event have a gap this
-  # wide (log10 units, so 2 = a 100-fold jump between neighbours), a sign of mixed units.
-  # A project convention; genuine gaps are acknowledged in year_files/unit_scale_reviewed.csv.
-  unit_scale_gap_decades: 2
-  # Labs whose reporting limits the project enters itself (config.yml tss:, fecal coliform code in
-  # ingest_fc.R) rather than receiving them in the lab's file. Q41 attributes limit problems on
-  # these labs' rows to the project instead of the lab.
-  project_entered_limit_labs: ["SWWTP"]
-
 tss:
   # Reporting limits for SM21-2540-+D (QAPP v3 Table 5). Check against the SWWTP lab report each year.
   # dl is the SGS-style detection limit (QAPP DL); lod is the cutoff for a "U" result (kept equal to dl).
@@ -157,21 +142,37 @@ ysi:
   ph_max: 14
   do_max: 20   # mg/L
 
-# WQX values written to every upload row; must be names in the WQX domain lists (checked in Q33, Q36)
-wqx:
-  activity_media_name: "Water"
-  activity_media_subdivision_name: "Surface Water"
-  # Must match the WQX Thermal Preservative list exactly (checked in Q34)
-  thermal_preservative: "Cold Packs (4 deg C)"
-  # All samples are grab samples taken just below the surface, about 15 cm (6 in). Relative depth
-  # must match the WQX Relative Depth list; the unit must be in wqx_uom_codes.csv (checked in Q37)
-  activity_depth_measure: 15
-  activity_depth_unit: "cm"
-  activity_relative_depth_name: "Surface"
-  # Detection limit type names written to every lab row; must be in the WQX Detection/Quantitation
-  # Limit Type list (checked in Q41). "Limit of Quantitation" is not a WQX name; the 2021 upload used
-  # "Practical Quantitation Limit" for the SGS LOQ.
-  loq_limit_type: "Practical Quantitation Limit"
-  mdl_limit_type: "Method Detection Level"
-  # Date reference/wqx_domains/*.CSV were downloaded from https://cdx.epa.gov/wqx/download/DomainValues/
-  domain_download_date: "2026-11-25"
+# Completeness goals: QAPP v3 (A 85%, B 60%); ADEC 2026 guidance range 80-90%
+completeness:
+  goal_a: 0.85
+  goal_b: 0.60
+  adec_min: 0.80
+  adec_max: 0.90
+
+# Date reference/baseline_sites.csv was last compared with the WQP station list (shown in Q28)
+sites:
+  verified_date: "2026-11-25"
+
+# CDX project submission. qapp_filename is the PDF attached to the project in CDX
+# (written to project.csv as ProjectAttachmentFileName); update it when a new QAPP version is approved.
+cdx:
+  # WQX organization ID; WQX Web prepends "<organization_id>-" to uploaded location and activity IDs (shown in Q31)
+  organization_id: "KENAI_WQX"
+  # Time zone the WQX Web import configuration applies to Activity Start and Analysis Start Time
+  # Zone (a constant in the saved .cfg). Q32 checks every date is in this zone.
+  import_config_time_zone: "AKDT"
+  # Project metadata submitted to CDX (shown in Q30; confirm against WQX Web each year)
+  project_id: 10000007
+  project_name: "Agency Baseline"
+  qapp_approved: "Yes"
+  qapp_approval_agency: "EPA"
+  project_description_url: "https://www.kenaiwatershed.org/kenai-river-baseline-water-quality-monitoring/"
+  qapp_filename: "KenaiWatershedForum_QAPP_v3_2023_with_Addendum_April_2024.pdf"
+  # Other documents attached to the project in CDX (listed in Q29 for you to confirm)
+  supporting_documents: []
+
+# Preliminary threshold comparison (prelim_report.qmd; criteria in reference/threshold_criteria.csv).
+# ADEC Criteria Manual: the hardness used in hardness-dependent equations may not exceed 400 mg/L
+# as CaCO3 (below 25 mg/L the actual hardness is used).
+thresholds:
+  hardness_max_mg_l: 400

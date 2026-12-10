@@ -1,8 +1,18 @@
+# HOW TO RENDER (from the project root; render the format you want to keep LAST, each render clears the other):
+#   HTML book (all chapters):      quarto render --to html
+#   Word summary (prelim report):  quarto render --profile docx --to docx
+# A bare "quarto render" builds both formats with the HTML chapter list, so its docx is NOT the summary.
+# Chapter lists live in _quarto-html.yml and _quarto-docx.yml (profiles append to base arrays, so
+# they cannot be overridden from here). Add --cache-refresh to re-run cached chunks.
+profile:
+  default: html
+
 project:
   type: book
   output-dir: output/report
   # Puts the year in the book title (this file) and the prelim chapter page title (_metadata.yml), from config.yml
   pre-render: Rscript chapters/prelim_report/set_metadata.R
+  post-render: Rscript reference/docx_postprocess.R
   resources:
     - reference/lab_docs/*
 
@@ -11,19 +21,6 @@ book:
   author: "Benjamin Meyer, Kenai Watershed Forum"
   date: today
   page-navigation: true
-  chapters:
-    - index.qmd
-    - chapters/intro.qmd
-    - chapters/references.qmd
-    - part: "Working year"
-      chapters:
-      - chapters/qaqc.qmd
-    - part: "Preliminary report"
-      chapters:
-      - chapters/prelim_report/prelim_report.qmd
-    - part: "Procedures"
-      chapters:
-      - chapters/cdx_upload.qmd
   repo-url: https://github.com/Kenai-Watershed-Forum/kenai-river-wqx-qaqc
   search:
     location: sidebar
