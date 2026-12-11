@@ -126,7 +126,7 @@ notes1
 
 the docx report is meant to be a standalone document that i can show to external collaborators to summarise annual preliminary field data. they do not need full explanations of the mechanics of data management (sections 1, 4, 5). propose how to address and resolve this.\
 \
-two potentially relevant issue to this proposed change:  1) the docx repeats the title "EPA CDX Upload and Data Management Procedures" twice, for section 4 (which is blank) and then for section 5 again. 2) the html render has some nonsensical chapter titles in the left side navigation bar
+two potentially relevant issue to this proposed change: 1) the docx repeats the title "EPA CDX Upload and Data Management Procedures" twice, for section 4 (which is blank) and then for section 5 again. 2) the html render has some nonsensical chapter titles in the left side navigation bar
 
 notes 2
 

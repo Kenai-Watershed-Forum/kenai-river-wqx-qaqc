@@ -1,5 +1,8 @@
 # Used only with --profile docx: a standalone summary (cover, contents, preliminary report).
 # Chapter lists live in the profile files because profiles append to, not replace, base arrays.
+# The docx has its own output folder so rendering it does not clear the HTML book (and vice versa).
+project:
+  output-dir: output/report_docx
 book:
   chapters:
     - index.qmd

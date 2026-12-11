@@ -23,6 +23,17 @@ test_that("a complete config passes", {
   expect_true(check_config(x$config, x$dir))
 })
 
+test_that("template leftovers warn but do not stop the run", {
+  x <- make_fixture()
+  x$config$example_output <- TRUE
+  expect_warning(expect_true(check_config(x$config, x$dir)), "example_output is TRUE")
+  x$config$example_output <- FALSE
+  x$config$prelim_report <- list(github_repo = "kenai-river-wqx-qaqc")
+  expect_warning(check_config(x$config, x$dir), "still the template repository")
+  x$config$prelim_report$github_repo <- "kenai-river-wqx-2030"
+  expect_no_warning(check_config(x$config, x$dir))
+})
+
 test_that("blank year, dates and paths are all reported at once", {
   x <- make_fixture()
   x$config$year <- NULL

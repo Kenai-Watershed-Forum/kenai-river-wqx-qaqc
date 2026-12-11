@@ -23,12 +23,28 @@ build_planned_samples_template <- function(
     groups_path = here::here("reference/analyte_groups.csv"),
     sites_path  = here::here("reference/baseline_sites.csv"),
     out_path    = here::here("year_files/planned_samples.xlsx"),
+    config_path = here::here("config.yml"),
     overwrite   = FALSE) {
 
   if (file.exists(out_path) && !overwrite) {
     stop("build_planned_samples_template: ", basename(out_path), " exists; it may hold a ",
          "year's answers. Use overwrite = TRUE to replace it.", call. = FALSE)
   }
+
+  # Trip blank coolers travel with the hydrocarbon crews and rarely change, so they come from
+  # config.yml sgs$trip_blank_sites (one cooler per entry). River miles are looked up in
+  # baseline_sites.csv. With no entries, the template has two blank trip blank rows.
+  sites_ref <- utils::read.csv(sites_path, check.names = FALSE, stringsAsFactors = FALSE)
+  rm_of <- stats::setNames(as.numeric(sites_ref$river_mile),
+                           sub("^KENAI_WQX-", "", sites_ref$MonitoringLocationIdentifier))
+  cfg_tb <- if (file.exists(config_path)) yaml::read_yaml(config_path)$sgs$trip_blank_sites else NULL
+  cooler_rm <- lapply(cfg_tb, function(ids) {
+    ids <- as.character(unlist(ids))
+    miss <- setdiff(ids, names(rm_of))
+    if (length(miss)) stop("config.yml sgs$trip_blank_sites has IDs not in baseline_sites.csv: ",
+                           paste(miss, collapse = ", "), call. = FALSE)
+    paste(as.character(sort(unname(rm_of[ids]))), collapse = ";")
+  }) |> unlist(use.names = FALSE)
 
   groups <- tibble::tribble(
     ~analyte_group,          ~analyte,                  ~sample_fraction, ~measured_by,
@@ -93,8 +109,8 @@ build_planned_samples_template <- function(
   btex <- is_grp("Hydrocarbons (BTEX)")
   rules$spring[btex]    <- "N"
   rules$site_rule[btex] <- "list"
-  rules$add_rm[btex]    <- "1.5;6.5;40;43"
-  rules$notes[btex]     <- "Summer only; sites per the QAPP v3 field manual."
+  rules$add_rm[btex]    <- if (length(cooler_rm)) paste(cooler_rm, collapse = ";") else "1.5;6.5;40;43"
+  rules$notes[btex]     <- "Summer only; sites per the QAPP v3 field manual (from config.yml sgs$trip_blank_sites when set)."
 
   rules <- rules |>
     dplyr::select(analyte_group, analyte, sample_fraction, spring, summer, site_rule,
@@ -113,6 +129,13 @@ build_planned_samples_template <- function(
     "summer", "Trip Blank",       NA,          "Hydrocarbons (BTEX)",             NA,       "One per cooler. Enter the river miles the cooler covers, separated by semicolons.",
     "summer", "Trip Blank",       NA,          "Hydrocarbons (BTEX)",             NA,       "One per cooler. Add or delete rows to match the number of coolers."
   )
+  if (length(cooler_rm)) {
+    qc <- dplyr::filter(qc, sample_type != "Trip Blank") |>
+      dplyr::bind_rows(tibble::tibble(
+        season = "summer", sample_type = "Trip Blank", river_mile = cooler_rm,
+        analyte_group = "Hydrocarbons (BTEX)", confirm = NA_character_,
+        notes = "Pre-filled from config.yml sgs$trip_blank_sites (one row per cooler). Change only if the crews differed this year."))
+  }
 
   sites <- utils::read.csv(sites_path, check.names = FALSE, stringsAsFactors = FALSE)
   site_list <- tibble::tibble(

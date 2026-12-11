@@ -23,13 +23,13 @@ Migration status: the pipeline is being moved from per-year QMDs (`project_year/
 1.  Confirm the previous year is archived (see below), or that you intend to work two years side by side (not supported; archive first).
 2.  Place the labs' files in `data/<year>/` (spring and summer folders, YSI workbook). Do not commit them; `data/.gitignore` already excludes them.
 3.  Edit `config.yml`: `year`, `sampling` dates, and every path under `files:`. Lab file names and sheet names change between deliveries, so check each one.
-4.  Create `year_files/` inputs: `{year}_data_flag_decisions.csv`, `AWQMS_KWF_Baseline_{year}.xlsx`, `trip_blank_crews_{year}.csv`. Copy from the prior year's bundle (`fetch_raw_data(prior_year, what = "all")`) and edit.
+4.  Create `year_files/` inputs: `{year}_data_flag_decisions.csv` (only needed when the QA/QC questions ask for decisions) and `planned_samples.xlsx` (trip blank coolers and their river miles go on its `qc_samples` sheet). The WQX column template is year-independent and lives in `reference/wqx_templates/wqx_column_template.xlsx`.
 5.  Run the pipeline. Fix intake problems in the working copy of the code; do not work around them downstream.
 6.  Check `reference/dat_contract.md` invariants. The pipeline stops on a units-case mismatch (`mg/L`).
-7.  Render the report and review outputs in `output/report/`. The HTML book and the Word summary are built separately, from the project root:
+7.  Render the report and review outputs in `output/report/` (HTML) and `output/report_docx/` (Word). The HTML book and the Word summary are built separately, from the project root:
     - HTML book (all chapters, default profile): `quarto render --to html`
     - Word summary for collaborators (cover, contents, preliminary report only; `--profile docx` is required): `quarto render --profile docx --to docx`
-    - Render the format you want to keep LAST: each render clears the other format's output. Add `--cache-refresh` to either command to re-run cached chunks.
+    - The two formats write to separate folders, so rendering one does not clear the other. Add `--cache-refresh` to either command to re-run cached chunks.
     - A bare `quarto render` builds both formats with the HTML chapter list, so its docx is the full book, not the summary.
     - Chapter lists live in `_quarto-html.yml` and `_quarto-docx.yml`, not in `_quarto.yml`. Edit a list in the matching file.
     - In Word, accept the prompt to update fields so the table of contents fills in.

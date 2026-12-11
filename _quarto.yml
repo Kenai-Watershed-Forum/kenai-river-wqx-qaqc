@@ -1,6 +1,6 @@
-# HOW TO RENDER (from the project root; render the format you want to keep LAST, each render clears the other):
-#   HTML book (all chapters):      quarto render --to html
-#   Word summary (prelim report):  quarto render --profile docx --to docx
+# HOW TO RENDER (from the project root; the two formats use separate output folders, so neither clears the other):
+#   HTML book (all chapters):      quarto render --to html                      -> output/report/
+#   Word summary (prelim report):  quarto render --profile docx --to docx       -> output/report_docx/
 # A bare "quarto render" builds both formats with the HTML chapter list, so its docx is NOT the summary.
 # Chapter lists live in _quarto-html.yml and _quarto-docx.yml (profiles append to base arrays, so
 # they cannot be overridden from here). Add --cache-refresh to re-run cached chunks.

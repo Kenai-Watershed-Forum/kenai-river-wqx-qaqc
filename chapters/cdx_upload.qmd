@@ -4,7 +4,7 @@ title: "EPA CDX Upload and Data Management Procedures"
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
-cdx_cfg <- yaml::read_yaml("config.yml")$cdx
+cdx_cfg <- yaml::read_yaml(here::here("config.yml"))$cdx
 ```
 
 This chapter documents the annual step-by-step procedures for submitting Kenai River baseline water quality data to the EPA Central Data Exchange (CDX) / Water Quality Exchange (WQX), and for removing or correcting previously submitted data.

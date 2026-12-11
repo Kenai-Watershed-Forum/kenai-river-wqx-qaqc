@@ -15,7 +15,12 @@
 #      path to a file that exists under data_dir, and a non-blank sheet where a sheet is used
 #   4. tss run_date parses as a date and run_time is non-blank (both required by ingest_tss)
 #
+#   Warnings (not errors): example_output is TRUE; prelim_report$github_repo is still the
+#   template repository's name.
+#
 # Returns TRUE invisibly when all checks pass.
+
+template_repo_name <- "kenai-river-wqx-qaqc"
 
 check_config <- function(config, data_dir = here::here("data", config$year)) {
   problems <- character()
@@ -66,6 +71,16 @@ check_config <- function(config, data_dir = here::here("data", config$year)) {
 
   if (length(problems)) {
     stop("config.yml is not ready:\n  - ", paste(problems, collapse = "\n  - "), call. = FALSE)
+  }
+
+  # Template leftovers: warn only, the run can continue
+  if (isTRUE(config$example_output)) {
+    warning("config.yml: example_output is TRUE, so the report shows the demonstration-data notice. ",
+            "Set it to FALSE for a real year.", call. = FALSE)
+  }
+  if (identical(trimws(as.character(config$prelim_report$github_repo)), template_repo_name)) {
+    warning("config.yml: prelim_report$github_repo is still the template repository (", template_repo_name,
+            "). Set it to this year's repository name.", call. = FALSE)
   }
   invisible(TRUE)
 }

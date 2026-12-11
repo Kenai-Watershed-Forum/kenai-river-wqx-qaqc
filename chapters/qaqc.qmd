@@ -34,7 +34,7 @@ spring_sample_date <- sprintf("%d/%d/%d", month(spring_d), day(spring_d), year(s
 cfg <- list(
   year                  = year,
   templates_dir         = here("reference/wqx_templates"),
-  wqx_template_file     = here("year_files", paste0("AWQMS_KWF_Baseline_", year, ".xlsx")),
+  wqx_template_file     = here("reference/wqx_templates/wqx_column_template.xlsx"),
   wqx_intermediate_path = here("output/intermediate", paste0(year, "_kwf_baseline_results_wqx.csv")),
   flagged_export_path   = here("output/intermediate", paste0(year, "_export_data_flagged.csv")),
   flag_decisions_path   = here("year_files", paste0(year, "_data_flag_decisions.csv")),
@@ -543,13 +543,22 @@ dt_pairs |>
 The table above lists every pair with dissolved above total; it is empty when there are none.
 
 ```{r q18-decisions}
+# A missing decisions file means no decisions yet (the pipeline stops later if any are needed)
+q18_decisions <- if (file.exists(cfg$flag_decisions_path)) {
+  read.csv(cfg$flag_decisions_path, colClasses = "character") |>
+    mutate(activity_start_date = mdy(activity_start_date)) |>
+    select(monitoring_location_id, activity_start_date, characteristic_name,
+           result_sample_fraction, decision = flag, notes)
+} else {
+  tibble(monitoring_location_id = character(), activity_start_date = as.Date(character()),
+         characteristic_name = character(), result_sample_fraction = character(),
+         decision = character(), notes = character())
+}
+
 dt_pairs |>
   filter(dt_status == "Dissolved > total (exceeds tolerance)") |>
   left_join(
-    read.csv(cfg$flag_decisions_path, colClasses = "character") |>
-      mutate(activity_start_date = mdy(activity_start_date)) |>
-      select(monitoring_location_id, activity_start_date, characteristic_name,
-             result_sample_fraction, decision = flag, notes),
+    q18_decisions,
     by = c("monitoring_location_id", "activity_start_date", "characteristic_name")
   ) |>
   select(monitoring_location_id, activity_start_date, characteristic_name,
@@ -597,7 +606,7 @@ rpd_pairs |>
 
 The table above lists every pair that fails under either rule, or on which the two rules disagree. `needs_decision` is TRUE for pairs that wait on a decision.
 
-DECISION PENDING: dissolved lead at 10000015 on 7/23/2025 (original 7.36 ug/L, replicate not detected, LOQ 2, DL 0.5) fails both rules with one result below the LOQ. A Y or N row is needed in `year_files/2025_data_flag_decisions.csv` before the pipeline can reach the export.
+DECISION PENDING: any pair with `needs_decision` TRUE (a failure under both rules with one result below the LOQ) needs a Y or N row in the year's flag decisions file (`year_files/{year}_data_flag_decisions.csv`) before the pipeline can reach the export.
 
 MANUAL: discussion of the RPD results and any decisions made (not yet written for this year).
 

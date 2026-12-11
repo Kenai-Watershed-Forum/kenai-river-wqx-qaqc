@@ -1,7 +1,7 @@
 # Post-render step (run from the project root by _quarto.yml). Docx only.
 # Quarto wraps every captioned table in a one-row outer table, and Word may split that row across
 # pages. Marking the wrapper row cantSplit keeps each captioned table on one page when it fits.
-files <- list.files("output/report", pattern = "[.]docx$", full.names = TRUE)
+files <- list.files(c("output/report", "output/report_docx"), pattern = "[.]docx$", full.names = TRUE)
 files <- files[!grepl("^~[$]", basename(files))]
 for (f in files) {
   tmp <- tempfile(); dir.create(tmp)
