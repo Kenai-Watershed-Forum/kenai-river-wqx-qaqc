@@ -4,9 +4,9 @@ Core memory loads every session; keep it near 9 KB. Details live in `other/agent
 
 ## Next steps (updated 2026-12-11)
 
-Phases A-C done (`chapters/qaqc.qmd` Q1-Q42 rendered clean 2026-12-10); D (`chapters/prelim_report/prelim_report.qmd`) in review; E (blank the template) is NEXT. Render from `executeCode` via `system2("quarto", ...)`: `--to html` (to `output/report/`) and `--profile docx --to docx` (to `output/report_docx/`, separate so neither clears the other; not yet render-tested; decide whether `output/report_docx/` is git-ignored). Render details: `topics/pending_tasks.md`, README step 7.
+Phases A-C done (`chapters/qaqc.qmd` Q1-Q42); D (`chapters/prelim_report/prelim_report.qmd`) in review; E (blank the template) is NEXT. Render from `executeCode` via `system2("quarto", ...)`: `--to html` (to `output/report/`) then `--profile docx --to docx` (to `output/report_docx/`; HTML first, because `docx_postprocess.R` copies the docx into `output/report/` for the sidebar Word icon and an HTML render clears that folder). Render details: `topics/pending_tasks.md`, README step 7.
 
-Uncommitted 2026-12-11 year-agnostic audit (list in `topics/pending_tasks.md`; not yet re-rendered). NEXT: re-render HTML and docx, commit (leave regenerated `output/` CSVs out; `git add` `reference/wqx_templates/wqx_column_template.xlsx`), then Phase E design starting with the blank `config.yml`. User decisions: keep the 2025 fieldwork photo and caption; Phase E blanks `year_files/` (see checklist). CDX outputs are STALE: do not upload. Optional first: trim `topics/pending_tasks.md` (13 KB) by moving finished history (2026-12-05 render session, docx front matter, Phase D notes) to `pending_tasks_done.md`. Read `topics/pending_tasks.md` first. Where we interpolate from the QAPP, say so in the report text and add a row to `topics/qapp_revision_notes.md`.
+Done 2026-12-11, UNCOMMITTED and not yet re-rendered clean: Word icon in the HTML sidebar (`book: sidebar: tools:` in `_quarto.yml`, href rewritten by `set_metadata.R`); book title is "... QA/QC Example Template" while `config.yml` `example_output: true`, the year when false; `data/wqx_downloads/` gitignored; CDX step no longer needs WQP downloads (`project.csv` from `config.yml` `cdx:`, `station.csv` from committed `reference/wqx_station_snapshot.csv`, test `tests/test_station_snapshot.R`); `generate_cdx_export.R` is sourced in its own environment in `qaqc.qmd` so `export_dat` keeps `dat_row` (fixed a render error, not yet re-run); intro trimmed (ID rule and CDX sentence live in `cdx_upload.qmd`); Setup section text added. NEXT: re-render HTML then docx and fix any error in the export step, check the regenerated `output/cdx/` files (they replace the old STALE ones), commit (leave regenerated `output/` out; add `reference/wqx_station_snapshot.csv`, `tests/test_station_snapshot.R`, `reference/wqx_templates/wqx_column_template.xlsx`), then Phase E design starting with the blank `config.yml`. Phase E also: delete the stray `output/report_docx/*2025.docx`, decide whether `output/report_docx/` is git-ignored, the dangling comment above `register_table_printing()` in the qaqc setup chunk. Read `topics/pending_tasks.md` first. Where we interpolate from the QAPP, say so in the report text and add a row to `topics/qapp_revision_notes.md`.
 
 ## Repo Relationship and Purpose
 
@@ -19,10 +19,10 @@ Flow: this repo submits to EPA WQX via CDX, EPA publishes to WQP, the report rep
 
 ## Working Model
 
-**This repo is being built into a blank, robust template that works for any year.** For each year the user copies the template into a **new GitHub repo** and puts only that year's raw lab files in `data/<year>/`. 2025 is the test fixture.
+**This repo is being built into a blank, robust template that works for any year.** For each year the user copies the template into a **new GitHub repo** and puts only that year's raw lab files in `data/<year>/`, which stay TRACKED in git (user decision: never add `data/*` to `.gitignore`; only `data/wqx_downloads/`, an optional WQP cache, is ignored). 2025 is the test fixture.
 
 - Function code contains nothing year-specific. Year-specific values live only in `config.yml`, `year_files/` and reference tables.
-- At the end (Phase E), 2025 data and outputs are removed, the repo becomes a GitHub template, and a trimmed example folder stays. Legacy `project_year/`, `output/legacy_project_year/` and the other years under `data/` are removed; `README.md` is rewritten as a copy-the-template checklist.
+- At the end (Phase E), 2025 data and outputs are removed, the repo becomes a GitHub template, and a trimmed example folder stays. Legacy `project_year/`, `output/legacy_project_year/`, `data/legacy/` and the other years under `data/` are removed or archived; `README.md` is rewritten as a copy-the-template checklist.
 - Phases: A contract/layout (largely done), B ingest (done), C `qaqc.qmd` (in progress), D `chapters/prelim_report/prelim_report.qmd` (draft written; reads only `output/qaqc/assessed_results.csv`, `config.yml`, reference data), E blank the template. Detail in `topics/pending_tasks.md`.
 
 ## ID rule
@@ -36,7 +36,7 @@ kenai-river-wqx-qaqc/
 ├── config.yml        # Year settings (dates, lab files, FC/TSS run/receipt, qc, wqx, cdx, completeness)
 ├── data/             # Raw lab files: data/<year>/ (2025 fixture plus 2014-2024), wqx_downloads/, legacy/
 ├── functions/        # ingest_*.R, format_wqx.R, apply_qaqc_flags.R, generate_cdx_export.R, check_*.R (incl. check_methods, check_sampling_plan, check_blanks), planned_samples.R, plausible_ranges.R, pdf_extract/
-├── reference/        # dat_contract.md, wqx_templates/ (incl. wqx_column_template.xlsx), wqx_domains/, baseline_sites.csv, plausible_ranges.csv, qapp_methods.csv, master_reg_limits.xlsx
+├── reference/        # dat_contract.md, wqx_templates/ (incl. wqx_column_template.xlsx), wqx_domains/, baseline_sites.csv, wqx_station_snapshot.csv (committed WQX station list used for `station.csv`), plausible_ranges.csv, qapp_methods.csv, master_reg_limits.xlsx
 ├── year_files/       # Working-year inputs: flag decisions, planned_samples.xlsx, sampled_locations.csv
 ├── output/           # Working-year outputs: cdx/ (upload files), qaqc/ (assessed_results, lab_qc_assessed, q28 table), intermediate/, report/ (HTML book), report_docx/ (Word summary)
 ├── index.qmd         # Book home page (kept at the root: Quarto books need it there)

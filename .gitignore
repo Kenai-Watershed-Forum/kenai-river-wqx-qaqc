@@ -9,6 +9,9 @@
 archive_restore/
 archive_staging/
 
+# Large WQP download cache (about 545 MB); raw lab files in data/<year>/ stay tracked
+data/wqx_downloads/
+
 # Render caches and purl scratch
 *_cache/
 *_files/

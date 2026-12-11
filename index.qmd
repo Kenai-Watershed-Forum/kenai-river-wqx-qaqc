@@ -100,15 +100,15 @@ if (isTRUE(cfg_ex$example_output)) {
 ```
 
 ::: {.content-visible when-format="html"}
-This document is an annual template for preparation of data that is used in the comprehensive report, [`r pr$comprehensive_report_title`](`r pr$comprehensive_report_url`).
-
-*Downloads*
-
-This report can also be downloaded as an Microsoft Word document by clicking on the 'W' symbol in the upper left corner. When the report is complete, it will be available to download as a PDF.
+This document is an annual template for preparation of data that is used in the comprehensive report, [`r pr$comprehensive_report_title`](%60r%20pr$comprehensive_report_url%60).
 
 *Github*
 
 All project files and source code are hosted in a public GitHub repository, which is accessible by clicking the GitHub cat symbol in the upper left corner of this page.
+
+*Downloads*
+
+This report can also be downloaded as an Microsoft Word document by clicking the 'W' symbol next to the GitHub cat symbol in the upper left corner. If PDF format is preferred, save the Word document as a PDF within Word, Google Docs, or LibreOffice .
 
 ***This online report is not optimized for use on mobile devices, and is best accessed on a desktop or laptop computer.***
 

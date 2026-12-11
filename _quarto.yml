@@ -17,11 +17,18 @@ project:
     - reference/lab_docs/*
 
 book:
-  title: "Kenai River Baseline Water Quality Project Data QA/QC 2025"
+  title: "Kenai River Baseline Water Quality Project Data QA/QC Example Template"
   author: "Benjamin Meyer, Kenai Watershed Forum"
   date: today
   page-navigation: true
   repo-url: https://github.com/Kenai-Watershed-Forum/kenai-river-wqx-qaqc
+  # Word download link; href is rewritten with the year by chapters/prelim_report/set_metadata.R and the
+  # file is copied into output/report/ by reference/docx_postprocess.R (render HTML first, docx last)
+  sidebar:
+    tools:
+      - icon: file-earmark-word
+        text: Download Word summary
+        href: Kenai-River-Baseline-Water-Quality-Project-Data-QA-QC-Example-Template.docx
   search:
     location: sidebar
 

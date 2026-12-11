@@ -11,7 +11,7 @@ Migration status: the pipeline is being moved from per-year QMDs (`project_year/
 | Path | Contents |
 |----|----|
 | `config.yml` | Working-year settings: year, sample dates, lab file paths (relative to `data/<year>/`). Edit per year. |
-| `data/` | Raw lab files, one folder per year (`data/<year>/`), plus `data/wqx_downloads/` for WQP downloads and `data/legacy/`. Contents are gitignored; only `{year}.sha256` files are committed. |
+| `data/` | Raw lab files, one folder per year (`data/<year>/`), plus `data/legacy/`. The working year's raw lab files are tracked in git. `data/wqx_downloads/` is an optional, gitignored local folder for WQP downloads (the CDX export does not need it). |
 | `functions/` | Shared code, including `fetch_raw_data.R` and `archive_year.R`. |
 | `reference/` | Shared reference data (`dat_contract.md`, `wqx_templates/`). |
 | `year_files/` | Files specific to the working year (flag decisions, AWQMS template, trip blank crews). Bundled at archive time. |
@@ -21,7 +21,7 @@ Migration status: the pipeline is being moved from per-year QMDs (`project_year/
 ## New-year checklist
 
 1.  Confirm the previous year is archived (see below), or that you intend to work two years side by side (not supported; archive first).
-2.  Place the labs' files in `data/<year>/` (spring and summer folders, YSI workbook). Do not commit them; `data/.gitignore` already excludes them.
+2.  Place the labs' files in `data/<year>/` (spring and summer folders, YSI workbook). Commit them; they are tracked in git.
 3.  Edit `config.yml`: `year`, `sampling` dates, and every path under `files:`. Lab file names and sheet names change between deliveries, so check each one.
 4.  Create `year_files/` inputs: `{year}_data_flag_decisions.csv` (only needed when the QA/QC questions ask for decisions) and `planned_samples.xlsx` (trip blank coolers and their river miles go on its `qc_samples` sheet). The WQX column template is year-independent and lives in `reference/wqx_templates/wqx_column_template.xlsx`.
 5.  Run the pipeline. Fix intake problems in the working copy of the code; do not work around them downstream.

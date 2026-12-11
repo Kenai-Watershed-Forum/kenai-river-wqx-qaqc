@@ -9,11 +9,13 @@ This document runs one project year's raw lab files through ingestion, QA/QC eva
 
 The structure of Part C follows the Data Evaluation Checklist provided by the Alaska Department of Environmental Conservation. Results that fail QA/QC are marked Rejected before upload to the EPA Water Quality Exchange (WQX); they remain in the public record.
 
-Question tags in Part C (AUTO, MANUAL, MIXED) are provisional and show how much of each answer the pipeline can compute.
+Each question in Part C ends with a tag showing how much of its answer the pipeline can compute. MIXED: the pipeline computes part of the answer (tables, checks or figures below the question) and a `MANUAL:` prompt asks you to add what the data cannot show. MANUAL: the answer rests on records and judgment outside the data files, so the question holds only a `MANUAL:` prompt. No question responses are fully automated.
 
 ------------------------------------------------------------------------
 
 ## Setup
+
+The setup chunk runs silently. It loads packages, reads `config.yml`, stops with a list of problems if the configuration is incomplete (`check_config()`), and sets the file paths and table printing used by the rest of the document.
 
 ```{r setup, message=FALSE, warning=FALSE}
 library(tidyverse)
@@ -68,7 +70,9 @@ register_table_printing(
 
 ## Pipeline Run
 
-Required order: planned-samples gate, combine_dat, assess_lab_qc, assign_qc_status, assess_holding_times, format_wqx, apply_qaqc_flags, generate_cdx_export. The `format_wqx.R`, `apply_qaqc_flags.R` and `generate_cdx_export.R` scripts read and write the global environment.
+A series of 42 questions are presented below which require response form the user.
+
+Required order: planned-samples gate, combine_dat, assess_lab_qc, assign_qc_status, assess_holding_times, format_wqx, apply_qaqc_flags, generate_cdx_export. The `format_wqx.R`, `apply_qaqc_flags.R` and `generate_cdx_export.R` scripts read the global environment; the first two also write to it, while `generate_cdx_export.R` runs in its own environment and only writes the files in `output/cdx/`.
 
 The planned-samples gate reads `year_files/planned_samples.xlsx` (what was planned for this year, filled in before the run) and stops the run, listing every problem, until the workbook is complete. Q23, Q25 and Q26 use the same plan.
 
@@ -100,13 +104,13 @@ holding_times <- assess_holding_times(
 source(here("functions/format_wqx.R"))
 source(here("functions/apply_qaqc_flags.R"))
 
-# The CDX export needs station and project downloads from WQP; skip when absent
+# project.csv comes from config.yml and station.csv from reference/wqx_station_snapshot.csv, so the
+# export needs no WQP download. The optional WQP project file below is used only by the Q30 and Q31
+# cross-checks (NA when absent).
+# Sourced into its own environment: it reshapes export_dat to the 53 upload columns, and the QA/QC
+# questions and prelim_report.qmd need the unreshaped export_dat (with dat_row and the snake_case columns)
+source(here("functions/generate_cdx_export.R"), local = new.env(parent = globalenv()))
 wqp_project_file <- file.path(cfg$wqx_downloads_dir, "project/project.csv")
-if (file.exists(wqp_project_file)) {
-  source(here("functions/generate_cdx_export.R"))
-} else {
-  message("generate_cdx_export skipped: WQP downloads not found in ", cfg$wqx_downloads_dir)
-}
 
 # Plan vs received results, shared by Q3, Q23, Q25 and Q26. Final QC status lives in
 # export_dat; dat_row links the two tables
@@ -127,7 +131,7 @@ write.csv(lab_qc, here("output/qaqc/lab_qc_assessed.csv"), row.names = FALSE)
 
 ## Part C: QA/QC Checklist
 
-**1.) Were the appropriate analytical methods used for all parameters?**
+**1.) Were the appropriate analytical methods used for all parameters? \[MIXED\]**
 
 The QAPP names an analytical method for each parameter (Tables 2 to 5). `reference/qapp_methods.csv` holds those methods, one row per parameter, with the spellings accepted as the same method (case and punctuation are ignored when comparing). Edit that file when a new QAPP is approved. The table below compares the method recorded for every result with the QAPP. This check is informational and never stops the run: a method that differs from the QAPP needs a written reason, which is a judgment call for the project, not a data defect. `analytical_method` is the cleaned value; `analytical_method_raw` is what the lab file reported (see Q22 for any renaming).
 
@@ -152,7 +156,7 @@ MANUAL: yes or no, were the appropriate methods used for all parameters? For eve
 
 <br>
 
-**2.) Were there any deviations from the sampling plan?**
+**2.) Were there any deviations from the sampling plan? \[MIXED\]**
 
 Q2 shows the deviations that Q23 and Q3 do not: when samples were collected and which sites were sampled. Missing results by analyte are in Q23 and the field QC samples are in Q3, so neither is repeated here. Both tables below use primary results only and are informational; they never stop the run.
 
@@ -185,7 +189,7 @@ MANUAL: deviations the data cannot show, such as schedule changes, sites moved o
 
 <br>
 
-**3.) Were field duplicates, blanks, and/or other QC samples collected as planned?**
+**3.) Were field duplicates, blanks, and/or other QC samples collected as planned? \[MIXED\]**
 
 The planned field QC samples come from the `qc_samples` sheet of `year_files/planned_samples.xlsx` (field duplicates, field blanks, trip blanks; one trip blank row per cooler, counted per site the cooler covers). Q23 compares the whole plan with `dat`; this question lists the same comparison one QC sample at a time. Lab-internal QC (method blanks, laboratory control samples, matrix spikes) is not planned per site and is assessed in Q20. Counts are results (one per analyte), so a sample missing some analytes shows as `partial`.
 
@@ -257,7 +261,7 @@ MANUAL: reasons for any planned QC sample not collected or taken at a different 
 
 <br>
 
-**4.) Do the laboratory reports provide results for all sites and parameters?**
+**4.) Do the laboratory reports provide results for all sites and parameters? \[MIXED\]**
 
 Q4 shows each laboratory's report, and each field instrument's records, against the sampling plan. `source_type` separates laboratories (which report analytical results) from field instruments (meters read in the field, such as a multiparameter probe or a turbidimeter); `source` is the laboratory or the instrument model. Missing results by analyte and site are in Q23 and the sites sampled are in Q2, so neither is repeated here. Primary results and field QC samples (duplicates, field blanks, trip blanks) are both counted, because a report that lacks a planned QC sample is also incomplete. The tables are informational and never stop the run.
 
@@ -294,13 +298,13 @@ MANUAL: yes or no, do the laboratory reports provide results for all sites and p
 
 <br>
 
-**5.) Is a copy of the Chain of Custody included with the laboratory reports?**
+**5.) Is a copy of the Chain of Custody included with the laboratory reports? \[MANUAL\]**
 
 MANUAL: yes or no, is a copy of the chain of custody included with the laboratory reports for every sampling event and every laboratory? Name the file for each event and laboratory (stored beside the lab reports in `data/<year>/`), and for any event or laboratory without one, say why and whether a copy was requested (not yet written for this year).
 
 <br>
 
-**6.) Do the laboratory reports match the Chain of Custody and requested methods throughout?**
+**6.) Do the laboratory reports match the Chain of Custody and requested methods throughout? \[MIXED\]**
 
 The pipeline cannot read the chain of custody (CoC): the documents are usually scanned PDFs mixing handwriting and print, so that comparison is done by eye. The two tables below show what the laboratory reports say, grouped by laboratory and collection date, for checking against the CoC. In-situ meter results are left out because they have no CoC. Q1 compares the methods with the QAPP and Q4 audits the site labels; this question checks the reports against the CoC.
 
@@ -325,7 +329,7 @@ MANUAL: yes or no, do the laboratory reports match the CoC and the requested met
 
 <br>
 
-**7.) Are the number of samples on the laboratory reports the same as on the Chain of Custody?**
+**7.) Are the number of samples on the laboratory reports the same as on the Chain of Custody? \[MIXED\]**
 
 The pipeline cannot read the chain of custody (CoC), so the sample counts are compared by eye. The table counts samples as the laboratory reports show them, by laboratory, collection date and sample type, with a `Total` row for each laboratory and date. `n_lab_samples` counts distinct laboratory sample IDs; `n_site_labels` counts distinct site labels as the lab wrote them. Laboratories differ in whether one site visit gets one sample ID or one per bottle, so compare against whichever count the CoC uses. In-situ meter results are left out because they have no CoC. Q6 lists the individual samples when a count differs.
 
@@ -337,7 +341,7 @@ MANUAL: yes or no, are the numbers of samples on the laboratory reports the same
 
 <br>
 
-**8.) Was all supporting info provided in the laboratory report, such as reporting limits for all analyses and definitions?**
+**8.) Was all supporting info provided in the laboratory report, such as reporting limits for all analyses and definitions? \[MIXED\]**
 
 Reporting limits and definitions come from two places. Laboratories that deliver an electronic file with limits (for example SGS, or Analytica in older years) are checked by the tables below. Laboratories whose deliverable has no limits or definitions (the wastewater treatment plant results for TSS and fecal coliform) have their limits entered by the project (`config.yml`, `qc: project_entered_limit_labs`, with the values in `tss:` and the fecal coliform ingest code); their limits and definitions come from the laboratory's standard operating procedures (SOPs).
 
@@ -365,12 +369,12 @@ MANUAL: yes or no, did the laboratory reports provide reporting limits for all a
 
 <br>
 
-**9.) Are site names, dates, and times correct and as expected?**
+**9.) Are site names, dates, and times correct and as expected? \[MIXED\]**
 
 Site names and dates are not left to a visual check alone. The pipeline enforces them at several stages, listed below; this question adds a grid of collection times and asks for a manual review.
 
 | Stage | What it enforces | Where |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | Label mapping | Every sample label from a laboratory file maps to a `monitoring_location_id` through the lab's matching table (`sgs_site_names_matching_table.xlsx`) or the label mapping in `config.yml`. An unmapped label stops the run. | `functions/ingest_*.R` |
 | Data contract | IDs are bare digits and exist in `reference/baseline_sites.csv`; the site code agrees with the reference river mile and mainstem or tributary class; collection dates fall on the configured sampling dates and in the configured year; run and receipt dates are not before the collection date. Errors stop the run. | `check_dat_contract()` |
 | Label audit | A river mile written in a lab's label is compared with the mapped site (Q4). | `audit_site_labels()` |
@@ -395,7 +399,7 @@ MANUAL: yes or no, are the site names, dates and times correct and as expected? 
 
 <br>
 
-**10.) Were there any issues with instrument calibration?**
+**10.) Were there any issues with instrument calibration? \[MANUAL\]**
 
 Calibration records are scanned or handwritten (field sheets, calibration forms) and are not part of the data files, so this question is answered by hand. Instrument IDs are not recorded consistently on the field data sheets, so records cannot be matched to results by script. The QAPP (section B7) requires field instruments to be calibrated or verified before use, against standards of known traceability within their expiration dates.
 
@@ -403,7 +407,7 @@ MANUAL: yes or no, were there any issues with instrument calibration? For each f
 
 <br>
 
-**11.) Did the instruments perform as expected?**
+**11.) Did the instruments perform as expected? \[MANUAL\]**
 
 Instrument performance is judged from field notes, calibration and post-use check records, and any meter display or data-file problems. None of this is in the result files, so this question is answered by hand.
 
@@ -411,7 +415,7 @@ MANUAL: yes or no, did the instruments perform as expected? Describe any malfunc
 
 <br>
 
-**12.) Was instrument calibration performed according to the QAPP and instrument recommendations?**
+**12.) Was instrument calibration performed according to the QAPP and instrument recommendations? \[MANUAL\]**
 
 The QAPP (section B7 and Appendix H) sets the calibration procedure for the field meters; manufacturer manuals give the model-specific steps. The comparison is made by hand against the calibration records.
 
@@ -419,7 +423,7 @@ MANUAL: yes or no, was instrument calibration performed according to the QAPP an
 
 <br>
 
-**13.) Was instrument verification during the field season performed according to the QAPP and instrument recommendations?**
+**13.) Was instrument verification during the field season performed according to the QAPP and instrument recommendations? \[MANUAL\]**
 
 Verification is a check of a calibrated instrument against a known standard or reference during the field season (for example before or after a sampling day). The QAPP (section B7) calls for field instruments to be calibrated or verified within tolerance before use. Verification records are not in the result files, so this question is answered by hand.
 
@@ -427,7 +431,7 @@ MANUAL: yes or no, was instrument verification during the field season performed
 
 <br>
 
-**14.) Were instrument calibration verification logs or records kept?**
+**14.) Were instrument calibration verification logs or records kept? \[MANUAL\]**
 
 Calibration and verification records are kept as scanned or handwritten forms outside the data files, so this question is answered by hand. The QAPP (section B7) states that records are made available to partner agencies on request.
 
@@ -435,7 +439,7 @@ MANUAL: yes or no, were instrument calibration and verification logs or records 
 
 <br>
 
-**15.) Do the instrument data files site IDs, time stamps and file names match?**
+**15.) Do the instrument data files site IDs, time stamps and file names match? \[MANUAL\]**
 
 Instrument data files (meter downloads, logger exports or photographs of meter displays) and the field data sheets are not part of the result files, and instrument IDs are not recorded consistently on the field data sheets, so this question is answered by hand.
 
@@ -443,7 +447,7 @@ MANUAL: yes or no, do the instrument data file site IDs, time stamps and file na
 
 <br>
 
-**16.) Is any insitu field data rejected and why?**
+**16.) Is any insitu field data rejected and why? \[MIXED\]**
 
 In-situ results are meter readings taken in the field (the methods listed in `reference/wqx_templates/in_situ_methods.csv`). Their final `qc_status` comes from the same `finalize_qc_status()` step as the laboratory results. Hold time does not apply to them (Q17), so an in-situ result is Rejected through a field duplicate RPD fail (Q19) or a decision recorded as Y in `year_files/{year}_data_flag_decisions.csv` (Q18, Q19). Rejected results stay in the export with a flag; they are not deleted. Laboratory results are covered under Q21.
 
@@ -474,7 +478,7 @@ MANUAL: yes or no, is any in-situ field data rejected, and why? Include any read
 
 <br>
 
-**17.) Were preservation, hold time and temperature requirements met?**
+**17.) Were preservation, hold time and temperature requirements met? \[MIXED\]**
 
 Hold time is the elapsed time from collection to the start of analysis, compared with `reference/wqx_templates/sample_holding_times.csv`. In-situ meter readings are Not applicable. A missing time of day is bracketed (earliest and latest possible elapsed time); a row is Not evaluable only when the answer depends on the missing value, or when the method has no limit in the table. A result that exceeds its limit is Rejected in the export (reason `Hold time exceeded`). Lab receipt is not used in the calculation; it is cross-checked only (collection, receipt and analysis must be in order).
 
@@ -521,7 +525,7 @@ MANUAL: receipt temperature and preservation finding (not yet written for this y
 
 <br>
 
-**18.) Are dissolved metal quantities less than total metals quantities?**
+**18.) Are dissolved metal quantities less than total metals quantities? \[MIXED\]**
 
 For every characteristic measured in both fractions at the same location and date (primary samples only), the dissolved result is compared with the total result. A Dissolved result comes from a filtered sample and a total result from an unfiltered one (SGS flags these `L` and `.` in its data deliverable; `Total` and `Unfiltered` are both treated as total). Results are compared in ug/L. A pair is Not comparable when either result is a non-detect or below the quantification limit. Dissolved above total is reported in two tiers: within tolerance, when the relative percent difference is no larger than the duplicate RPD limit for that characteristic (`rpd_threshold()`), or exceeding tolerance. The tolerance is a project convention; the QAPP does not state one.
 
@@ -569,7 +573,7 @@ MANUAL: interpretation of any dissolved-above-total pairs and the decision ratio
 
 <br>
 
-**19.) Are the duplicate sample(s) RPD (Relative Percent Difference) within range described in QAPP?**
+**19.) Are the duplicate sample(s) RPD (Relative Percent Difference) within range described in QAPP? \[MIXED\]**
 
 Each original and field duplicate pair is evaluated under two rules side by side (`assess_rpd()`): QAPP v3, the rule this project operates under, and the ADEC 2026 QAPP guidance. Under QAPP v3, RPD is used only when one or both results are above the LOQ and one or both are at least 2x the LOQ; otherwise the pair is Not evaluable. ADEC 2026 differs for results below the LOQ: RPD is skipped when the other result is under 2x the LOQ, and the pair fails when the other result is at least 2x the LOQ. Non-detects arrive with value 0. RPD limits are those of QAPP v3 Tables 4 and 5: 20% for metals, 25% for nutrients, 5% for suspended solids.
 
@@ -612,7 +616,7 @@ MANUAL: discussion of the RPD results and any decisions made (not yet written fo
 
 <br>
 
-**20.) Were there any laboratory discrepancies, errors, data qualifiers, or QC failures (review laboratory duplicates, matrix spikes and blanks)?**
+**20.) Were there any laboratory discrepancies, errors, data qualifiers, or QC failures (review laboratory duplicates, matrix spikes and blanks)? \[MIXED\]**
 
 The laboratory QC records (`lab_qc`: blanks, laboratory control and fortified samples, matrix spikes and duplicates, calibration checks, surrogates) are assessed by `assess_lab_qc()` against the limits the laboratory reports with each record; nothing is hardcoded. A record is Fail if any applicable check fails, Pass if at least one check passes and none fail, and Not evaluable otherwise (including a missing limit). Low-level QC (LLQC) records carry no recovery limits from SGS, so they are Not evaluable here.
 
@@ -669,7 +673,7 @@ MANUAL: laboratory discrepancies, errors and narrative review (not yet written f
 
 <br>
 
-**21.) Is any laboratory data rejected and why?**
+**21.) Is any laboratory data rejected and why? \[MIXED\]**
 
 This question covers laboratory results; in-situ field readings are covered under Q16. A result is Rejected when any of these apply: a failed laboratory QC record (Q20), a blank fail (Q20), a field duplicate RPD fail under QAPP v3 (Q19), a decision recorded as Y in `year_files/{year}_data_flag_decisions.csv` (Q18, Q19), or a missed holding time (Q17). `finalize_qc_status()` combines them, so `export_dat` holds each result's final `qc_status` and every reason in `qc_fail_reason`. Rejected results stay in the export with a flag; they are not deleted.
 
@@ -730,7 +734,7 @@ MANUAL: discussion of the rejected data (not yet written for this year).
 
 <br>
 
-**22.) During the field season, review raw data files (EDDs, instrument records) as they are received. Document changes and corrections to methods as needed.**
+**22.) During the field season, review raw data files (EDDs, instrument records) as they are received. Document changes and corrections to methods as needed. \[MIXED\]**
 
 Raw files are read once, by the ingest functions, and are never edited. Every change made on the way in is listed below, derived from the data, so the list stays complete without a hand-written note.
 
@@ -780,7 +784,7 @@ MANUAL: corrections made outside the code (lab reissues, hand-edited files, corr
 
 <br>
 
-**23.) Is the dataset complete and did you receive the expected number of results?**
+**23.) Is the dataset complete and did you receive the expected number of results? \[MIXED\]**
 
 Expected results come from `year_files/planned_samples.xlsx`, checked by the gate in the pipeline run. Expected = planned primary results plus planned field QC results (field duplicates, field blanks, trip blanks). Lab-internal QC (method blanks, LCS, matrix spikes) is not counted. The QAPP does not say whether planned field QC counts toward the expected total; see `topics/qapp_revision_notes.md`. Season is the sampling event nearest to each result's collection date. Every planned result not received counts as a shortfall.
 
@@ -858,7 +862,7 @@ MANUAL: reasons for each shortfall (for example, sites the crews could not reach
 
 <br>
 
-**24.) Was the data collected representative of environmental conditions?**
+**24.) Was the data collected representative of environmental conditions? \[MIXED\]**
 
 The two sampling events for this year, from `config.yml`.
 
@@ -873,7 +877,7 @@ MANUAL: whether the events represent typical conditions (for example, river stag
 
 <br>
 
-**25.) Does project meet Completeness Measure A criteria?**
+**25.) Does project meet Completeness Measure A criteria? \[MIXED\]**
 
 Measure A = Accepted results / results collected, for primary results only. The QAPP wording of this ratio is inverted; this definition is our interpolation (see `topics/qapp_revision_notes.md`). Goals are set in `config.yml` (QAPP and ADEC range).
 
@@ -912,7 +916,7 @@ MANUAL: discussion of any analyte below the goal (not yet written for this year)
 
 <br>
 
-**26.) Does project meet Completeness Measure B criteria?**
+**26.) Does project meet Completeness Measure B criteria? \[MIXED\]**
 
 Measure B = Accepted results / planned results, using the same expected total as Q23 (primary plus planned field QC). Only accepted results that were planned count in the numerator, so unplanned extras never raise the figure. The QAPP wording is inverted here too (see `topics/qapp_revision_notes.md`).
 
@@ -945,13 +949,13 @@ MANUAL: discussion of any analyte below the goal, and the causes of shortfalls a
 
 <br>
 
-**27.) Was the QA officer consulted for any data concerns?**
+**27.) Was the QA officer consulted for any data concerns? \[MANUAL\]**
 
 MANUAL: whether the QA officer was consulted about any data concerns this year, with the date, the concern, and the outcome (not yet written for this year).
 
 <br>
 
-**28.) Are the correct monitoring locations associated with the project? Are latitude and longitude filled out in a consistent format?**
+**28.) Are the correct monitoring locations associated with the project? Are latitude and longitude filled out in a consistent format? \[MIXED\]**
 
 Project policy: all results are submitted under the monitoring locations already registered in CDX (the sites in the approved QAPP). New locations are not created, because that would require a modified and re-approved QAPP. When the place actually sampled differs slightly from a registered location, the difference is described in a note and the registered location is still used.
 
@@ -1139,7 +1143,7 @@ MANUAL: confirm the registered location list in CDX still matches the QAPP and t
 
 <br>
 
-**29.) Are the QAPP and other supporting documents attached?**
+**29.) Are the QAPP and other supporting documents attached? \[MIXED\]**
 
 The documents attached to the project in CDX are set in `config.yml` (`cdx:`). The QAPP filename is written to `project.csv` as `ProjectAttachmentFileName` by `generate_cdx_export.R`; the file itself is attached by hand in WQX Web.
 
@@ -1162,9 +1166,9 @@ MANUAL: confirm that the QAPP named above is the approved version and is attache
 
 <br>
 
-**30.) Is all project metadata correct?**
+**30.) Is all project metadata correct? \[MIXED\]**
 
-The project metadata submitted to CDX is set in `config.yml` (`cdx:`) and written to `project.csv` and to the `Project ID` column of the results file by `generate_cdx_export.R`. The table shows what will be submitted, and the checks below test structure only (values present, ID numeric, URL form, and agreement with the WQP project record when that download is available).
+The project metadata submitted to CDX is set in `config.yml` (`cdx:`) and written to `project.csv` and to the `Project ID` column of the results file by `generate_cdx_export.R`. The table shows what will be submitted, and the checks below test structure only (values present, ID numeric, URL form, and agreement with the WQP project record when an optional download is available in `data/wqx_downloads/project/project.csv`).
 
 ```{r q30}
 project_meta <- tibble(
@@ -1209,7 +1213,7 @@ MANUAL: confirm the project ID, name, QAPP approval status and agency, and descr
 
 <br>
 
-**31.) Is the organization ID correct?**
+**31.) Is the organization ID correct? \[MIXED\]**
 
 The organization ID is set in `config.yml` (`cdx: organization_id`). WQX Web prepends it, followed by a hyphen, to every uploaded location and activity ID, so the upload files must carry bare IDs and the registered locations must already carry this prefix.
 
@@ -1253,7 +1257,7 @@ MANUAL: confirm that the organization ID matches the one shown in your WQX Web a
 
 <br>
 
-**32.) Are the time zones consistent and correct (AKDT in summer)?**
+**32.) Are the time zones consistent and correct (AKDT in summer)? \[MIXED\]**
 
 All sampling is in the Kenai watershed, so the correct zone follows from the date alone: AKDT from the second Sunday of March to the first Sunday of November, AKST otherwise (`akt_zone()` in `functions/clock_utils.R`, from the time zone database). The results file has no time zone columns. The WQX Web import configuration adds Activity Start and Analysis Start Time Zone as a constant (`cdx: import_config_time_zone` in `config.yml`, `AKDT` in the saved import configuration), so this check confirms that every activity and analysis date falls in that zone. If any date is AKST, the import configuration must be changed before upload.
 
@@ -1304,7 +1308,7 @@ MANUAL: confirm that field and lab clocks were set to local Alaska time, and not
 
 <br>
 
-**33.) Are all media types included? Media types appropriate to Characteristic?**
+**33.) Are all media types included? Media types appropriate to Characteristic? \[MIXED\]**
 
 Every upload row carries the Activity Media Name set in `config.yml` (`wqx: activity_media_name`), and each Characteristic Name is checked against EPA's WQX Characteristic domain list (accepted names only). Both lists are copies of EPA's downloads in `reference/wqx_domains/` (downloaded `r config$wqx$domain_download_date`; see the README there). This program samples surface water only, so one media type is expected; the check confirms that the configured value is valid and that no row is blank or different.
 
@@ -1341,7 +1345,7 @@ MANUAL: confirm that no non-water media (sediment, tissue, air) were sampled thi
 
 <br>
 
-**34.) Check Sample Collection, Preparation and Preservation Methods, Thermal Preservative, Equipment ID, Activity Media. Is supporting information included and correct?**
+**34.) Check Sample Collection, Preparation and Preservation Methods, Thermal Preservative, Equipment ID, Activity Media. Is supporting information included and correct? \[MIXED\]**
 
 Container type, container color, thermal preservative and Equipment ID are checked against EPA's WQX domain lists in `reference/wqx_domains/` (downloaded `r config$wqx$domain_download_date`; see the README there). WQX Web rejects values that do not match a list entry exactly. Meter readings (methods listed in `reference/wqx_templates/in_situ_methods.csv`) have no container, thermal preservative or chemical preservative; laboratory results must have all of them. Chemical Preservative has no WQX list, so it is shown for review but not validated.
 
@@ -1392,7 +1396,7 @@ MANUAL: confirm the container, preservative and equipment descriptions against t
 
 <br>
 
-**35.) Are all expected activity types present and are QC samples correctly identified?**
+**35.) Are all expected activity types present and are QC samples correctly identified? \[MIXED\]**
 
 Activity Type values come from `functions/activity_coding.R` and are checked against EPA's WQX Activity Type list (`reference/wqx_domains/ActivityType.CSV`, downloaded `r config$wqx$domain_download_date`). The Activity ID suffix comes from the same file, so the check confirms that each suffix and Activity Type travel together. This program uses these Activity Types:
 
@@ -1467,7 +1471,7 @@ MANUAL: confirm that each QC sample type recorded in the field log (duplicates, 
 
 <br>
 
-**36.) Is the Activity media subdivision filled in (if relevant)?**
+**36.) Is the Activity media subdivision filled in (if relevant)? \[MIXED\]**
 
 WQX describes the Activity Media Subdivision as optional, but it narrows the media type. This program samples surface water only, so every row carries the value set in `config.yml` (`wqx: activity_media_subdivision_name`). The check confirms that the configured value is in EPA's Activity Media Subdivision list (`reference/wqx_domains/ActivityMediaSubdivision.CSV`, downloaded `r config$wqx$domain_download_date`), that no row is blank or different, and that it belongs with the media name checked in Q33.
 
@@ -1503,7 +1507,7 @@ MANUAL: confirm that the subdivision matches the water body sampled (for example
 
 <br>
 
-**37.) For Water activity media, is the relative depth filled in?**
+**37.) For Water activity media, is the relative depth filled in? \[MIXED\]**
 
 All samples are grab samples taken just below the water surface, at about 15 cm (6 in). The upload to CDX reports this in two standard fields: Activity Depth/Height Measure and Unit (the measured depth) and Activity Relative Depth Name (`Surface`, from EPA's Relative Depth list in `reference/wqx_domains/RelativeDepth.CSV`, downloaded `r config$wqx$domain_download_date`). The depth fields hold the exact value; the relative name states the position in the water column. WQX also has `Below Surface`, but its description limits it to continuous monitoring and flow data, so it is not used. The values are set in `config.yml` (`wqx:`). Top and Bottom depth are blank because each sample is a single point, not a range. The Activity Relative Depth Name column is already mapped in the WQX Web import configuration, so no configuration change is needed.
 
@@ -1548,7 +1552,7 @@ MANUAL: confirm that every sample was collected at the depth reported, and note 
 
 <br>
 
-**38.) Is the number of results for each Characteristic correct?**
+**38.) Is the number of results for each Characteristic correct? \[MIXED\]**
 
 Q23 already compares the plan with `dat` by site and analyte. Q38 compares the plan with the file that will be uploaded, by WQX Characteristic Name, Result Sample Fraction and sample type (Primary, Field Duplicate, Field Blank, Trip Blank), in three counts: `planned` (the Q23 plan), `in_dat` (rows in the combined lab and field data) and `in_export` (rows in the upload file). Rejected results are uploaded, so `in_export` includes them; `accepted` and `rejected` split that count by final Result Status. Fraction is used only for characteristics that the plan lists with a fraction (the metals), so a Characteristic with one fraction appears on one line.
 
@@ -1625,7 +1629,7 @@ MANUAL: confirm that each Characteristic with a shortfall or surplus has an expl
 
 <br>
 
-**39.) Do the range of result values make sense?**
+**39.) Do the range of result values make sense? \[MIXED\]**
 
 Two parts. First, for every Characteristic and unit, the table gives the number of results, the number of non-detects, and the minimum, median and maximum of the detected results (non-detects are excluded from the statistics because they are reported at zero or blank). Second, each result is compared with the plausible range in `reference/plausible_ranges.csv` (columns `min_plausible`, `max_plausible`, blank for no bound, and `basis`), using `functions/plausible_ranges.R`. A Characteristic with its own row uses it (`range_source` = specific). Otherwise the row for `*` in the same unit applies (default; for example, no concentration in ug/L can be negative), so a new analyte is checked against a physical limit without editing the file. Units match regardless of capitalization. Rows marked "physical" are limits that cannot be exceeded; rows marked "project judgment" are starting values that the project team should edit. A result outside its range is listed for review. It is not removed or flagged automatically; a result is flagged only through the flag decisions in Q18.
 
@@ -1691,7 +1695,7 @@ MANUAL: compare these ranges with earlier years and with the regulatory limits u
 
 <br>
 
-**40.) Are units correct and consistent for each parameter?**
+**40.) Are units correct and consistent for each parameter? \[MIXED\]**
 
 Three checks, each of which stops the render on failure. (1) Every unit is in the WQX unit list (`reference/wqx_templates/wqx_uom_codes.csv`), ignoring capitalization. The list spells some units differently from the pipeline (`mg/l`, `ug/l` and `cfu/100ml` against `mg/L` and `ug/L`); `exact_spelling` shows where. Capitalization is not treated as an error because WQP displays these units capitalized (for example `cfu/100mL` and `mg/L` in the 2021 upload); confirm in the trial WQX import (see Q41 MANUAL note). (2) Each Characteristic has exactly one unit. (3) Unit scale: the unit label cannot show results recorded in inconsistent units (for example mS/cm and uS/cm under one `uS/cm` label), so magnitude is used. For each Characteristic and sampling event, the detected values are sorted on a log10 scale and the largest gap between neighbouring values is found (`functions/unit_scale.R`). A gap of at least `qc: unit_scale_gap_decades` in `config.yml` (a project convention; 2 means a 100-fold jump) stops the render and lists the results on each side. This check can also stop on a genuine gap, such as a tidal site, so it prompts a review and does not decide anything. To resolve a stop: for field-meter data, enter the corrected number in the source spreadsheet's `Corrected Value` column and explain it in QC Notes; for a genuine gap, add a row to `year_files/unit_scale_reviewed.csv` (`characteristic_name`, `collect_date`, `reason`).
 
@@ -1761,7 +1765,7 @@ MANUAL: for any unit error found, record what was changed in the source file (th
 
 <br>
 
-**41.) Are detection limits and laboratory qualifiers included for analytical results?**
+**41.) Are detection limits and laboratory qualifiers included for analytical results? \[MIXED\]**
 
 Every check below stops the render on failure (a missing MDL is a warning). Field-meter results (identified by `in_situ_methods.csv`) have no detection limits and are exempt. Each problem is attributed to a source so that a defect in a laboratory's electronic file can be told apart from a project-side error: **External lab** (the value or limit as the lab delivered it), **Project (limits entered in config.yml or ingest code)** (labs listed under `qc: project_entered_limit_labs`, whose reporting limits the project supplies), **Project field data** (meter data generated by project participants) and **Pipeline** (this repository's formatting code). The attribution is a first guide for where to look, not a finding of fault.
 
@@ -1841,7 +1845,7 @@ MANUAL: confirm the limits against the laboratory reports and QAPP Table 5, and 
 
 <br>
 
-**42.) Are results trip blanks and/or field blanks above detection limits, and is any related data flagged as a result?**
+**42.) Are results trip blanks and/or field blanks above detection limits, and is any related data flagged as a result? \[MIXED\]**
 
 A trip blank or field blank result is a detection when its detection condition is anything other than `Not Detected`; a J-flagged result (`Present Below Quantification Limit`) counts. Blanks prepared and measured inside the laboratory are covered in Q20. Nothing here rejects data automatically. For every detection, the pipeline lists the primary results (`Field Msr/Obs`) with the same collection date, Characteristic and sample fraction at any site, because a trip blank travels with the whole trip and a field blank can affect any site sampled that day. The pipeline stops before the export until each of those primary results that is itself detected has a recorded decision (a primary result that is a non-detect is listed but needs none) in `year_files/{year}_data_flag_decisions.csv` (`flag` Y rejects the result, N accepts it, with `notes`). A row with a blank `monitoring_location_id` covers every site, and a blank `result_sample_fraction` covers both fractions; a Y row never changes a blank QC sample result. Matching is by fraction, so a blank detection in one fraction relates only to primary results of that fraction.
 

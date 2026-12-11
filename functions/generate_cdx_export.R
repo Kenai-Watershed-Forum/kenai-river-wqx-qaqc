@@ -25,9 +25,9 @@
 #   cfg         -- list with keys:
 #     cfg$templates_dir      (for wqx_template_matching_table.xlsx and analytes_list_manual_edit.csv)
 #     cfg$wqx_template_file  (for WQX column order)
-#     cfg$wqx_downloads_dir  (for project.csv and station.csv downloads)
 #
-# Produces in global env: (none -- all output is written to disk)
+# Produces: nothing in the global env when sourced with local = new.env() (as qaqc.qmd does);
+# all output is written to disk
 #
 # Writes:
 #   output/cdx/results_activities.csv
@@ -152,35 +152,26 @@ export_dat <- export_dat |> select(one_of(wqx_colnames))
 
 
 # ── Project CSV ──────────────────────────────────────────────────────────────────
-# Read from the WQP download, then apply corrections needed for CDX upload:
-#   - Keep only the project row named in config.yml (cdx: project_name)
-#   - Set QAPP approval status and approving agency from config.yml
-#   - Set ProjectDescriptionText to the project home page URL from config.yml
+# Built entirely from config.yml (cdx:), so no WQP download is needed: the project ID and name
+# do not change between years.
+#   - Project ID and name, QAPP approval status and approving agency
+#   - ProjectDescriptionText is the project home page URL
 #   - Attach the QAPP PDF filename and type
 #
 # The attachment filename comes from config.yml (cdx: qapp_filename); `config` is the
 # parsed config.yml in the calling environment.
 stopifnot(is.character(config$cdx$qapp_filename), nzchar(config$cdx$qapp_filename))
-project_upload <- read.csv(
-  file.path(cfg$wqx_downloads_dir, "project/project.csv")
-) |>
-  dplyr::filter(ProjectName == config$cdx$project_name) |>
-  dplyr::mutate(
-    QAPPApprovedIndicator     = config$cdx$qapp_approved,
-    QAPPApprovalAgencyName    = config$cdx$qapp_approval_agency,
-    ProjectDescriptionText    = config$cdx$project_description_url,
-    ProjectAttachmentFileName = config$cdx$qapp_filename,
-    ProjectAttachmentType     = "QAPP"
-  ) |>
-  dplyr::select(
-    ProjectIdentifier,
-    ProjectName,
-    ProjectDescriptionText,
-    QAPPApprovedIndicator,
-    QAPPApprovalAgencyName,
-    ProjectAttachmentFileName,
-    ProjectAttachmentType
-  )
+stopifnot(!is.null(config$cdx$project_id), nzchar(as.character(config$cdx$project_id)),
+          is.character(config$cdx$project_name), nzchar(config$cdx$project_name))
+project_upload <- tibble::tibble(
+  ProjectIdentifier         = as.character(config$cdx$project_id),
+  ProjectName               = config$cdx$project_name,
+  ProjectDescriptionText    = config$cdx$project_description_url,
+  QAPPApprovedIndicator     = config$cdx$qapp_approved,
+  QAPPApprovalAgencyName    = config$cdx$qapp_approval_agency,
+  ProjectAttachmentFileName = config$cdx$qapp_filename,
+  ProjectAttachmentType     = "QAPP"
+)
 
 # na = "" is required: WQX Web's CSV importer expects blank fields for nulls, not
 # literal "NA" text, which can trigger an unhandled parser error on import.
@@ -189,30 +180,16 @@ write.csv(project_upload, here::here("output/cdx/project.csv"), row.names = FALS
 
 
 # ── Station CSV ──────────────────────────────────────────────────────────────────
-# Read from the WQP download, filter to KWF Kenai Baseline sites (prefix "KBL"),
-# and retain only the columns required by the CDX import configuration.
+# Read from the committed snapshot of the WQX station list (reference/wqx_station_snapshot.csv):
+# the baseline sites do not change between years, so no per-year WQP download is needed.
+# The snapshot already holds bare IDs and only the columns the import configuration needs.
+# Refresh it only if a station attribute changes in WQX (see cdx_upload.qmd).
 station_upload <- read.csv(
-  file.path(cfg$wqx_downloads_dir, "station/station.csv")
+  here::here("reference/wqx_station_snapshot.csv"), colClasses = "character"
 ) |>
   dplyr::filter(grepl("KBL", MonitoringLocationName)) |>
-  # WQP identifiers carry the org prefix, which WQX Web re-adds on import
-  dplyr::mutate(MonitoringLocationIdentifier = sub("^KENAI_WQX-", "", MonitoringLocationIdentifier)) |>
-  dplyr::select(
-    MonitoringLocationIdentifier,
-    MonitoringLocationName,
-    MonitoringLocationTypeName,
-    MonitoringLocationDescriptionText,
-    HUCEightDigitCode,
-    LatitudeMeasure,
-    LongitudeMeasure,
-    HorizontalCollectionMethodName,
-    HorizontalCoordinateReferenceSystemDatumName,
-    StateCode,
-    CountyCode
-  ) |>
-  # "Interpolation-Satellite" and "Unknown" are not valid WQX domain values;
+  # Safety net: "Interpolation-Satellite" and "Unknown" are not valid WQX domain values;
   # "GPS-Unspecified" is correct for satellite-based coordinates (what ADEC uses).
-  # Both are corrected here as a safety net for future WQP re-downloads.
   dplyr::mutate(HorizontalCollectionMethodName = dplyr::case_when(
     HorizontalCollectionMethodName %in% c("Interpolation-Satellite", "Unknown") ~ "GPS-Unspecified",
     TRUE ~ HorizontalCollectionMethodName

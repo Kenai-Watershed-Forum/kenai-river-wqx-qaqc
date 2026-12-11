@@ -19,3 +19,13 @@ for (f in files) {
   setwd(old)
   message("docx post-process: ", n, " captioned tables set to stay on one page in ", basename(f))
 }
+
+# Make the Word summary downloadable from the HTML book (linked from the header icon). Only possible when
+# the HTML book exists; render HTML first, docx last, since an HTML render clears output/report/.
+if (dir.exists("output/report") && dir.exists("output/report_docx")) {
+  d <- list.files("output/report_docx", pattern = "[.]docx$", full.names = TRUE)
+  if (length(d)) {
+    file.copy(d, "output/report", overwrite = TRUE)
+    message("docx post-process: copied ", length(d), " docx into output/report/ for the HTML download link")
+  }
+}
