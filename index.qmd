@@ -83,22 +83,6 @@ docx_raw(
 
 # Preface {#preface .unnumbered}
 
-```{r example-callout}
-#| output: asis
-cfg_ex <- yaml::read_yaml(here::here("config.yml"))
-if (isTRUE(cfg_ex$example_output)) {
-  cat("::: {.callout-warning appearance=\"default\" icon=false}\n",
-      "## EXAMPLE OUTPUT ONLY: ", cfg_ex$year, " DEMONSTRATION DATA\n\n",
-      "**This book shows the template repository's example output. The ", cfg_ex$year, " results in it are for demonstration purposes only; they are not a report of any project year.** ",
-      "To produce output for your own year, you must supply your own data:\n\n",
-      "1. Copy the template into a new GitHub repository.\n",
-      "2. Put only your year's raw lab files in `data/<year>/` and fill in the files in `year_files/`.\n",
-      "3. Set `year`, the sampling dates, the lab file names and the `prelim_report:` details (including `github_repo`) in `config.yml`.\n",
-      "4. Set `example_output: false` in `config.yml`, then render the book.\n",
-      ":::\n", sep = "")
-}
-```
-
 ::: {.content-visible when-format="html"}
 This document is an annual template for preparation of data that is used in the comprehensive report, [`r pr$comprehensive_report_title`](%60r%20pr$comprehensive_report_url%60).
 
@@ -108,7 +92,7 @@ All project files and source code are hosted in a public GitHub repository, whic
 
 *Downloads*
 
-This report can also be downloaded as an Microsoft Word document by clicking the 'W' symbol next to the GitHub cat symbol in the upper left corner. If PDF format is preferred, save the Word document as a PDF within Word, Google Docs, or LibreOffice .
+This report can also be downloaded as an Microsoft Word document by clicking the 'W' symbol next to the GitHub cat symbol in the upper left corner. If PDF format is preferred, save the Word document as a PDF using Word, Google Docs, or LibreOffice .
 
 ***This online report is not optimized for use on mobile devices, and is best accessed on a desktop or laptop computer.***
 

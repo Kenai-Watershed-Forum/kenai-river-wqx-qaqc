@@ -1,0 +1,19 @@
+Acronym,Definition
+ADEC,Alaska Department of Environmental Conservation
+BTEX,"Benzene, Toluene, Ethylbenzene, and Xylenes (petroleum hydrocarbons)"
+CDX,EPA Central Data Exchange (data submission portal)
+EPA,U.S. Environmental Protection Agency
+FC,Fecal Coliform
+J (flag),Estimated value; detected between the method detection level and the quantitation limit
+KWF,Kenai Watershed Forum
+LOQ,Limit of Quantitation; the lowest concentration that can be reliably measured and reported
+MDL,Method Detection Level; the lowest concentration at which a compound can be reliably detected
+QAPP,Quality Assurance Project Plan
+QC,Quality Control
+RM,River Mile
+RPD,Relative Percent Difference; a measure of agreement between two measurements of the same sample
+SGS,SGS North America (environmental laboratory)
+TSS,Total Suspended Solids
+U (flag),Non-detect; the compound was not detected at or above the detection limit
+WQP,EPA Water Quality Portal (public data repository)
+WQX,Water Quality Exchange (EPA data standard and submission system)

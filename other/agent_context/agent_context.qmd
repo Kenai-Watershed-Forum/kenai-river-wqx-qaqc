@@ -135,3 +135,21 @@ in the docx, various issues: 1) some tables are split across multiple pages. whe
 notes3
 
 i rendered the qaqc.qmd. here are the issues: 1) under q28, i observe that "New names: • \`\` -\> \`...5\`" is printed, which is stray nonsensical text. 2) under q38, i observed that "New names: • \`\` -\> \`...5\`" is printed, which is stray nonsensical text. 3) under q39, the following text is printed: "Warning: There were 16 warnings in \`summarise()\`. The first warning was: ℹ In argument: \`min = min(detected_value, na.rm = TRUE)\`. ℹ In group 1: \`characteristic_name = "Cadmium"\`, \`result_unit = "ug/L"\`. Caused by warning in \`min()\`: ! no non-missing arguments to min; returning Inf ℹ Run \`dplyr::last_dplyr_warnings()\` to see the 15 remaining warnings." i am uncertain how to best resolve this. 4) i want a clearer description of how the user is supposed to manage the lessons_learned file for each year
+
+12/11/2026
+
+notes1
+
+1\) i want the logo in the corner of the html document as is the case in C:\_github\kwf\kenai-river-wqx\\. copy the image from C:\_github\kwf\kenai-river-wqx\other\documents\images\KWF\_logo_resized.png and implement in this repo. 2) the callout section under "EXAMPLE OUTPUT ONLY: 2025 DEMONSTRATION DATA" should be moved to the start of the annual qa/qc pipeline chapter. assess if this is logical and move it if so. 3) ensure that all reasonable steps have been taken to minimize token usage in this repo
+
+notes 2
+
+reviewing the annual qa/qc pipeline:
+
+q1) the table columns "analytical_method" and "analytical_method_raw" should be side by side
+
+q2) we should revise the text explaining this question. currently, it begins by explaining how it fits in within the context of q3 and q23. the reader does not know yet what those questions are. we should start out by explaining first what is q2
+
+q3) \
+\
+\

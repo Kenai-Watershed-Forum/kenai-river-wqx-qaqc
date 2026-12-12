@@ -222,30 +222,8 @@ quals |>
 
 ```{r tbl-acronyms}
 #| tbl-cap: "Acronyms used in this report."
-tibble(
-  Acronym = c("ADEC", "BTEX", "CDX", "EPA", "FC", "J (flag)", "KWF", "LOQ", "MDL",
-              "QAPP", "QC", "RM", "RPD", "SGS", "TSS", "U (flag)", "WQP", "WQX"),
-  Definition = c(
-    "Alaska Department of Environmental Conservation",
-    "Benzene, Toluene, Ethylbenzene, and Xylenes (petroleum hydrocarbons)",
-    "EPA Central Data Exchange (data submission portal)",
-    "U.S. Environmental Protection Agency",
-    "Fecal Coliform",
-    "Estimated value; detected between the method detection level and the quantitation limit",
-    "Kenai Watershed Forum",
-    "Limit of Quantitation; the lowest concentration that can be reliably measured and reported",
-    "Method Detection Level; the lowest concentration at which a compound can be reliably detected",
-    "Quality Assurance Project Plan",
-    "Quality Control",
-    "River Mile",
-    "Relative Percent Difference; a measure of agreement between two measurements of the same sample",
-    "SGS North America (environmental laboratory)",
-    "Total Suspended Solids",
-    "Non-detect; the compound was not detected at or above the detection limit",
-    "EPA Water Quality Portal (public data repository)",
-    "Water Quality Exchange (EPA data standard and submission system)"
-  )
-) |>
+# Shared with chapters/acronyms.qmd
+readr::read_csv(here::here("reference", "acronyms.csv"), show_col_types = FALSE) |>
   fmt_table(col_widths = c(1.0, 5.5))
 ```
 

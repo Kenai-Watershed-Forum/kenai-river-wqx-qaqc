@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Benjamin Meyer, Kenai Watershed Forum">
-<meta name="dcterms.date" content="2026-12-11">
+<meta name="dcterms.date" content="2026-12-12">
 
 <title>Kenai River Baseline Water Quality Project Data QA/QC Example Template</title>
 <style>
@@ -218,7 +218,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar"><div class="quarto-margin-header"><div class="margin-header-item">
+<p><img src="other/documents/images/KWF_logo_resized.png" class="img-fluid"></p>
+</div></div>
         <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
    
@@ -249,7 +251,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 11, 2026</p>
+      <p class="date">December 12, 2026</p>
     </div>
   </div>
   
@@ -263,30 +265,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="preface" class="level1 unnumbered">
 <h1 class="unnumbered">Preface</h1>
-<div class="callout callout-style-default callout-warning no-icon callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-EXAMPLE OUTPUT ONLY: 2025 DEMONSTRATION DATA
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>This book shows the template repository’s example output. The 2025 results in it are for demonstration purposes only; they are not a report of any project year.</strong> To produce output for your own year, you must supply your own data:</p>
-<ol type="1">
-<li>Copy the template into a new GitHub repository.</li>
-<li>Put only your year’s raw lab files in <code>data/&lt;year&gt;/</code> and fill in the files in <code>year_files/</code>.</li>
-<li>Set <code>year</code>, the sampling dates, the lab file names and the <code>prelim_report:</code> details (including <code>github_repo</code>) in <code>config.yml</code>.</li>
-<li>Set <code>example_output: false</code> in <code>config.yml</code>, then render the book.</li>
-</ol>
-</div>
-</div>
 <p>This document is an annual template for preparation of data that is used in the comprehensive report, <a href="`r pr$comprehensive_report_url`">Water Quality Assessment of the Kenai River Watershed, 2000 - Present</a>.</p>
 <p><em>Github</em></p>
 <p>All project files and source code are hosted in a public GitHub repository, which is accessible by clicking the GitHub cat symbol in the upper left corner of this page.</p>
 <p><em>Downloads</em></p>
-<p>This report can also be downloaded as an Microsoft Word document by clicking the ‘W’ symbol next to the GitHub cat symbol in the upper left corner. If PDF format is preferred, save the Word document as a PDF within Word, Google Docs, or LibreOffice .</p>
+<p>This report can also be downloaded as an Microsoft Word document by clicking the ‘W’ symbol next to the GitHub cat symbol in the upper left corner. If PDF format is preferred, save the Word document as a PDF using Word, Google Docs, or LibreOffice .</p>
 <p><strong><em>This online report is not optimized for use on mobile devices, and is best accessed on a desktop or laptop computer.</em></strong></p>
 <p><br></p>
 <div style="page-break-after: always;"></div>
@@ -859,55 +842,39 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 <span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a><span class="fu"># Preface {#preface .unnumbered}</span></span>
 <span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a><span class="in">```{r example-callout}</span></span>
-<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a><span class="in">#| output: asis</span></span>
-<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a><span class="in">cfg_ex &lt;- yaml::read_yaml(here::here("config.yml"))</span></span>
-<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a><span class="in">if (isTRUE(cfg_ex$example_output)) {</span></span>
-<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a><span class="in">  cat("::: {.callout-warning appearance=\"default\" icon=false}\n",</span></span>
-<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a><span class="in">      "## EXAMPLE OUTPUT ONLY: ", cfg_ex$year, " DEMONSTRATION DATA\n\n",</span></span>
-<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a><span class="in">      "**This book shows the template repository's example output. The ", cfg_ex$year, " results in it are for demonstration purposes only; they are not a report of any project year.** ",</span></span>
-<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a><span class="in">      "To produce output for your own year, you must supply your own data:\n\n",</span></span>
-<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a><span class="in">      "1. Copy the template into a new GitHub repository.\n",</span></span>
-<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a><span class="in">      "2. Put only your year's raw lab files in `data/&lt;year&gt;/` and fill in the files in `year_files/`.\n",</span></span>
-<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a><span class="in">      "3. Set `year`, the sampling dates, the lab file names and the `prelim_report:` details (including `github_repo`) in `config.yml`.\n",</span></span>
-<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a><span class="in">      "4. Set `example_output: false` in `config.yml`, then render the book.\n",</span></span>
-<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a><span class="in">      ":::\n", sep = "")</span></span>
-<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a><span class="in">}</span></span>
-<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>::: {.content-visible when-format="html"}</span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>This document is an annual template for preparation of data that is used in the comprehensive report, <span class="co">[</span><span class="ot">`r pr$comprehensive_report_title`</span><span class="co">](%60r%20pr$comprehensive_report_url%60)</span>.</span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>*Github*</span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a>All project files and source code are hosted in a public GitHub repository, which is accessible by clicking the GitHub cat symbol in the upper left corner of this page.</span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>*Downloads*</span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a>This report can also be downloaded as an Microsoft Word document by clicking the 'W' symbol next to the GitHub cat symbol in the upper left corner. If PDF format is preferred, save the Word document as a PDF using Word, Google Docs, or LibreOffice .</span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>***This online report is not optimized for use on mobile devices, and is best accessed on a desktop or laptop computer.***</span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>&lt;br&gt;</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>:::</span>
 <span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>::: {.content-visible when-format="html"}</span>
-<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>This document is an annual template for preparation of data that is used in the comprehensive report, <span class="co">[</span><span class="ot">`r pr$comprehensive_report_title`</span><span class="co">](%60r%20pr$comprehensive_report_url%60)</span>.</span>
-<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>*Github*</span>
-<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>All project files and source code are hosted in a public GitHub repository, which is accessible by clicking the GitHub cat symbol in the upper left corner of this page.</span>
-<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a>*Downloads*</span>
-<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a>This report can also be downloaded as an Microsoft Word document by clicking the 'W' symbol next to the GitHub cat symbol in the upper left corner. If PDF format is preferred, save the Word document as a PDF within Word, Google Docs, or LibreOffice .</span>
-<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a>***This online report is not optimized for use on mobile devices, and is best accessed on a desktop or laptop computer.***</span>
-<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>&lt;br&gt;</span>
-<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a><span class="in">```{r docx-note}</span></span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a><span class="in">#| output: asis</span></span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a><span class="in">#| eval: !expr fm_docx</span></span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a><span class="in">repo &lt;- pr$github_repo</span></span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a><span class="in">org &lt;- pr$github_org</span></span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a><span class="in">if (!is.null(repo) &amp;&amp; !is.na(repo) &amp;&amp; nzchar(repo)) {</span></span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a><span class="in">  cat("This document is a summary of the preliminary field data for the ", fm_cfg$year, " sampling year. ",</span></span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a><span class="in">      "It omits the detailed documentation of data management, the full QA/QC checklist and the EPA ",</span></span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a><span class="in">      "upload procedures. The complete, detailed report is published with the project repository: ",</span></span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="in">      "https://github.com/", org, "/", repo, " (published book: https://", tolower(org), ".github.io/", repo, "/).\n", sep = "")</span></span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a><span class="in">} else {</span></span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="in">  cat("This document is a summary of the preliminary field data. The complete, detailed report, ",</span></span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a><span class="in">      "including the full QA/QC checklist and data management procedures, is published with the project repository.\n")</span></span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a><span class="in">}</span></span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a><span class="in">```{r docx-note}</span></span>
-<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a><span class="in">#| output: asis</span></span>
-<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a><span class="in">#| eval: !expr fm_docx</span></span>
-<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a><span class="in">repo &lt;- pr$github_repo</span></span>
-<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a><span class="in">org &lt;- pr$github_org</span></span>
-<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a><span class="in">if (!is.null(repo) &amp;&amp; !is.na(repo) &amp;&amp; nzchar(repo)) {</span></span>
-<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a><span class="in">  cat("This document is a summary of the preliminary field data for the ", fm_cfg$year, " sampling year. ",</span></span>
-<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a><span class="in">      "It omits the detailed documentation of data management, the full QA/QC checklist and the EPA ",</span></span>
-<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a><span class="in">      "upload procedures. The complete, detailed report is published with the project repository: ",</span></span>
-<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a><span class="in">      "https://github.com/", org, "/", repo, " (published book: https://", tolower(org), ".github.io/", repo, "/).\n", sep = "")</span></span>
-<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a><span class="in">} else {</span></span>
-<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a><span class="in">  cat("This document is a summary of the preliminary field data. The complete, detailed report, ",</span></span>
-<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a><span class="in">      "including the full QA/QC checklist and data management procedures, is published with the project repository.\n")</span></span>
-<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a><span class="in">}</span></span>
-<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a>\newpage</span></code><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></pre></div>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>\newpage</span></code><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></pre></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 

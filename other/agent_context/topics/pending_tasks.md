@@ -65,3 +65,7 @@ Decisions (user): no separate Quarto project for the prelim report; the docx is 
 - Preface page break in docx via `reference/docx-pagebreak-preface.lua` (filter in `index.qmd`); a raw break in the heading text leaked into HTML, and the `pagebreak` shortcode landed after the heading.
 - Installed `flextable` on this machine (was missing).
 - Open: docx cover, table widths and `@tbl-dup-fails` unchecked visually; HTML sidebar, search and Q cross-links not tested in a browser; `usability_statement.md` still omits "Manual flag" rejections; the Preface text still says "2000 - 2025" (report repo title); `github_repo` is the placeholder `kenai-river-wqx-qaqc`; Word asks to update fields on first open (TOC field is empty until updated). A commit is due (leave regenerated `output/` out).
+
+## Phase E leftovers (moved from AGENTS.md 2026-12-12)
+
+Delete the stray `output/report_docx/*2025.docx`; decide whether `output/report_docx/` is git-ignored; remove the dangling comment above `register_table_printing()` in the qaqc setup chunk; `index.qmd` Preface no longer holds the example callout (it is the first chunk of `qaqc.qmd`).

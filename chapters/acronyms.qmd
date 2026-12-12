@@ -1,0 +1,11 @@
+---
+title: "Acronyms"
+---
+
+This list is shared with the Word summary of the preliminary report. Both read `reference/acronyms.csv`; edit that file to change either.
+
+```{r tbl-acronyms}
+#| tbl-cap: "Acronyms used in this report."
+readr::read_csv(here::here("reference", "acronyms.csv"), show_col_types = FALSE) |>
+  knitr::kable()
+```

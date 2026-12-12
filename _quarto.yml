@@ -51,3 +51,7 @@ bibliography:
   - chapters/prelim_report/references.bib
 
 editor: visual
+
+# Logo in the top margin of the HTML pages (same as the report repo)
+margin-header: |
+  ![](other/documents/images/KWF_logo_resized.png)

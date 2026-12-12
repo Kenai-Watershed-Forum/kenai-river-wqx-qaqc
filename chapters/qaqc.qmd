@@ -2,14 +2,33 @@
 title: "Annual QA/QC Pipeline"
 ---
 
+```{r example-callout}
+#| output: asis
+# Shown only while the template ships its demonstration year; the steps describe how to run the pipeline
+cfg_ex <- yaml::read_yaml(here::here("config.yml"))
+if (isTRUE(cfg_ex$example_output)) {
+  cat("::: {.callout-warning appearance=\"default\" icon=false}\n",
+      "## EXAMPLE OUTPUT ONLY: ", cfg_ex$year, " DEMONSTRATION DATA\n\n",
+      "**This book shows the template repository's example output. The ", cfg_ex$year, " results in it are for demonstration purposes only; they are not a report of any project year.** ",
+      "To produce output for your own year, you must supply your own data:\n\n",
+      "1. Copy the template into a new GitHub repository.\n",
+      "2. Put only your year's raw lab files in `data/<year>/` and fill in the files in `year_files/`.\n",
+      "3. Set `year`, the sampling dates, the lab file names and the `prelim_report:` details (including `github_repo`) in `config.yml`.\n",
+      "4. Set `example_output: false` in `config.yml`, then render the book.\n",
+      ":::\n", sep = "")
+}
+```
+
 ::: {.content-visible when-format="html"}
 ## Introduction
 
 This document runs one project year's raw lab files through ingestion, QA/QC evaluation, WQX formatting and CDX export. Everything year-specific is read from `config.yml`, `year_files/` and `reference/`.
 
-The structure of Part C follows the Data Evaluation Checklist provided by the Alaska Department of Environmental Conservation. Results that fail QA/QC are marked Rejected before upload to the EPA Water Quality Exchange (WQX); they remain in the public record.
+The structure of Part C follows the Data Evaluation Checklist provided by the Alaska Department of Environmental Conservation (see `other\documents\wqx_documents`). Results that fail QA/QC are marked Rejected before upload to the EPA Water Quality Exchange (WQX); they remain in the public record.
 
 Each question in Part C ends with a tag showing how much of its answer the pipeline can compute. MIXED: the pipeline computes part of the answer (tables, checks or figures below the question) and a `MANUAL:` prompt asks you to add what the data cannot show. MANUAL: the answer rests on records and judgment outside the data files, so the question holds only a `MANUAL:` prompt. No question responses are fully automated.
+
+**Note on interactive tables:** scroll the horizontal and vertical arrows to view additional columns and rows.
 
 ------------------------------------------------------------------------
 
@@ -70,7 +89,7 @@ register_table_printing(
 
 ## Pipeline Run
 
-A series of 42 questions are presented below which require response form the user.
+A series of 42 questions (Q1 - Q42) are presented below which require response form the user.
 
 Required order: planned-samples gate, combine_dat, assess_lab_qc, assign_qc_status, assess_holding_times, format_wqx, apply_qaqc_flags, generate_cdx_export. The `format_wqx.R`, `apply_qaqc_flags.R` and `generate_cdx_export.R` scripts read the global environment; the first two also write to it, while `generate_cdx_export.R` runs in its own environment and only writes the files in `output/cdx/`.
 
@@ -133,7 +152,7 @@ write.csv(lab_qc, here("output/qaqc/lab_qc_assessed.csv"), row.names = FALSE)
 
 **1.) Were the appropriate analytical methods used for all parameters? \[MIXED\]**
 
-The QAPP names an analytical method for each parameter (Tables 2 to 5). `reference/qapp_methods.csv` holds those methods, one row per parameter, with the spellings accepted as the same method (case and punctuation are ignored when comparing). Edit that file when a new QAPP is approved. The table below compares the method recorded for every result with the QAPP. This check is informational and never stops the run: a method that differs from the QAPP needs a written reason, which is a judgment call for the project, not a data defect. `analytical_method` is the cleaned value; `analytical_method_raw` is what the lab file reported (see Q22 for any renaming).
+The QAPP names an analytical method for each parameter. `reference/qapp_methods.csv` holds those methods, one row per parameter, with the spellings accepted as the same method (case and punctuation are ignored when comparing). Edit that file when a new QAPP is approved. The table below compares the method recorded for every result with the QAPP. This check is informational and never stops the run: a method that differs from the QAPP needs a written reason, which is a judgment call for the project, not a data defect. `analytical_method` is the cleaned value; `analytical_method_raw` is what the lab file reported (see Q22 for any renaming).
 
 ```{r q01-methods}
 source(here("functions", "check_methods.R"))
@@ -191,7 +210,7 @@ MANUAL: deviations the data cannot show, such as schedule changes, sites moved o
 
 **3.) Were field duplicates, blanks, and/or other QC samples collected as planned? \[MIXED\]**
 
-The planned field QC samples come from the `qc_samples` sheet of `year_files/planned_samples.xlsx` (field duplicates, field blanks, trip blanks; one trip blank row per cooler, counted per site the cooler covers). Q23 compares the whole plan with `dat`; this question lists the same comparison one QC sample at a time. Lab-internal QC (method blanks, laboratory control samples, matrix spikes) is not planned per site and is assessed in Q20. Counts are results (one per analyte), so a sample missing some analytes shows as `partial`.
+The planned field QC samples come from the `qc_samples` sheet of `year_files/planned_samples.xlsx` (field duplicates, field blanks, trip blanks; one trip blank row per cooler, counted per site the cooler covers). Q23 compares the whole plan with `dat`; this question lists the same comparison one QC sample at a time. Lab-internal QC (method blanks, laboratory control samples, matrix spikes) are assessed later in Q20. Counts are results (one per analyte), so a sample missing some analytes shows as `partial`.
 
 Each planned field QC sample, by season, sample type and site.
 
@@ -232,7 +251,7 @@ qc_by_site |>
 
 The first table lists every planned QC sample, so check its `status` column; the second is empty when every QC sample was planned.
 
-Field duplicate frequency. QAPP B.5 calls for field duplicates on a minimum fraction of samples at each sampling event (`qc: duplicate_min_fraction` in `config.yml`). We count a sample as one site-event (one site on one sampling event, whatever the number of analytes), so `primary_sites` is the number of sites with primary results and `duplicate_sites` the number of sites with a field duplicate. `min_required` is the minimum fraction times `primary_sites`, rounded up. The QAPP is inconsistent on how many replicates are required per event and the unit of "samples" is our interpolation (see `topics/qapp_revision_notes.md`). The table is informational and never stops the run.
+Field duplicate frequency. QAPP section B.5 calls for field duplicates on a minimum fraction of samples at each sampling event (`qc: duplicate_min_fraction` in `config.yml`). We count a sample as one site-event (one site on one sampling event, whatever the number of analytes), so `primary_sites` is the number of sites with primary results and `duplicate_sites` the number of sites with a field duplicate. `min_required` is the minimum fraction times `primary_sites`, rounded up. The QAPP is inconsistent on how many replicates are required per event and the unit of "samples" is our interpolation (see `topics/qapp_revision_notes.md`). The table is informational and never stops the run.
 
 ```{r q03-frequency}
 season_of <- function(d) {
@@ -374,7 +393,7 @@ MANUAL: yes or no, did the laboratory reports provide reporting limits for all a
 Site names and dates are not left to a visual check alone. The pipeline enforces them at several stages, listed below; this question adds a grid of collection times and asks for a manual review.
 
 | Stage | What it enforces | Where |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | Label mapping | Every sample label from a laboratory file maps to a `monitoring_location_id` through the lab's matching table (`sgs_site_names_matching_table.xlsx`) or the label mapping in `config.yml`. An unmapped label stops the run. | `functions/ingest_*.R` |
 | Data contract | IDs are bare digits and exist in `reference/baseline_sites.csv`; the site code agrees with the reference river mile and mainstem or tributary class; collection dates fall on the configured sampling dates and in the configured year; run and receipt dates are not before the collection date. Errors stop the run. | `check_dat_contract()` |
 | Label audit | A river mile written in a lab's label is compared with the mapped site (Q4). | `audit_site_labels()` |
