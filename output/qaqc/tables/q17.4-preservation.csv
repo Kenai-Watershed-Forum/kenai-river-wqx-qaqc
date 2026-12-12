@@ -1,0 +1,8 @@
+lab_name,epa_analysis_id,result_sample_fraction,preservative
+SGS,200.8,Dissolved,NA
+SGS,200.8,Unfiltered,NA
+SGS,4500-NO3(F),Total,H2SO4
+SGS,4500-P-E,Total,H2SO4
+SGS,8260D,Volatile,HCl
+SWWTP,2540-D,Suspended,NA
+SWWTP,9222D,None,Sodium thiosulfate

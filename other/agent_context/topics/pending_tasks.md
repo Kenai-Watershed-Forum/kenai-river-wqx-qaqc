@@ -69,3 +69,7 @@ Decisions (user): no separate Quarto project for the prelim report; the docx is 
 ## Phase E leftovers (moved from AGENTS.md 2026-12-12)
 
 Delete the stray `output/report_docx/*2025.docx`; decide whether `output/report_docx/` is git-ignored; remove the dangling comment above `register_table_printing()` in the qaqc setup chunk; `index.qmd` Preface no longer holds the example callout (it is the first chunk of `qaqc.qmd`).
+
+## Review notes (2026-12-12)
+
+User is reviewing `qaqc.qmd` question by question: Q1-Q4 and Q9 edited (not rendered). Table numbering (`show_table.R`) applies to chunks labelled `qNN-name`; `cdx-file-summary` stays unnumbered (offer "Table E.1"). The Word acronym table and `chapters/acronyms.qmd` both read `reference/acronyms.csv`; open: whether to rewrite LOD/MDL wording to QAPP terms (then add a `qapp_revision_notes.md` row). Open: token use, AGENTS.md is about 10.9 KB vs the 9 KB target; trim Style Preferences if wanted.

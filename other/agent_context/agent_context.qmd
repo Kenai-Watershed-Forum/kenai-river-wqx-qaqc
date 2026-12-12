@@ -150,6 +150,12 @@ q1) the table columns "analytical_method" and "analytical_method_raw" should be 
 
 q2) we should revise the text explaining this question. currently, it begins by explaining how it fits in within the context of q3 and q23. the reader does not know yet what those questions are. we should start out by explaining first what is q2
 
-q3) \
+q3) clarify what is meant by "an analyte with no results takes the source of the other analytes in its group"
+
+q9) make the first table that appears under this question folded up by default, with the option to click to view the table of review functions
+
+notes3
+
+\
 \
 \

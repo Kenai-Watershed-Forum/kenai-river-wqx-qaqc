@@ -43,6 +43,7 @@ check_methods <- function(dat, ref) {
 
   combos |>
     dplyr::mutate(qapp_method = qapp, status = status) |>
+    dplyr::relocate(analytical_method_raw, .after = analytical_method) |>
     dplyr::arrange(factor(status, c("differs from QAPP", "not in QAPP table", "matches QAPP")),
                    analyte, result_sample_fraction)
 }

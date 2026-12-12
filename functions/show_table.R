@@ -2,7 +2,8 @@
 #
 # register_table_printing() makes every data frame or tibble that a chunk leaves
 # visible render as a table, so chunks need no edits. Each table is also written to
-# output/qaqc/tables/<chunk label>.csv.
+# output/qaqc/tables/<id>.csv. Tables in a chunk labelled qNN-name are numbered in document order per
+# question (Table 6.1, 6.2, ...) and saved as qNN.k-name.csv; the caption reads "Table 6.1 data: <path>".
 #   HTML: the full table in a scroll box with a pinned header row (plain HTML table).
 #   docx (and other non-HTML formats): a flextable; tables above max_rows or max_cols are
 #   replaced by a note that points to the HTML report and the CSV.
@@ -22,10 +23,11 @@ scroll_css <- paste0(
   "padding:4px 8px;border-bottom:2px solid #888;white-space:nowrap;}",
   "table.kwf-table tbody td{padding:3px 8px;border-bottom:1px solid #e3e3e3;vertical-align:top;}",
   "table.kwf-table .num{text-align:right;}",
+  ".kwf-empty{border:1px dashed #aaa;color:#666;font-size:0.85em;font-style:italic;padding:0.5em 0.8em;margin:0 0 0.8em 0;}",
   "</style>"
 )
 
-html_table <- function(df, caption = NULL) {
+html_table <- function(df, caption = NULL, caption_html = NULL) {
   disp <- prep_table_display(df)
   is_num <- vapply(df, is.numeric, logical(1))
   esc <- function(v) ifelse(is.na(v), "", htmltools::htmlEscape(v))
@@ -33,7 +35,13 @@ html_table <- function(df, caption = NULL) {
   cells <- Map(function(col, num) paste0("<td", if (num) " class=\"num\"" else "", ">", esc(col), "</td>"),
                disp, is_num)
   rows <- paste0("<tr>", do.call(paste0, unname(cells)), "</tr>", collapse = "\n")
-  cap <- if (is.null(caption)) "" else paste0("<caption>", htmltools::htmlEscape(caption), "</caption>")
+  cap <- if (!is.null(caption_html)) {
+    paste0("<caption>", caption_html, "</caption>")
+  } else if (is.null(caption)) {
+    ""
+  } else {
+    paste0("<caption>", htmltools::htmlEscape(caption), "</caption>")
+  }
   paste0("<div class=\"kwf-scroll\"><table class=\"kwf-table\">", cap, "<thead><tr>", th,
          "</tr></thead>\n<tbody>\n", rows, "\n</tbody></table></div>")
 }
@@ -97,9 +105,39 @@ csv_reference <- function(id, github_url = "") {
   paste0("[`", rel, "`](", sub("/+$", "", github_url), "/blob/HEAD/", rel, ")")
 }
 
+# HTML version of csv_reference() for use inside a caption
+csv_reference_html <- function(id, github_url = "") {
+  rel <- file.path(csv_rel_dir, paste0(id, ".csv"))
+  if (is.null(github_url) || is.na(github_url) || !nzchar(github_url)) {
+    return(paste0("<code>", rel, "</code>"))
+  }
+  paste0("<a href=\"", sub("/+$", "", github_url), "/blob/HEAD/", rel, "\"><code>", rel, "</code></a>")
+}
+
+# Placeholder for a table that is empty in this run. It must read as "a table would print here",
+# not as a comment on the table above. Empty tables get no number and no CSV.
+empty_table_box <- function(what = NULL, format = NULL, message = NULL) {
+  if (is.null(format)) format <- if (knitr::is_html_output()) "html" else "docx"
+  if (is.null(message)) {
+    message <- if (!is.null(what) && nzchar(what)) {
+      paste0("No ", what, " in this run, so no table is printed here.")
+    } else {
+      "Nothing to list in this run, so no table is printed here."
+    }
+  }
+  note <- " (An empty table gets no table number or CSV file.)"
+  if (format == "html") {
+    return(knitr::asis_output(paste0(
+      "\n\n```{=html}\n", scroll_css, "\n<div class=\"kwf-empty\">",
+      htmltools::htmlEscape(paste0(message, note)), "</div>\n```\n\n")))
+  }
+  knitr::asis_output(paste0("\n\n*[No table: ", message, note, "]*\n\n"))
+}
+
+# table_label (e.g. "6.1") turns the CSV reference into the numbered caption "Table 6.1 data: <path>"
 show_table <- function(df, id = "table", caption = NULL, max_rows = 40, max_cols = 10,
                        github_url = "", table_dir = here::here(csv_rel_dir),
-                       format = NULL, empty_message = "No rows.") {
+                       format = NULL, empty_message = "No rows.", table_label = NULL) {
   if (is.null(format)) format <- if (knitr::is_html_output()) "html" else "docx"
   n_row <- nrow(df)
   n_col <- ncol(df)
@@ -107,9 +145,13 @@ show_table <- function(df, id = "table", caption = NULL, max_rows = 40, max_cols
   dir.create(table_dir, recursive = TRUE, showWarnings = FALSE)
   readr::write_csv(prep_table_csv(df), file.path(table_dir, paste0(id, ".csv")))
   csv_ref <- csv_reference(id, github_url)
+  numbered <- !is.null(table_label)
+  cap_prefix <- if (numbered) paste0("Table ", table_label, " data: ") else NULL
+  if (numbered) caption <- paste0(cap_prefix, file.path(csv_rel_dir, paste0(id, ".csv")))
 
   if (n_row == 0) {
-    return(knitr::asis_output(paste0("\n\n*", empty_message, "*\n\n")))
+    return(empty_table_box(format = format,
+                           message = if (identical(empty_message, "No rows.")) NULL else empty_message))
   }
 
   if (format != "html" && (n_row > max_rows || n_col > max_cols)) {
@@ -120,9 +162,11 @@ show_table <- function(df, id = "table", caption = NULL, max_rows = 40, max_cols
   }
 
   if (format == "html") {
+    cap_html <- if (numbered) paste0(cap_prefix, csv_reference_html(id, github_url)) else NULL
+    ref_line <- if (numbered) "" else paste0("*Table data: ", csv_ref, "*\n\n")
     return(knitr::asis_output(paste0(
-      "\n\n```{=html}\n", scroll_css, "\n", html_table(df, caption), "\n```\n\n",
-      "*Table data: ", csv_ref, "*\n\n"
+      "\n\n```{=html}\n", scroll_css, "\n", html_table(df, caption, caption_html = cap_html), "\n```\n\n",
+      ref_line
     )))
   }
 
@@ -136,7 +180,7 @@ show_table <- function(df, id = "table", caption = NULL, max_rows = 40, max_cols
 
   res <- knitr::knit_print(ft)
   knitr::asis_output(
-    paste0(as.character(res), "\n\n*Table data: ", csv_ref, "*\n\n"),
+    paste0(as.character(res), if (numbered) "\n\n" else paste0("\n\n*Table data: ", csv_ref, "*\n\n")),
     meta = attr(res, "knit_meta")
   )
 }
@@ -147,6 +191,20 @@ register_table_printing <- function(max_rows = 40, max_cols = 10, github_url = "
   method <- function(x, ...) {
     label <- knitr::opts_current$get("label")
     if (is.null(label)) label <- "table"
+    # Empty tables get no number, caption or CSV, so the numbering has no gaps
+    if (nrow(x) == 0) return(empty_table_box(what = knitr::opts_current$get("empty_what")))
+    if (grepl("^q[0-9]+(-.*)?$", label)) {
+      # Numbered per question in document order: Table 6.1, 6.2, ...
+      q <- as.integer(regmatches(label, regexpr("[0-9]+", label)))
+      key <- paste0("q", q)
+      k <- (if (is.null(counts[[key]])) 0 else counts[[key]]) + 1
+      counts[[key]] <- k
+      suffix <- sub("^q[0-9]+", "", label)
+      id <- paste0(sprintf("q%02d.%d", q, k), suffix)
+      return(show_table(x, id = id, max_rows = max_rows, max_cols = max_cols,
+                        github_url = github_url, table_dir = table_dir,
+                        table_label = paste0(q, ".", k)))
+    }
     n <- if (is.null(counts[[label]])) 0 else counts[[label]]
     counts[[label]] <- n + 1
     id <- if (n == 0) label else paste0(label, "-", n + 1)

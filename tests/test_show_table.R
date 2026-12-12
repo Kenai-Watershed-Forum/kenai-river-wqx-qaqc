@@ -40,6 +40,16 @@ test_that("empty tables show the message", {
   expect_match(as.character(out), "Nothing to report.", fixed = TRUE)
 })
 
+test_that("empty tables render a placeholder that names what is missing, in html and docx", {
+  html <- as.character(empty_table_box(what = "failed checks", format = "html"))
+  expect_match(html, "kwf-empty", fixed = TRUE)
+  expect_match(html, "No failed checks in this run", fixed = TRUE)
+  docx <- as.character(empty_table_box(what = "failed checks", format = "docx"))
+  expect_match(docx, "[No table: No failed checks", fixed = TRUE)
+  expect_false(grepl("kwf-empty", docx, fixed = TRUE))
+  expect_match(as.character(empty_table_box(format = "docx")), "Nothing to list", fixed = TRUE)
+})
+
 test_that("docx replaces tables above the row or column limit with a note", {
   long <- tibble::tibble(a = 1:50)
   out <- show_table(long, id = "long", table_dir = tmp_dir, format = "docx", max_rows = 40,
@@ -69,4 +79,12 @@ test_that("html tables have a pinned header, escaped text and right-aligned numb
   expect_match(txt, "a&lt;b", fixed = TRUE)
   expect_match(txt, "position:sticky", fixed = TRUE)
   expect_match(txt, "<td class=\"num\">1.5</td>", fixed = TRUE)
+})
+
+test_that("numbered tables get a Table N.k caption and qNN.k file name", {
+  tmp_dir <- file.path(tempdir(), "numbered_tables")
+  txt <- as.character(show_table(tibble::tibble(a = 1), id = "q06.2-samples", table_dir = tmp_dir,
+                                 format = "html", table_label = "6.2"))
+  expect_match(txt, "Table 6.2 data: <code>output/qaqc/tables/q06.2-samples.csv</code>", fixed = TRUE)
+  expect_true(file.exists(file.path(tmp_dir, "q06.2-samples.csv")))
 })

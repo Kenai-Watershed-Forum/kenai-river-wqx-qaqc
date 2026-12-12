@@ -1,0 +1,12 @@
+result_analytical_method_id,equipment_id,thermal_preservative,sample_container_type,sample_container_color,chemical_preservative,n_results
+120.1,Probe/Sensor,,,,,45
+150.1,Probe/Sensor,,,,,45
+170.1,Probe/Sensor,,,,,45
+180.1,Probe/Sensor,,,,,45
+200.8,Water Bottle,Cold Packs (4 deg C),Plastic Bottle,Opaque,,403
+2540-D,Water Bottle,Cold Packs (4 deg C),Plastic Bottle,Opaque,,46
+360.1,Probe/Sensor,,,,,42
+4500-NO3(F),Water Bottle,Cold Packs (4 deg C),Plastic Bottle,Opaque,H2SO4,46
+4500-P-E,Water Bottle,Cold Packs (4 deg C),Plastic Bottle,Opaque,H2SO4,46
+8260D,Water Bottle,Cold Packs (4 deg C),Glass Vial,Amber,HCl,48
+9222D,Water Bottle,Cold Packs (4 deg C),Plastic Bottle,Clear,Sodium thiosulfate,46

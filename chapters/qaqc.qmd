@@ -166,6 +166,7 @@ check_methods(dat, qapp_ref)
 QAPP parameters with no result this year (informational; whether each planned result arrived is assessed in Q23).
 
 ```{r q01-missing}
+#| empty_what: "QAPP parameters without results"
 qapp_without_results(dat, qapp_ref)
 ```
 
@@ -177,7 +178,7 @@ MANUAL: yes or no, were the appropriate methods used for all parameters? For eve
 
 **2.) Were there any deviations from the sampling plan? \[MIXED\]**
 
-Q2 shows the deviations that Q23 and Q3 do not: when samples were collected and which sites were sampled. Missing results by analyte are in Q23 and the field QC samples are in Q3, so neither is repeated here. Both tables below use primary results only and are informational; they never stop the run.
+Q2 asks whether the field work followed the sampling plan in `year_files/planned_samples.xlsx`. Two things are compared with the plan here: when samples were collected (the collection dates) and which sites were sampled. Both tables below use primary results only (not field QC samples) and are informational; they never stop the run. Deviations in the number of results per analyte are covered in Q23 and in the field QC samples in Q3, so they are not repeated here.
 
 Collection dates found in the data, by sampling event (the event nearest each date), against the planned date in `config.yml`. `matches_plan` is FALSE for a collection date other than the planned one.
 
@@ -199,6 +200,7 @@ site_cover$summary
 Sites planned but not sampled, and sites sampled that are not on the plan.
 
 ```{r q02-site-deviations}
+#| empty_what: "site deviations from the sampling plan"
 site_cover$deviations
 ```
 
@@ -243,6 +245,7 @@ qc_by_site |>
 Field QC samples collected at a site where none was planned (for example a duplicate taken at a different site than the one entered on the plan).
 
 ```{r q03-unplanned}
+#| empty_what: "unplanned QC samples"
 qc_by_site |>
   filter(planned == 0, extra > 0) |>
   select(season, sample_type, river_mile, monitoring_location_id, results = extra) |>
@@ -251,7 +254,7 @@ qc_by_site |>
 
 The first table lists every planned QC sample, so check its `status` column; the second is empty when every QC sample was planned.
 
-Field duplicate frequency. QAPP section B.5 calls for field duplicates on a minimum fraction of samples at each sampling event (`qc: duplicate_min_fraction` in `config.yml`). We count a sample as one site-event (one site on one sampling event, whatever the number of analytes), so `primary_sites` is the number of sites with primary results and `duplicate_sites` the number of sites with a field duplicate. `min_required` is the minimum fraction times `primary_sites`, rounded up. The QAPP is inconsistent on how many replicates are required per event and the unit of "samples" is our interpolation (see `topics/qapp_revision_notes.md`). The table is informational and never stops the run.
+*Field duplicate frequency -* QAPP section B.5 calls for field duplicates on a minimum fraction of samples at each sampling event (`qc: duplicate_min_fraction` in `config.yml`). We count a sample as one site-event (one site on one sampling event, whatever the number of analytes), so `primary_sites` is the number of sites with primary results and `duplicate_sites` the number of sites with a field duplicate. `min_required` is the minimum fraction times `primary_sites`, rounded up. The QAPP is inconsistent on how many replicates are required per event and the unit of "samples" is our interpolation (see `topics/qapp_revision_notes.md`). The table is informational and never stops the run.
 
 ```{r q03-frequency}
 season_of <- function(d) {
@@ -282,15 +285,16 @@ MANUAL: reasons for any planned QC sample not collected or taken at a different 
 
 **4.) Do the laboratory reports provide results for all sites and parameters? \[MIXED\]**
 
-Q4 shows each laboratory's report, and each field instrument's records, against the sampling plan. `source_type` separates laboratories (which report analytical results) from field instruments (meters read in the field, such as a multiparameter probe or a turbidimeter); `source` is the laboratory or the instrument model. Missing results by analyte and site are in Q23 and the sites sampled are in Q2, so neither is repeated here. Primary results and field QC samples (duplicates, field blanks, trip blanks) are both counted, because a report that lacks a planned QC sample is also incomplete. The tables are informational and never stop the run.
+Q4 shows each laboratory's report, and each field instrument's records, against the sampling plan. `source_type` separates laboratories (which report analytical results) from field instruments (meters read in the field, such as a multiparameter probe or a turbidimeter); `source` is the laboratory or the instrument model. Missing results by analyte and site are in Q23 and the sites sampled are in Q2, so neither is repeated here. Primary results and field QC samples (duplicates, field blanks, trip blanks) are both counted, because a report that lacks a planned QC sample is also incomplete. The tables are informational and never stop automated aspects of this script.
 
-Each planned analyte is assigned to the source that reported it; an analyte with no results takes the source of the other analytes in its group, and `(no lab identified)` appears when none can be inferred. `received` is capped at `planned`, so extra results never offset a missing one (extras are listed in Q23).
+Each planned analyte is assigned to the source (laboratory or field instrument) that reported its results. Analytes are organized in groups (for example the metals, or the nutrients), and every analyte in a group normally comes from the same source. If a planned analyte has no results at all, there is no report to read its source from, so the check assumes it was to come from the source that reported the other analytes in its group; a missing analyte is then counted against that source. If no analyte in the group has results either, the source cannot be inferred and `(no lab identified)` appears. `received` is capped at `planned`, so extra results never offset a missing one (extras are listed in Q23).
 
 For each planned analyte, site, sample type and season (one cell), `planned` is the number of results the plan expects and `received` is the number of results in the data, capped at `planned`. The tables sum these over the grouping shown.
 
 $$\text{received (capped)} = \min(\text{results in data},\ \text{planned}) \qquad \text{pct\_received} = 100 \times \frac{\text{received (capped)}}{\text{planned}}$$
 
 ```{r q04-lab}
+#| empty_what: "partial laboratory reports"
 source(here("functions", "check_lab_completeness.R"))
 
 q04_in_situ <- read.csv(file.path(cfg$templates_dir, "in_situ_methods.csv"),
@@ -319,7 +323,7 @@ MANUAL: yes or no, do the laboratory reports provide results for all sites and p
 
 **5.) Is a copy of the Chain of Custody included with the laboratory reports? \[MANUAL\]**
 
-MANUAL: yes or no, is a copy of the chain of custody included with the laboratory reports for every sampling event and every laboratory? Name the file for each event and laboratory (stored beside the lab reports in `data/<year>/`), and for any event or laboratory without one, say why and whether a copy was requested (not yet written for this year).
+MANUAL: yes or no, is a copy of the chain of custody included with the laboratory reports for every sampling event and every laboratory? Name the file for each event and laboratory (stored beside the lab reports in `data/<year>/`), and for any event or laboratory without one, say why and whether a copy was requested.
 
 <br>
 
@@ -373,6 +377,7 @@ Supporting documents (stored in `reference/lab_docs/`):
 The table shows, for each laboratory and method, the share of results that carry each limit and a unit. `limit_source` is `Project-entered` for laboratories whose limits the project supplies. In-situ meter results are left out because they have no laboratory reporting limit.
 
 ```{r q08-limits}
+#| empty_what: "results missing a reporting limit or unit"
 source(here("functions", "check_lab_supporting_info.R"))
 
 lab_limit_summary(dat, q06_in_situ, config$qc$project_entered_limit_labs)
@@ -390,19 +395,26 @@ MANUAL: yes or no, did the laboratory reports provide reporting limits for all a
 
 **9.) Are site names, dates, and times correct and as expected? \[MIXED\]**
 
-Site names and dates are not left to a visual check alone. The pipeline enforces them at several stages, listed below; this question adds a grid of collection times and asks for a manual review.
+Site names and dates are not left to a visual check alone. The pipeline enforces them at several stages, listed in the table below (click to expand); this question adds a grid of collection times and asks for a manual review.
+
+<details>
+
+<summary>Review functions: where site names, dates and times are enforced</summary>
 
 | Stage | What it enforces | Where |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | Label mapping | Every sample label from a laboratory file maps to a `monitoring_location_id` through the lab's matching table (`sgs_site_names_matching_table.xlsx`) or the label mapping in `config.yml`. An unmapped label stops the run. | `functions/ingest_*.R` |
 | Data contract | IDs are bare digits and exist in `reference/baseline_sites.csv`; the site code agrees with the reference river mile and mainstem or tributary class; collection dates fall on the configured sampling dates and in the configured year; run and receipt dates are not before the collection date. Errors stop the run. | `check_dat_contract()` |
 | Label audit | A river mile written in a lab's label is compared with the mapped site (Q4). | `audit_site_labels()` |
 | Plan comparison | Collection dates and sites are compared with the plan (Q2, Q23). | `check_sampling_dates()`, `check_site_coverage()` |
 | Export guard | Upload IDs carry no `KENAI_WQX-` prefix and match the registered stations (Q28). | `check_cdx_ids()` |
 
+</details>
+
 The grid below shows each site in river-mile order (names from `reference/baseline_sites.csv`) with one column per collection date found in the data. A cell holds the earliest collection time (HH:MM) among the site's primary results that day; field QC samples are left out. A blank cell means no primary result for that site and date, and `(no time)` means results exist but none has a collection time.
 
 ```{r q09-grid}
+#| empty_what: "results missing a collection time"
 source(here("functions", "check_site_times.R"))
 
 site_event_times(dat, q04_sites_ref)
@@ -485,6 +497,7 @@ q16_dat |>
 ```
 
 ```{r q16-list}
+#| empty_what: "rejected in-situ results"
 q16_dat |>
   filter(qc_status == "Rejected") |>
   select(monitoring_location_id, activity_start_date, activity_type, characteristic_name,
@@ -499,7 +512,7 @@ MANUAL: yes or no, is any in-situ field data rejected, and why? Include any read
 
 **17.) Were preservation, hold time and temperature requirements met? \[MIXED\]**
 
-Hold time is the elapsed time from collection to the start of analysis, compared with `reference/wqx_templates/sample_holding_times.csv`. In-situ meter readings are Not applicable. A missing time of day is bracketed (earliest and latest possible elapsed time); a row is Not evaluable only when the answer depends on the missing value, or when the method has no limit in the table. A result that exceeds its limit is Rejected in the export (reason `Hold time exceeded`). Lab receipt is not used in the calculation; it is cross-checked only (collection, receipt and analysis must be in order).
+Hold time is the elapsed time from collection to the start of lab analysis, compared with `reference/wqx_templates/sample_holding_times.csv`. In-situ meter readings are not applicable. A missing time of day is bracketed (earliest and latest possible elapsed time); a row is not evaluable only when the answer depends on the missing value, or when the method has no limit in the table. A result that exceeds its hold time limit is Rejected in the export (reason `Hold time exceeded`). Lab receipt is not used in the calculation; it is cross-checked only (collection, receipt and analysis must be in order).
 
 ```{r q17-holdtimes}
 holding_times |>
@@ -516,6 +529,7 @@ holding_times |>
 ```
 
 ```{r q17-exceptions}
+#| empty_what: "in-situ results or receipts needing attention"
 holding_times |>
   filter(hold_status %in% c("Fail", "Not evaluable") | receipt_check == "Out of order") |>
   select(sample, analyte, lab_name, epa_analysis_id, elapsed_hours, max_hold_hours,
@@ -530,7 +544,7 @@ holding_times |>
   count(lab_name, receipt_check)
 ```
 
-Receipt times for the wastewater treatment plant samples (fecal coliform and TSS) are sometimes hand-written on the chain of custody, so they are entered by hand in `config.yml` (`rec_date`, `rec_time`). "Not recorded" above means that entry is blank. Sample temperature at receipt and preservation are not in the lab data tables; confirm them against the laboratory receipt documentation and chain of custody and record the finding in the text below.
+Receipt times for the wastewater treatment plant samples (fecal coliform and TSS) are sometimes hand-written on the chain of custody, so they are entered by hand in `config.yml` (`rec_date`, `rec_time`). "Not recorded" above means that entry is blank. If sample temperature at receipt and preservation are not in the lab data tables; confirm them against the laboratory receipt documentation and chain of custody and record the finding in the text below.
 
 ```{r q17-preservation}
 dat |>
@@ -557,6 +571,7 @@ dt_pairs |>
 ```
 
 ```{r q18-exceptions}
+#| empty_what: "dissolved-above-total pairs"
 dt_pairs |>
   filter(startsWith(dt_status, "Dissolved >")) |>
   select(monitoring_location_id, activity_start_date, characteristic_name, unit,
@@ -657,6 +672,7 @@ lab_qc |>
 ```
 
 ```{r q20-fails}
+#| empty_what: "failed laboratory QC records"
 lab_qc |>
   filter(qc_result == "Fail") |>
   select(lab_name, season, qc_group, sample_type, sample_id, analyte, analytical_method,
@@ -742,6 +758,7 @@ rejected |>
 ```
 
 ```{r q21-list}
+#| empty_what: "rejected results"
 rejected |>
   select(monitoring_location_id, activity_start_date, activity_type, characteristic_name,
          result_sample_fraction, result_value, result_unit, qc_fail_reason)
@@ -774,6 +791,7 @@ dat |>
 Method names. `analytical_method_raw` holds the method exactly as the lab file reports it; `analytical_method` is the cleaned value used for the lookups.
 
 ```{r q22-methods}
+#| empty_what: "changed method names"
 dat |>
   filter(analytical_method != analytical_method_raw) |>
   count(lab_name, analytical_method_raw, analytical_method, name = "results")
@@ -794,6 +812,7 @@ dat |>
 Field-meter value corrections. A correction is made in the source workbook: the corrected number goes in the `Corrected Value` column and the reason in the row's QC Notes. A result is its `Corrected Value` when one is present, otherwise its `Value`. The table lists every replicate where the corrected value replaced the original, before replicates were averaged (`excel_row` is the row in the workbook).
 
 ```{r q22-ysi}
+#| empty_what: "corrected values"
 res$ysi_corrected
 ```
 
@@ -849,6 +868,7 @@ planned_cmp |>
 Planned results not received, by season, sample type, analyte and fraction, with the river miles affected.
 
 ```{r q23-missing}
+#| empty_what: "planned results that are missing"
 site_rm <- read_planned_samples(cfg$planned_samples_path)$sites |>
   transmute(monitoring_location_id = as.character(monitoring_location_id), river_mile)
 
@@ -868,6 +888,7 @@ The table above is empty when no planned result is missing.
 Results received but not planned (not counted in the expected total, and never raise the accepted count).
 
 ```{r q23-unplanned}
+#| empty_what: "received results that were not planned"
 planned_cmp |>
   filter(unplanned > 0) |>
   left_join(site_rm, by = "monitoring_location_id") |>
@@ -1060,6 +1081,7 @@ site_check |>
 Every count above should be zero except `sampled_location_differs_from_qapp`, which is informational (the registered location is still used for the upload). Each location with a problem or a sampled-location difference is listed below and written to `output/qaqc/q28_coordinate_differences.csv`. Use the blank `notes` column to describe each one (where the crew sampled and why); a difference is documented, not fixed by adding a new location. Notes already in that file are kept when the document is re-rendered (matched on location ID and issue).
 
 ```{r q28-problems}
+#| empty_what: "location problems"
 q28_path <- here("output/qaqc/q28_coordinate_differences.csv")
 
 coord_diffs <- site_check |>
@@ -1630,6 +1652,7 @@ q38
 Lines where the export count differs from the plan:
 
 ```{r q38-differences}
+#| empty_what: "export counts that differ from the plan"
 q38 |>
   filter(export_vs_plan != 0) |>
   select(characteristic_name, sample_fraction, sample_type, planned, in_export, export_vs_plan)
@@ -1686,6 +1709,7 @@ q39 |>
 `n_no_value` counts results with no numeric value (for example non-detects reported blank); how non-detects are reported is checked in Q41. A result with no unit takes the unit of the other results of the same Characteristic when there is only one; a unit of `(missing)` remains only when that is not possible (Q40). Range rows that name a Characteristic are tied to its unit, so if a year reports a Characteristic in a different unit (for example mg/L instead of ug/L), only the default row for that unit applies until a specific row is added.
 
 ```{r q39-outside}
+#| empty_what: "detected results outside their plausible range"
 q39 |>
   filter(outside) |>
   select(activity_id, characteristic_name, result_value, result_unit, min_plausible, max_plausible, qc_status) |>
@@ -1757,6 +1781,7 @@ q40_gaps |>
 Results on each side of any unreviewed gap:
 
 ```{r q40-flagged}
+#| empty_what: "gaps needing review"
 in_situ_methods <- read.csv(here("reference/wqx_templates/in_situ_methods.csv"), colClasses = "character")$analytical_method
 q40_origin <- export_dat |>
   distinct(activity_id, dat_row) |>
@@ -1796,6 +1821,7 @@ Every check below stops the render on failure (a missing MDL is a warning). Fiel
 6.  LOQs of one Characteristic and sampling event do not span a gap of `qc: unit_scale_gap_decades` or more (the Q40 method), which would suggest a limit reported in a different unit. Acknowledgments in `year_files/unit_scale_reviewed.csv` apply here too.
 
 ```{r q41}
+#| empty_what: "failed checks"
 source(here("functions/check_detection_limits.R"))
 uom_codes <- read.csv(here("reference/wqx_templates/wqx_uom_codes.csv"), colClasses = "character")$code
 in_situ_methods <- read.csv(here("reference/wqx_templates/in_situ_methods.csv"), colClasses = "character")$analytical_method
@@ -1882,6 +1908,7 @@ export_dat |>
 ```
 
 ```{r q42-detections}
+#| empty_what: "blank detections"
 blank_pairs |>
   distinct(blank_type, blank_activity_id, blank_location, activity_start_date,
            characteristic_name, result_sample_fraction, blank_value, blank_unit,
@@ -1891,6 +1918,7 @@ blank_pairs |>
 The table above lists every blank result with a detection; it is empty when there are none.
 
 ```{r q42-related}
+#| empty_what: "related primary results"
 blank_decision_status(blank_pairs, manual_flags) |>
   select(blank_type, blank_activity_id, activity_start_date, characteristic_name,
          result_sample_fraction, blank_value, blank_unit, primary_location,
