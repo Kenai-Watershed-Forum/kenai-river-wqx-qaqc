@@ -402,7 +402,7 @@ Site names and dates are not left to a visual check alone. The pipeline enforces
 <summary>Review functions: where site names, dates and times are enforced</summary>
 
 | Stage | What it enforces | Where |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | Label mapping | Every sample label from a laboratory file maps to a `monitoring_location_id` through the lab's matching table (`sgs_site_names_matching_table.xlsx`) or the label mapping in `config.yml`. An unmapped label stops the run. | `functions/ingest_*.R` |
 | Data contract | IDs are bare digits and exist in `reference/baseline_sites.csv`; the site code agrees with the reference river mile and mainstem or tributary class; collection dates fall on the configured sampling dates and in the configured year; run and receipt dates are not before the collection date. Errors stop the run. | `check_dat_contract()` |
 | Label audit | A river mile written in a lab's label is compared with the mapped site (Q4). | `audit_site_labels()` |
@@ -560,9 +560,17 @@ MANUAL: receipt temperature and preservation finding (not yet written for this y
 
 **18.) Are dissolved metal quantities less than total metals quantities? \[MIXED\]**
 
-For every characteristic measured in both fractions at the same location and date (primary samples only), the dissolved result is compared with the total result. A Dissolved result comes from a filtered sample and a total result from an unfiltered one (SGS flags these `L` and `.` in its data deliverable; `Total` and `Unfiltered` are both treated as total). Results are compared in ug/L. A pair is Not comparable when either result is a non-detect or below the quantification limit. Dissolved above total is reported in two tiers: within tolerance, when the relative percent difference is no larger than the duplicate RPD limit for that characteristic (`rpd_threshold()`), or exceeding tolerance. The tolerance is a project convention; the QAPP does not state one.
+For every characteristic measured in both fractions at the same location and date (primary samples only), the dissolved result is compared with the total result. A Dissolved result comes from a filtered sample and a total result from an unfiltered one (SGS flags these `L` and `.` in its data deliverable; `Total` and `Unfiltered` are both treated as total). Results are compared in ug/L. A pair is Not comparable when either result is a non-detect or below the quantification limit.
 
-This comparison does not reject anything by itself. Every pair that exceeds tolerance needs a decision recorded in `year_files/{year}_data_flag_decisions.csv` (`flag` Y rejects, N accepts, with `notes`; a blank `result_sample_fraction` applies to both results). The pipeline stops before the export until each exceedance has a decision.
+Dissolved above total is reported in two tiers:
+
+- Within tolerance, i.e. when the relative percent difference is no larger than the duplicate RPD limit for that characteristic (`rpd_threshold()`), or
+
+- Exceeding tolerance.
+
+  - Note: the tolerance is a convention of this template; the current QAPP does not state one. Future QAPP updates will adopt recommended best practices from agency partners.
+
+This comparison does not reject any results by itself. Every pair that exceeds tolerance needs a manual decision recorded in `year_files/{year}_data_flag_decisions.csv` (`flag` Y rejects, N accepts, with `notes`; a blank `result_sample_fraction` applies to both results). The pipeline stops before the export until each exceedance has a decision recorded.
 
 ```{r q18-summary}
 dt_pairs |>
