@@ -560,15 +560,17 @@ MANUAL: receipt temperature and preservation finding (not yet written for this y
 
 **18.) Are dissolved metal quantities less than total metals quantities? \[MIXED\]**
 
-For every characteristic measured in both fractions at the same location and date (primary samples only), the dissolved result is compared with the total result. A Dissolved result comes from a filtered sample and a total result from an unfiltered one (SGS flags these `L` and `.` in its data deliverable; `Total` and `Unfiltered` are both treated as total). Results are compared in ug/L. A pair is Not comparable when either result is a non-detect or below the quantification limit.
+For every characteristic measured in both fractions at the same location and date (primary samples only), the dissolved result is compared with the total result. A "total" fraction is always inclusive of dissolved substances, so the dissolved result should by definition be smaller than the total result.
 
-Dissolved above total is reported in two tiers:
+A Dissolved result comes from a filtered sample and a total result from an unfiltered one (SGS flags these `L` and `.` in its data deliverable; `Total` and `Unfiltered` are both treated as total). Results are compared in ug/L. A pair is "Not comparable" when either result is a non-detect or below the quantification limit.
 
-- Within tolerance, i.e. when the relative percent difference is no larger than the duplicate RPD limit for that characteristic (`rpd_threshold()`), or
+Small differences in the wrong direction can occur from ordinary analytical imprecision, so when dissolved is greater than total, the size of the difference is checked against the duplicate RPD limit for that characteristic (`rpd_threshold()`). The relative percent difference (RPD) between the two results places the dissolved/total pair in one of two tiers:
 
-- Exceeding tolerance.
+- Within tolerance: the RPD is no larger than the limit specified in the QAPP, so the difference is within what is expected from analytical imprecision. No action is needed.
 
-  - Note: the tolerance is a convention of this template; the current QAPP does not state one. Future QAPP updates will adopt recommended best practices from agency partners.
+- Exceeding tolerance: the RPD is larger than the limit specified in the QAPP, so the difference is too large to attribute to imprecision alone. These pairs need a manual decision (below).
+
+  - Note: the tolerance described above is a convention of this template; the current QAPP does not state one. Future QAPP updates will formalize recommended best practices from agency partners.
 
 This comparison does not reject any results by itself. Every pair that exceeds tolerance needs a manual decision recorded in `year_files/{year}_data_flag_decisions.csv` (`flag` Y rejects, N accepts, with `notes`; a blank `result_sample_fraction` applies to both results). The pipeline stops before the export until each exceedance has a decision recorded.
 
@@ -617,9 +619,9 @@ MANUAL: interpretation of any dissolved-above-total pairs and the decision ratio
 
 **19.) Are the duplicate sample(s) RPD (Relative Percent Difference) within range described in QAPP? \[MIXED\]**
 
-Each original and field duplicate pair is evaluated under two rules side by side (`assess_rpd()`): QAPP v3, the rule this project operates under, and the ADEC 2026 QAPP guidance. Under QAPP v3, RPD is used only when one or both results are above the LOQ and one or both are at least 2x the LOQ; otherwise the pair is Not evaluable. ADEC 2026 differs for results below the LOQ: RPD is skipped when the other result is under 2x the LOQ, and the pair fails when the other result is at least 2x the LOQ. Non-detects arrive with value 0. RPD limits are those of QAPP v3 Tables 4 and 5: 20% for metals, 25% for nutrients, 5% for suspended solids.
+Each original and field duplicate pair is evaluated under two rules side by side (`assess_rpd()`): a.) QAPP v3, the rule this project operates under, and b.) the ADEC 2026 QAPP guidance. Under QAPP v3, RPD may be assessed only when one or both results are above the LOQ and one or both are at least 2x the LOQ; otherwise the pair is "Not evaluable". ADEC 2026 differs for results below the LOQ: RPD may not be assessed when the other result is under 2x the LOQ, and the pair fails when the other result is at least 2x the LOQ. Non-detects arrive with value 0. RPD limit values are those of QAPP v3 Tables 4 and 5: 20% for metals, 25% for nutrients, 5% for suspended solids.
 
-Fecal coliform has no precision criterion in QAPP v3 Table 5 (only sterility and temperature checks), so its pairs are shown with the RPD and the status No criterion, and they never reject results. This is a project decision; a criterion should be written into the next QAPP (`topics/qapp_revision_notes.md`).
+Fecal coliform has no precision criterion in QAPP v3 Table 5 (only sterility and temperature checks), so its pairs are shown with the RPD and the status "No criterion", and they never reject results. This is a project decision; a criterion should be written into the next QAPP (`topics/qapp_revision_notes.md`).
 
 A pair that fails under QAPP v3 rejects both the original and the duplicate result in the export (reason `Field duplicate RPD fail (QAPP v3)`). The exception is a failing pair in which one result is below the LOQ (for example a detect against a non-detect). Those pairs need a decision recorded in `year_files/{year}_data_flag_decisions.csv` (`flag` Y rejects both results, N accepts, with `notes`); the pipeline stops before the export until each has one, and they are rejected only on Y.
 
@@ -660,7 +662,7 @@ MANUAL: discussion of the RPD results and any decisions made (not yet written fo
 
 **20.) Were there any laboratory discrepancies, errors, data qualifiers, or QC failures (review laboratory duplicates, matrix spikes and blanks)? \[MIXED\]**
 
-The laboratory QC records (`lab_qc`: blanks, laboratory control and fortified samples, matrix spikes and duplicates, calibration checks, surrogates) are assessed by `assess_lab_qc()` against the limits the laboratory reports with each record; nothing is hardcoded. A record is Fail if any applicable check fails, Pass if at least one check passes and none fail, and Not evaluable otherwise (including a missing limit). Low-level QC (LLQC) records carry no recovery limits from SGS, so they are Not evaluable here.
+The laboratory QC records (`lab_qc`: blanks, laboratory control and fortified samples, matrix spikes and duplicates, calibration checks, surrogates) are assessed by `assess_lab_qc()` against the limits the laboratory reports specified with each record; no values are hardcoded. A record is "Fail" if any applicable check fails, "Pass" if at least one check passes and none fail, and "Not evaluable" otherwise (including a missing limit). Low-level QC (LLQC) records carry no recovery limits from SGS, so they are "Not evaluable" here.
 
 Blanks are assessed under two rules side by side: the QAPP v3 rule (primary; any detection above the detection limit fails) and the ADEC 2026 rule (fails at or above the LOQ). Only the QAPP rule sets the record's result.
 
@@ -670,7 +672,7 @@ A failed record rejects results through `assign_qc_status()`, by scope:
 - Blanks: detected results in the same batch, method, analyte and fraction that are below `blank_multiple` times the blank result. The multiple is a project convention set in `config.yml`; the QAPP does not state one.
 - Matrix spikes and duplicates: the parent sample only.
 
-The Rejected results themselves are reported under Q21.
+The "Rejected" results themselves are reported under Q21.
 
 ```{r q20-summary}
 lab_qc |>
@@ -701,7 +703,7 @@ lab_qc |>
 lab_qc_actions
 ```
 
-The table above shows, for each failed record, its scope, how many results it matched (`n_matched`) and how many were Rejected (`n_rejected`).
+The table above shows, for each failed record, its scope, how many results it matched (`n_matched`) and how many were "Rejected" (`n_rejected`).
 
 ```{r q20-qualifiers}
 dat |>
@@ -718,7 +720,7 @@ MANUAL: laboratory discrepancies, errors and narrative review (not yet written f
 
 **21.) Is any laboratory data rejected and why? \[MIXED\]**
 
-This question covers laboratory results; in-situ field readings are covered under Q16. A result is Rejected when any of these apply: a failed laboratory QC record (Q20), a blank fail (Q20), a field duplicate RPD fail under QAPP v3 (Q19), a decision recorded as Y in `year_files/{year}_data_flag_decisions.csv` (Q18, Q19), or a missed holding time (Q17). `finalize_qc_status()` combines them, so `export_dat` holds each result's final `qc_status` and every reason in `qc_fail_reason`. Rejected results stay in the export with a flag; they are not deleted.
+This question covers laboratory results; whereas in-situ field readings are covered under Q16. A result is "Rejected" when any of these apply: a failed laboratory QC record (Q20), a blank fail (Q20), a field duplicate RPD fail under QAPP v3 (Q19), a decision recorded as Y in `year_files/{year}_data_flag_decisions.csv` (Q18, Q19), or a missed holding time (Q17). `finalize_qc_status()` combines them, so that `export_dat` holds each result's final `qc_status` and every reason in `qc_fail_reason`. "Rejected" results stay in the export with a flag; they are not deleted.
 
 ```{r q21-summary}
 q21_dat <- export_dat |>
@@ -772,7 +774,7 @@ rejected |>
          result_sample_fraction, result_value, result_unit, qc_fail_reason)
 ```
 
-The table above lists every Rejected result with the reason(s); it is empty when none are rejected. Each blank-fail reason names the blank, its result and its batch.
+The table above lists every "Rejected" result with the reason(s); it is empty when none are rejected. Each blank-fail reason names the blank, its result and its batch.
 
 MANUAL: discussion of the rejected data (not yet written for this year).
 
@@ -780,7 +782,7 @@ MANUAL: discussion of the rejected data (not yet written for this year).
 
 **22.) During the field season, review raw data files (EDDs, instrument records) as they are received. Document changes and corrections to methods as needed. \[MIXED\]**
 
-Raw files are read once, by the ingest functions, and are never edited. Every change made on the way in is listed below, derived from the data, so the list stays complete without a hand-written note.
+If raw files from instruments or loggers exist, they are are read once, by the ingest functions, and are never edited. Every change made on the way in is listed below, derived from the data, so the list stays complete without a hand-written note.
 
 Site labels. SGS labels resolve through `sgs_site_names_matching_table.xlsx` (a lookup, not a correction). Other labs' labels resolve by river mile in `resolve_rm_site()`, which accepts underscores and tolerates spacing and letter-for-zero typos. The table shows each label that was not already in the form `RM <number>` or `RM <number> DUP`.
 
@@ -817,7 +819,7 @@ dat |>
   arrange(analyte, collect_date)
 ```
 
-Field-meter value corrections. A correction is made in the source workbook: the corrected number goes in the `Corrected Value` column and the reason in the row's QC Notes. A result is its `Corrected Value` when one is present, otherwise its `Value`. The table lists every replicate where the corrected value replaced the original, before replicates were averaged (`excel_row` is the row in the workbook).
+Field-meter value corrections. A correction is made in the source workbook: the corrected number goes in the `Corrected Value` column and the reason in the row's QC Notes. A result is its `Corrected Value` when one is present, otherwise its `Value`. The table lists every replicate where the corrected value replaced the original, before in-situ replicates were averaged (`excel_row` is the row in the workbook).
 
 ```{r q22-ysi}
 #| empty_what: "corrected values"

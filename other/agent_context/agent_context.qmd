@@ -154,7 +154,25 @@ q3) clarify what is meant by "an analyte with no results takes the source of the
 
 q9) make the first table that appears under this question folded up by default, with the option to click to view the table of review functions
 
-notes3
+12/13/2026
+
+i need to clarify some of the language in q18. see my edits so far below, and the part that i do not understand yet with captial letters in brackets\
+\
+\*\*\*\
+\
+For every characteristic measured in both fractions at the same location and date (primary samples only), the dissolved result is compared with the total result. As a "total" fraction is always inclusive of dissolved substances, the dissolved fraction should always be less than total.\
+\
+A Dissolved result comes from a filtered sample and a total result from an unfiltered one (SGS flags these `L` and `.` in its data deliverable; `Total` and `Unfiltered` are both treated as total). Results are compared in ug/L. A pair is "Not comparable" when either result is a non-detect or below the quantification limit.
+
+When dissolved is greater than total, it may be reported in two tiers:
+
+- Within tolerance, i.e. when the relative percent difference is no larger than the duplicate RPD limit for that characteristic (`rpd_threshold()`), or \[I DO NOT UNDERSTAND THIS STATEMENT, PLEASE CLARIFY\]
+
+- Exceeding tolerance.
+
+  - Note: the tolerance described above is a convention of this template; the current QAPP does not state one. Future QAPP updates will formalize recommended best practices from agency partners.
+
+This comparison does not reject any results by itself. Every pair that exceeds tolerance needs a manual decision recorded in `year_files/{year}_data_flag_decisions.csv` (`flag` Y rejects, N accepts, with `notes`; a blank `result_sample_fraction` applies to both results). The pipeline stops before the export until each exceedance has a decision recorded.\
 
 \
 \
