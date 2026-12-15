@@ -1,10 +1,15 @@
 # Year configuration. Edit once per repo copy (one data year per repo).
+# This is the blank template: a fresh copy fails check_config() (first chunk of chapters/qaqc.qmd) until
+# every field marked REQUIRED is filled in. A filled-in 2025 example is in example_2025/config.yml.
 
-year: 2025
+# REQUIRED: four-digit data year, a bare number (no quotes)
+# Example format:
+#   year: 2030
+year: ~
 
-# TRUE in the template repository's example output: shows a callout that the output uses demonstration data.
-# Set to FALSE for a real year.
-example_output: true
+# TRUE only for demonstration output (shows a callout that the output uses example data).
+# Leave FALSE for a real year.
+example_output: false
 
 # Preliminary report (prelim_report.qmd). Image paths are relative to the project root; a blank or
 # missing image is skipped. resources: rows of the Overview link table (label, url).
@@ -13,8 +18,11 @@ prelim_report:
   address: "44129 Sterling Highway, Soldotna, AK 99669"
   website: "www.kenaiwatershed.org"
   github_org: "Kenai-Watershed-Forum"
-  # Repository name for this project year; used in the docx pointer to the full QA/QC pipeline
-  github_repo: "kenai-river-wqx-qaqc"
+  # REQUIRED for a real year: repository name for this project year (the new repo you create from the
+  # template); used in the docx pointer to the full QA/QC pipeline. Blank gives a plain sentence.
+  # Example format (name only, in quotes; not the full URL):
+  #   github_repo: "kenai-river-wqx-qaqc-2030"
+  github_repo: ""
   # Long-term report that this year's data feeds (named in the Preface); update when its title changes
   comprehensive_report_title: "Water Quality Assessment of the Kenai River Watershed, 2000 - Present"
   comprehensive_report_url: "https://kenai-watershed-forum.github.io/kenai-river-wqx/"
@@ -24,7 +32,10 @@ prelim_report:
   # Static images live in reference/images/; the year's fieldwork photo goes in year_files/images/
   logo: "reference/images/KWF_logo_resized.png"
   fieldwork_image: "year_files/images/fieldwork.jpeg"
-  fieldwork_caption: "Alaska Department of Environmental Conservation staff collect water samples on the middle Kenai River in 2025."
+  # Caption for this year's photo (write your own; blank omits the caption)
+  # Example format (one sentence, in quotes):
+  #   fieldwork_caption: "Agency staff collect water samples on the Kenai River in 2030."
+  fieldwork_caption: ""
   map_watershed: "reference/images/kenai_watershed_map.jpg"
   map_sites: "reference/images/kenai_river_map_bw.png"
   # Optional; leave blank to omit
@@ -54,9 +65,13 @@ prelim_report:
     - {label: "Project website", url: "https://www.kenaiwatershed.org/kenai-river-baseline-water-quality-monitoring/"}
     - {label: "Full report (in progress)", url: "https://kenai-watershed-forum.github.io/kenai-river-wqx/"}
 
+# REQUIRED: the two sampling event dates, both in `year`, spring before summer
+# Example format (quoted, YYYY-MM-DD):
+#   spring_date: "2030-04-30"
+#   summer_date: "2030-07-23"
 sampling:
-  spring_date: "2025-04-30"
-  summer_date: "2025-07-23"
+  spring_date: ~
+  summer_date: ~
 
 # WQX values written to every upload row; must be names in the WQX domain lists (checked in Q33, Q36)
 wqx:
@@ -105,24 +120,37 @@ report:
   github_org: "https://github.com/Kenai-Watershed-Forum"
   github_url: ""
 
-# All paths are relative to data/<year>/ (raw lab files for the working year)
+# REQUIRED: every path below, relative to data/<year>/ (raw lab files for the working year).
+# Paths are quoted, use forward slashes, and may include subfolders. Sheet names are quoted and must
+# match the workbook's sheet tab exactly. Dates are quoted "YYYY-MM-DD"; times are quoted 24-hour "HH:MM".
+# See example_2025/config.yml for a filled-in version.
 files:
+  # SGS (metals, nutrients, BTEX): one workbook per season.
+  # Example format:
+  #   spring: {path: "spring_2030_wqx_data/SGS/spring_2030_sgs_results.xlsx", sheet: "Sheet1"}
   sgs:
-    spring: {path: "spring_2025_wqx_data/SGS/spring_2025_kenai_baseline_sgs_results.xlsx", sheet: "Sheet8"}
-    summer: {path: "summer_2025_wqx_data/SGS/summer_2025_kenai_baseline_results_sgs.xlsx", sheet: "Sheet8"}
+    spring: {path: ~, sheet: ~}
+    summer: {path: ~, sheet: ~}
   # TSS run_date/run_time: copy "DATE OF ANALYSIS" and "TIME" from the lab sheet header (required).
   # TSS receipt (rec_date, rec_time) is not in the lab file; copy from the chain of custody (optional, warns if blank).
   # FC receipt (rec_date, rec_time) is not in the lab file; copy it from the chain of custody.
   # Left blank, ingest_fc() warns and sets receipt to NA. Receipt times at the treatment plants are
   # sometimes hand-written, so the operator may need to enter them. Q17 uses receipt only as a cross-check.
+  # Example format, fecal coliform (SWWTP; rec_date and rec_time optional):
+  #   spring: {path: "spring_2030_wqx_data/SWWTP/Fecal 04-30-30.xls", rec_date: "2030-04-30", rec_time: "15:30"}
   fc:
-    spring: {path: "spring_2025_wqx_data/SWWTP/KRWF Fecal 04-30-25.xls", rec_date: ~, rec_time: ~}
-    summer: {path: "summer_2025_wqx_data/SWWTP/KRWF Fecal 07-23-25.xls", rec_date: ~, rec_time: ~}
+    spring: {path: ~, rec_date: ~, rec_time: ~}
+    summer: {path: ~, rec_date: ~, rec_time: ~}
+  # Example format, TSS (path, sheet, run_date and run_time required; rec_date and rec_time optional):
+  #   spring: {path: "spring_2030_wqx_data/SWWTP/TSS 05-01-30.xlsx", sheet: "Sheet1", run_date: "2030-05-01", run_time: "13:58", rec_date: "2030-04-30", rec_time: "15:30"}
   tss:
-    spring: {path: "spring_2025_wqx_data/SWWTP/KRWF TSS MONITORING 05-01-25.xlsx", sheet: "Updated_Formatting", run_date: "2025-05-01", run_time: "13:58", rec_date: ~, rec_time: ~}
-    summer: {path: "summer_2025_wqx_data/SWWTP/KRWF TSS MONITORING 07-25-25.xls", sheet: "Updated_Formatting", run_date: "2025-07-25", run_time: "14:00", rec_date: ~, rec_time: ~}
+    spring: {path: ~, sheet: ~, run_date: ~, run_time: ~, rec_date: ~, rec_time: ~}
+    summer: {path: ~, sheet: ~, run_date: ~, run_time: ~, rec_date: ~, rec_time: ~}
+  # YSI and turbidity: one workbook covering both seasons.
+  # Example format:
+  #   both: {path: "2030 Agency Baseline YSI and Turbidity Data.xlsx"}
   ysi:
-    both: {path: "2025 Kenai Agency Baseline YSI ProQuatro and Turbidity Data.xlsx"}
+    both: {path: ~}
 
 sgs:
   # Trip blanks labelled "RMx&y trip blank" cover two sites; one row per site is created at ingest.

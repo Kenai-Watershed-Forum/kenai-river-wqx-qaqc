@@ -17,3 +17,6 @@ data/wqx_downloads/
 *_files/
 !year_files/
 qaqc_run_tmp.R
+
+# Backup folder created by render_example.R while the example is swapped in
+.render_example_backup/

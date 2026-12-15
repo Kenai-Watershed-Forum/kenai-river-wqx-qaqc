@@ -1,0 +1,2 @@
+monitoring_location_id,sampled_latitude,sampled_longitude,notes
+10000020,60.48175453,-151.1306816,"2025 test-fixture entry: crews sample here, about 208 m from the registered location; describe the reason when writing the report"

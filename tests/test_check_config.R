@@ -59,3 +59,23 @@ test_that("a missing lab entry and reversed seasons are errors", {
   expect_error(check_config(x$config, x$dir), "files\\$ysi\\$both is missing")
   expect_error(check_config(x$config, x$dir), "before summer_date")
 })
+
+test_that("the shipped blank config.yml fails until it is filled in", {
+  blank_cfg <- yaml::read_yaml(here::here("config.yml"))
+  expect_error(check_config(blank_cfg), "config.yml is not ready")
+  expect_error(check_config(blank_cfg), "year is blank")
+  expect_error(check_config(blank_cfg), "spring_date is blank")
+  expect_error(check_config(blank_cfg), "files\\$sgs\\$spring\\$path is blank")
+  expect_error(check_config(blank_cfg), "files\\$ysi\\$both\\$path is blank")
+  expect_false(isTRUE(blank_cfg$example_output))
+  gr <- blank_cfg$prelim_report$github_repo
+  expect_true(is.null(gr) || !nzchar(gr))
+})
+
+test_that("the example_2025 config passes against its own data folder", {
+  ex <- yaml::read_yaml(here::here("example_2025", "config.yml"))
+  expect_warning(
+    expect_true(check_config(ex, here::here("example_2025", "data", ex$year))),
+    "example_output is TRUE"
+  )
+})
