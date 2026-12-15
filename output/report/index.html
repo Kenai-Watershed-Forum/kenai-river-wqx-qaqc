@@ -285,6 +285,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><em>Downloads</em></p>
 <p>This report can also be downloaded as an Microsoft Word document by clicking the ‘W’ symbol next to the GitHub cat symbol in the upper left corner. If PDF format is preferred, save the Word document as a PDF using Word, Google Docs, or LibreOffice .</p>
 <p><strong><em>This online report is not optimized for use on mobile devices, and is best accessed on a desktop or laptop computer.</em></strong></p>
+<p><em>AI disclosure: This document was developed with assistance from Posit Assistant, an AI tool by Posit PBC. Posit Assistant was used to help draft data processing code and web deployment. All analytical decisions, data quality judgments, and factual content were developed by the author.</em></p>
 <p><br></p>
 <div style="page-break-after: always;"></div>
 
@@ -852,26 +853,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>***This online report is not optimized for use on mobile devices, and is best accessed on a desktop or laptop computer.***</span>
 <span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span></span>
-<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a><span class="in">```{r docx-note}</span></span>
-<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a><span class="co">#| output: asis</span></span>
-<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a><span class="co">#| eval: !expr fm_docx</span></span>
-<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>repo <span class="ot">&lt;-</span> pr<span class="sc">$</span>github_repo</span>
-<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a>org <span class="ot">&lt;-</span> pr<span class="sc">$</span>github_org</span>
-<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(repo) <span class="sc">&amp;&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(repo) <span class="sc">&amp;&amp;</span> <span class="fu">nzchar</span>(repo)) {</span>
-<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"This document is a summary of the preliminary field data for the "</span>, fm_cfg<span class="sc">$</span>year, <span class="st">" sampling year. "</span>,</span>
-<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a>      <span class="st">"It omits the detailed documentation of data management, the full QA/QC checklist and the EPA "</span>,</span>
-<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a>      <span class="st">"upload procedures. The complete, detailed report is published with the project repository: "</span>,</span>
-<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a>      <span class="st">"https://github.com/"</span>, org, <span class="st">"/"</span>, repo, <span class="st">" (published book: https://"</span>, <span class="fu">tolower</span>(org), <span class="st">".github.io/"</span>, repo, <span class="st">"/).</span><span class="sc">\n</span><span class="st">"</span>, <span class="at">sep =</span> <span class="st">""</span>)</span>
-<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
-<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"This document is a summary of the preliminary field data. The complete, detailed report, "</span>,</span>
-<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a>      <span class="st">"including the full QA/QC checklist and data management procedures, is published with the project repository.</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>\newpage</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>*AI disclosure: This document was developed with assistance from Posit Assistant, an AI tool by Posit PBC. Posit Assistant was used to help draft data processing code and web deployment. All analytical decisions, data quality judgments, and factual content were developed by the author.*</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span></span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a><span class="in">```{r docx-note}</span></span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a><span class="co">#| output: asis</span></span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a><span class="co">#| eval: !expr fm_docx</span></span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>repo <span class="ot">&lt;-</span> pr<span class="sc">$</span>github_repo</span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a>org <span class="ot">&lt;-</span> pr<span class="sc">$</span>github_org</span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(repo) <span class="sc">&amp;&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(repo) <span class="sc">&amp;&amp;</span> <span class="fu">nzchar</span>(repo)) {</span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"This document is a summary of the preliminary field data for the "</span>, fm_cfg<span class="sc">$</span>year, <span class="st">" sampling year. "</span>,</span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a>      <span class="st">"It omits the detailed documentation of data management, the full QA/QC checklist and the EPA "</span>,</span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a>      <span class="st">"upload procedures. The complete, detailed report is published with the project repository: "</span>,</span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a>      <span class="st">"https://github.com/"</span>, org, <span class="st">"/"</span>, repo, <span class="st">" (published book: https://"</span>, <span class="fu">tolower</span>(org), <span class="st">".github.io/"</span>, repo, <span class="st">"/).</span><span class="sc">\n</span><span class="st">"</span>, <span class="at">sep =</span> <span class="st">""</span>)</span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"This document is a summary of the preliminary field data. The complete, detailed report, "</span>,</span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a>      <span class="st">"including the full QA/QC checklist and data management procedures, is published with the project repository.</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a>\newpage</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 

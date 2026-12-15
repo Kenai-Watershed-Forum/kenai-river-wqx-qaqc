@@ -40,9 +40,9 @@ Migration status: the pipeline is being moved from per-year QMDs (`project_year/
 
 The site (https://kenai-watershed-forum.github.io/kenai-river-wqx-qaqc/) is NOT updated by `git push`. The book renders to `output/report/`, but GitHub Pages can only serve the repo root or `/docs`, and there is no GitHub Actions workflow. The site is published from a separate `gh-pages` branch, and you update it by hand each time:
 
-1. Render HTML, then docx (step 7), so `output/report/` holds the current book and the Word file.
-2. From the project root, run `quarto publish gh-pages --no-render`. This pushes the existing `output/report/` to the `gh-pages` branch. It needs your GitHub credentials. Without `--no-render` it re-renders the whole project.
-3. Wait a minute or two, then reload the site.
+1.  Render HTML, then docx (step 7), so `output/report/` holds the current book and the Word file.
+2.  From the project root, run `quarto publish gh-pages --no-render`. This pushes the existing `output/report/` to the `gh-pages` branch. It needs your GitHub credentials. Without `--no-render` it re-renders the whole project.
+3.  Wait a minute or two, then reload the site.
 
 One-time setup (done once per repo, including each new year repo made from this template): run the command above once (Quarto creates the `gh-pages` branch), then in GitHub go to Settings, Pages, Source "Deploy from a branch", branch `gh-pages`, folder `/ (root)`, Save. The old setting (`main`, `/docs`) only serves the stale `docs/` folder, which can be deleted.
 

@@ -96,6 +96,8 @@ This report can also be downloaded as an Microsoft Word document by clicking the
 
 ***This online report is not optimized for use on mobile devices, and is best accessed on a desktop or laptop computer.***
 
+*AI disclosure: This document was developed with assistance from Posit Assistant, an AI tool by Posit PBC. Posit Assistant was used to help draft data processing code and web deployment. All analytical decisions, data quality judgments, and factual content were developed by the author.*
+
 <br>
 :::
 
