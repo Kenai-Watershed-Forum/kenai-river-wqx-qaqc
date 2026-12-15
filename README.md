@@ -13,7 +13,7 @@ This repo is a blank template. Each project year gets its **own new GitHub repo*
 ## Layout
 
 | Path | Contents |
-|----|----|
+|------------------------------------|------------------------------------|
 | `config.yml` | Year settings: year, sampling dates, lab file paths (relative to `data/<year>/`), report details, CDX project metadata. Blank in the template; comments show the exact format of each field. |
 | `data/<year>/` | The year's raw lab files. Tracked in git. `data/wqx_downloads/` is an optional, gitignored folder for WQP downloads (the CDX export does not need it). |
 | `year_files/` | Year-specific inputs: `planned_samples.xlsx`, `sampled_locations.csv`, `unit_scale_reviewed.csv`, the flag decisions file, and `images/fieldwork.jpeg`. Blank templates in the template repo. |
