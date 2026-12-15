@@ -4,7 +4,7 @@ Moved verbatim from AGENTS.md on 2026-11-13. Read when relevant; core memory is 
 
 ## ADEC and Integrated Report Context (2026-11-09)
 
-User-stated pathway to ADEC: (1) KWF submits data to EPA CDX (WQX); (2) ADEC accesses the data from WQP. KWF does not submit to ADEC separately. Links the user wants considered: https://integrated-report-adec.hub.arcgis.com/ (JS-rendered; contents not read) and https://dec.alaska.gov/water/water-quality/ambient-water-quality-data (403 on direct fetch; read via search snippet only).
+User-stated pathway to ADEC: (1) KWF submits data to EPA CDX (WQX); (2) ADEC accesses the data from WQP. KWF does not send ADEC a separate data file; the only extra step is the Integrated Report form (see README checklist item 9). Links the user wants considered: https://integrated-report-adec.hub.arcgis.com/ (JS-rendered; contents not read) and https://dec.alaska.gov/water/water-quality/ambient-water-quality-data (403 on direct fetch; read via search snippet only).
 
 - ADEC's ambient data page: WQX is the submission route to EPA, WQP the retrieval route. ADEC keeps its own database (AWQMS) and pushes from it to WQX; ADEC also takes voluntary submissions through the Water Quality Data Manager (Amber Bethe, 907-269-7955, as listed on the page).
 - Integrated Report: ADEC assesses waters against standards every two years (CWA 303(d) and 305(b)) and issues a call for data (2026 report: closed 2025-02-28; next cycle dates unconfirmed). It also accepts data continuously.
@@ -20,8 +20,9 @@ User-stated pathway to ADEC: (1) KWF submits data to EPA CDX (WQX); (2) ADEC acc
 4. Run ingest, contract checks, QA/QC document, WQX format and CDX export; resolve all guard failures.
 5. Upload to CDX via WQX Web (`cdx_upload.qmd`); verify in WQP once indexed (days, not 24 to 48 hours).
 6. Retain the supporting documents for ADEC requests (COCs, lab reports, calibration records, QAPP version, completed checklist).
-7. Note for reviewers: ADEC obtains the data from WQP after the CDX upload; no separate ADEC submission is made. Contact the ADEC Water Quality Data Manager for questions or to confirm this.
+7. Note for reviewers: ADEC obtains the data itself from WQP after the CDX upload; no separate data file is sent to ADEC. The required companion step is the Integrated Report online form in item 9 (the 2028 cycle deadline is 2027-02-05). Contact the ADEC Water Quality Data Manager for questions or to confirm this.
 8. Report repo (`kenai-river-wqx`) reads the data from WQP after indexing.
+9. When the annual dataset is complete and uploaded to CDX with status "Final": for the 2028 Integrated Water Quality Monitoring and Assessment Report, ADEC asks submitting organizations to fill out a form: https://form.jotform.com/263226891906162 . Future Integrated Reports may use a different form, so confirm the current form with ADEC each cycle (noted 2026-12-15). Confirmed from a user screenshot of https://dec.alaska.gov/water/water-quality/integrated-report/ (2026-12-15): the 2028 IR Call for Data asks submitters to (1) submit data electronically through the Water Quality Exchange, and (2) fill out the Online Data Submission Form. Deadline for all data submission: 11:59 p.m. February 5, 2027. The page also links a Call for Data PDF. The form is a required companion to the WQX upload, not a separate data file. The page returns 403 to the assistant, so the PDF is unread.
 
 ## Book and Docs (2026-10-28)
 

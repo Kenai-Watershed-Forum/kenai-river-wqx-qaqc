@@ -33,7 +33,20 @@ Migration status: the pipeline is being moved from per-year QMDs (`project_year/
     - A bare `quarto render` builds both formats with the HTML chapter list, so its docx is the full book, not the summary.
     - Chapter lists live in `_quarto-html.yml` and `_quarto-docx.yml`, not in `_quarto.yml`. Edit a list in the matching file.
     - In Word, accept the prompt to update fields so the table of contents fills in.
+    - Publish the website (see "Publishing the website" below). Pushing to GitHub does not update the site.
 8.  Keep a lessons file: copy `other/agent_context/lessons_learned/_TEMPLATE_lessons_learned.md` to `other/agent_context/lessons_learned/{year}_lessons_learned.md`, add entries as problems come up, and finish it after the CDX upload is verified. The main template repo applies it to the template; see `other/agent_context/lessons_learned/README.md`.
+
+## Publishing the website
+
+The site (https://kenai-watershed-forum.github.io/kenai-river-wqx-qaqc/) is NOT updated by `git push`. The book renders to `output/report/`, but GitHub Pages can only serve the repo root or `/docs`, and there is no GitHub Actions workflow. The site is published from a separate `gh-pages` branch, and you update it by hand each time:
+
+1. Render HTML, then docx (step 7), so `output/report/` holds the current book and the Word file.
+2. From the project root, run `quarto publish gh-pages --no-render`. This pushes the existing `output/report/` to the `gh-pages` branch. It needs your GitHub credentials. Without `--no-render` it re-renders the whole project.
+3. Wait a minute or two, then reload the site.
+
+One-time setup (done once per repo, including each new year repo made from this template): run the command above once (Quarto creates the `gh-pages` branch), then in GitHub go to Settings, Pages, Source "Deploy from a branch", branch `gh-pages`, folder `/ (root)`, Save. The old setting (`main`, `/docs`) only serves the stale `docs/` folder, which can be deleted.
+
+Pushing `main` is still needed to share code and data; it just does not change the website.
 
 ## Archive checklist
 
@@ -64,7 +77,9 @@ Run from the working copy that still holds the year.
 
 6.  Commit: `data/{year}.sha256`, any promoted code changes, and the removal of the year's working files.
 
-7.  Update both repos' `AGENTS.md` and, if the year's data are now on WQP, run `functions/refresh_wqp_data.R` in the report repo.
+7.  Once the year's data are uploaded to CDX with status "Final", fill out ADEC's Integrated Report form (2028 cycle: https://form.jotform.com/263226891906162; future cycles may use a different form, so confirm the current one with ADEC). ADEC's 2028 Call for Data requires both the WQX submission and this form; deadline 11:59 p.m. February 5, 2027. No data file is sent to ADEC directly.
+
+8.  Update both repos' `AGENTS.md` and, if the year's data are now on WQP, run `functions/refresh_wqp_data.R` in the report repo.
 
 ## Restoring an archived year
 

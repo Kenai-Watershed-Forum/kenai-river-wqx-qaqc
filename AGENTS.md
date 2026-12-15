@@ -15,7 +15,7 @@ Two repos form the Kenai River Baseline Water Quality Monitoring pipeline (Kenai
 - **`kenai-river-wqx-qaqc`** (this repo): a **single-year template**. It takes one project year's raw lab files through ingestion, QA/QC, WQX formatting and CDX export, and produces a draft (preliminary) report. It repeats the process that `appendix_a` documents in the report repo.
 - **`kenai-river-wqx`** (report repo, https://github.com/Kenai-Watershed-Forum/kenai-river-wqx, active and standalone): a Quarto book on long-term trends, reading EPA's Water Quality Portal (WQP). Its `chapters/appendix_a.qmd` is the canonical text for the 42 QA/QC questions.
 
-Flow: this repo submits to EPA WQX via CDX, EPA publishes to WQP, the report repo reads WQP. ADEC accesses the data from WQP (`topics/adec_and_docs.md`). `other/agent_context/session_log.md` is auto-synced from the report repo; edit it only from there. Design record: `other/agent_context/plans/2026-10-28-qaqc-repo-as-parameterized-template.md` (its archive/fetch content is out of date).
+Flow: this repo submits to EPA WQX via CDX, EPA publishes to WQP, the report repo reads WQP. ADEC accesses the data from WQP (`topics/adec_and_docs.md`); once a year is uploaded as "Final", also fill out ADEC's Integrated Report online form, required alongside the WQX submission (2028 cycle: https://form.jotform.com/263226891906162, deadline 2027-02-05; form may change per cycle). `other/agent_context/session_log.md` is auto-synced from the report repo; edit it only from there. Design record: `other/agent_context/plans/2026-10-28-qaqc-repo-as-parameterized-template.md` (its archive/fetch content is out of date).
 
 ## Working Model
 

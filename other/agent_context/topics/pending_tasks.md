@@ -70,6 +70,10 @@ Decisions (user): no separate Quarto project for the prelim report; the docx is 
 
 Delete the stray `output/report_docx/*2025.docx`; decide whether `output/report_docx/` is git-ignored; remove the dangling comment above `register_table_printing()` in the qaqc setup chunk; `index.qmd` Preface no longer holds the example callout (it is the first chunk of `qaqc.qmd`).
 
+## GitHub Pages publishing (2026-12-15)
+
+Cause of the stale site: Pages was set to `main` `/docs` (last written 2026-04-22), but `_quarto.yml` renders to `output/report`. No `.github/workflows`. Chosen fix: `quarto publish gh-pages --no-render` after the HTML then docx render, and Pages source switched to branch `gh-pages` `/ (root)`. A push to `main` never updates the site. Documented in README ("Publishing the website"). User status: setup steps given, not yet confirmed done. Open: delete stale `docs/` (52 tracked files) after the switch; `output/report` is tracked in git (52 files), so decide whether to untrack it; add the publish step to Phase E (new year repos need the one-time Pages setting).
+
 ## Review notes (2026-12-12)
 
 User is reviewing `qaqc.qmd` question by question: Q1-Q4 and Q9 edited (not rendered). Table numbering (`show_table.R`) applies to chunks labelled `qNN-name`; `cdx-file-summary` stays unnumbered (offer "Table E.1"). The Word acronym table and `chapters/acronyms.qmd` both read `reference/acronyms.csv`; open: whether to rewrite LOD/MDL wording to QAPP terms (then add a `qapp_revision_notes.md` row). Open: token use, AGENTS.md is about 10.9 KB vs the 9 KB target; trim Style Preferences if wanted.
