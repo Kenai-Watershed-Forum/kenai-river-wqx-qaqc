@@ -76,8 +76,8 @@ cfg <- list(
 
 for (out_dir in c("output/intermediate", "output/qaqc", "output/cdx", "output/qaqc/tables")) dir.create(here(out_dir), recursive = TRUE, showWarnings = FALSE)
 
-# Data frames left visible by a chunk render as flextables and are saved to output/qaqc/tables/
 source(here("functions", "show_table.R"))
+# Data frames left visible by a chunk render as flextables and are saved to output/qaqc/tables/
 register_table_printing(
   max_rows   = config$report$docx_max_rows,
   max_cols   = config$report$docx_max_cols,

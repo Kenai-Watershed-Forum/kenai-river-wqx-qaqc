@@ -8,7 +8,7 @@ The pipeline is a template that is run for a single data year. The working year 
 
 ## Pipeline steps
 
-1.  **Part A: ingestion.** Lab files (SGS metals, nutrients and BTEX; SWWTP fecal coliform and TSS; field YSI and turbidity) are read and combined into one data frame, `dat`. Lab QC rows are written to `output/intermediate/lab_qaqc_data/` and excluded.
+1.  **Part A: ingestion.** Lab files (SGS metals, nutrients and BTEX; SWWTP fecal coliform and TSS; field YSI and turbidity) are read and combined into one data frame, `dat`. Lab QC rows are assessed separately (`output/qaqc/lab_qc_assessed.csv`) and excluded from `dat`.
 2.  **Part B: WQX formatting.** `functions/format_wqx.R` joins site coordinates, sample fraction, preservative and container information, and builds Activity IDs.
 3.  **Part C: QA/QC checklist.** A 42-question checklist based on ADEC guidance, with data flags applied from `reference/wqx_templates/<year>_data_flag_decisions.csv`.
 4.  **Part D: CDX export.** `functions/generate_cdx_export.R` writes the upload files (`results_activities.csv`, `project.csv`, `station.csv`) to `output/cdx/`. `project.csv` comes from `config.yml` (`cdx:`) and `station.csv` from the committed snapshot `reference/wqx_station_snapshot.csv`, so no per-year download is needed.

@@ -10,4 +10,4 @@ Contents (same layout as the repo root):
 
 To reproduce the example render in a scratch copy of the template, copy `config.yml` and `year_files/` to the repo root, copy `data/2025/` into `data/`, then render as described in the root README. Do not mix example files into a real year's repo.
 
-The full original 2025 working set (all raw files and outputs) is in git history at the tag `pre-phase-e-2025`.
+The full original 2025 working set (all raw files and outputs) is in the git history of the original `kenai-river-wqx-qaqc` repository (https://github.com/Kenai-Watershed-Forum/kenai-river-wqx-qaqc), at commit `6ea0ae3`. Repos created from the template do not carry that history. To recover the raw files, clone the original repo and run `git checkout 6ea0ae3 -- data/2025`.

@@ -6,6 +6,8 @@ make_fixture <- function() {
   for (f in c("a.xlsx", "b.xlsx", "c.xls", "d.xls", "e.xlsx", "f.xls", "g.xlsx")) file.create(file.path(dir, f))
   config <- list(
     year = 2030,
+    sites = list(verified_date = format(Sys.Date() - 10)),
+    wqx = list(domain_download_date = format(Sys.Date() - 10)),
     sampling = list(spring_date = "2030-04-30", summer_date = "2030-07-23"),
     files = list(
       sgs = list(spring = list(path = "a.xlsx", sheet = "S"), summer = list(path = "b.xlsx", sheet = "S")),
@@ -75,7 +77,19 @@ test_that("the shipped blank config.yml fails until it is filled in", {
 test_that("the example_2025 config passes against its own data folder", {
   ex <- yaml::read_yaml(here::here("example_2025", "config.yml"))
   expect_warning(
-    expect_true(check_config(ex, here::here("example_2025", "data", ex$year))),
+    expect_true(check_config(ex, here::here("example_2025", "data", ex$year), today = as.Date("2026-12-15"))),
     "example_output is TRUE"
   )
+})
+
+test_that("blank or old reference dates warn but do not stop the run", {
+  x <- make_fixture()
+  x$config$sites$verified_date <- NULL
+  expect_warning(expect_true(check_config(x$config, x$dir)), "sites\\$verified_date is blank")
+  x <- make_fixture()
+  x$config$wqx$domain_download_date <- format(Sys.Date() - 181)
+  expect_warning(check_config(x$config, x$dir), "wqx\\$domain_download_date .* more than 180 days old")
+  x$config$wqx$domain_download_date <- format(Sys.Date() - 180)
+  expect_no_warning(check_config(x$config, x$dir))
+  expect_warning(check_config(x$config, x$dir, today = Sys.Date() + 400), "more than 180 days old")
 })

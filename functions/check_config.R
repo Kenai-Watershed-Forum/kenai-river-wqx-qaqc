@@ -16,13 +16,15 @@
 #   4. tss run_date parses as a date and run_time is non-blank (both required by ingest_tss)
 #
 #   Warnings (not errors): example_output is TRUE; prelim_report$github_repo is still the
-#   template repository's name.
+#   template repository's name; sites$verified_date or wqx$domain_download_date is blank
+#   or older than `max_reference_age_days` (default 180) relative to `today`.
 #
 # Returns TRUE invisibly when all checks pass.
 
 template_repo_name <- "kenai-river-wqx-qaqc"
 
-check_config <- function(config, data_dir = here::here("data", config$year)) {
+check_config <- function(config, data_dir = here::here("data", config$year),
+                         today = Sys.Date(), max_reference_age_days = 180) {
   problems <- character()
   add <- function(...) problems <<- c(problems, paste0(...))
   blank <- function(x) is.null(x) || length(x) != 1 || is.na(x) || !nzchar(trimws(as.character(x)))
@@ -81,6 +83,24 @@ check_config <- function(config, data_dir = here::here("data", config$year)) {
   if (identical(trimws(as.character(config$prelim_report$github_repo)), template_repo_name)) {
     warning("config.yml: prelim_report$github_repo is still the template repository (", template_repo_name,
             "). Set it to this year's repository name.", call. = FALSE)
+  }
+
+  # Reference data dates: warn when blank, unreadable or older than max_reference_age_days
+  ref_dates <- list(
+    list(id = "sites$verified_date", value = config$sites$verified_date,
+         todo = "Re-compare reference/baseline_sites.csv and reference/wqx_station_snapshot.csv with the WQP station list"),
+    list(id = "wqx$domain_download_date", value = config$wqx$domain_download_date,
+         todo = "Re-download the lists in reference/wqx_domains/ from EPA")
+  )
+  for (r in ref_dates) {
+    d <- as_date(r$value)
+    if (is.na(d)) {
+      warning("config.yml: ", r$id, " is blank or not a YYYY-MM-DD date. ", r$todo,
+              " and set the date.", call. = FALSE)
+    } else if (as.numeric(today - d) > max_reference_age_days) {
+      warning("config.yml: ", r$id, " (", d, ") is more than ", max_reference_age_days,
+              " days old. ", r$todo, " and update the date.", call. = FALSE)
+    }
   }
   invisible(TRUE)
 }
