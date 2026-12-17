@@ -91,7 +91,7 @@ Existing-data imports overwrite stored values with the file's values. Keep "Let 
 
 ## Results Import Configuration in WQX Web {#sec-config}
 
-The results file is imported with a saved configuration, **`KWF_Results_Baseline_Template_v2` (Uid 9481)**. It has 53 columns that must match, in order, the columns that `functions/generate_cdx_export.R` writes. If that script's column order or column set changes, the configuration must change with it. The finished configuration has not yet been downloaded into the repo for version control.
+The results file is imported with a saved configuration, **`KWF_Results_Baseline_Template_v2` (Uid 9481)**. It has 53 columns that must match, in order, the columns that `functions/generate_cdx_export.R` writes. If that script's column order or column set changes, the configuration must change with it. A downloaded copy (dated 2026-10-28) is kept in `reference/wqx_templates/cdx_import_config_results_activities_20261028.cfg` for version control.
 
 ### How a configuration works
 

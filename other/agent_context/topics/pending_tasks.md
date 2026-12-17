@@ -1,6 +1,6 @@
 # Pending tasks (open items only)
 
-Rewritten 2026-12-15 at the close of Phase E. The previous full file is `archive/pending_tasks_full_2026-12-15.md` (do not read unless asked). Per-question history: `topics/qaqc_question_notes.md`; older finished items: `topics/pending_tasks_done.md`.
+Rewritten 2026-12-15 at the close of Phase E. The previous full file is on branch `archive/pre-cleanup-2026-12` (`other/agent_context/archive/pending_tasks_full_2026-12-15.md`). Per-question history: `topics/qaqc_question_notes.md`; older finished items: `other/agent_context/topics/pending_tasks_done.md` on the archive branch.
 
 ## State
 
@@ -25,7 +25,7 @@ Phases A-E are done. Q1-Q42 are written and the template renders end to end thro
 - Year-repo hygiene: README step 2 tells the user to delete the example outputs; consider a helper or `check_config()` warning if `output/` files are older than `data/<year>/`.
 - Trial WQX import questions: blank non-detect value with unit, `Practical Quantitation Limit`, mixed-case units, `Limit of Quantitation` vs `Lower Quantitation Limit`, free-form `QCF` qualifier, blank Top/Bottom depth; older years' YSI parameter name (`Specific Conductivity` vs `Conductivity`); Method Speciation (`as P`, `as N`) blank; Sample Collection Method ID blank; xylene total >= isomers check; `Hach` as `lab_name` for turbidity.
 - Possibly rewrite LOD/MDL wording to QAPP terms (then add a `qapp_revision_notes.md` row).
-- Decide whether `other/documents/cdx_upload_history/2026-10-20_doubled_station_cleanup/` stays.
+- (Resolved 2026-12-17: `cdx_upload_history/` removed from the template; EPA submission records live only in year repos.)
 - `example_2025/` GitHub URL in its README was inferred from the report repo's organization; confirm it.
 
 ## Report-repo tasks (tracked in `kenai-river-wqx`)
@@ -37,4 +37,4 @@ Outdated note in appendix_a, re-run 2021 with this template, 2021 WQP verificati
 - Purl: `knitr::purl("chapters/qaqc.qmd", output = here("qaqc_run_tmp.R"), documentation = 1)` (gitignored name), source lines before a chunk label, delete afterwards.
 - `dat` has 26 columns (`reference/dat_contract.md`); field blanks use `Quality Control Sample-Field Blank`, suffix `FB`; `lab_qc_dat` never flows to the export; `prelim_report.qmd` reads only `output/qaqc/assessed_results.csv`, `config.yml` and reference data; activity types stay `Field Msr/Obs` and `Quality Control Field Replicate Msr/Obs`.
 - Table numbering (`functions/show_table.R`) applies to chunks labelled `qNN-name`; the Word and HTML acronym tables both read `reference/acronyms.csv`.
-- Phase D/docx design notes (prelim chapter structure, front matter, `set_metadata.R`, Preface callout) are in `archive/pending_tasks_full_2026-12-15.md`.
+- Phase D/docx design notes (prelim chapter structure, front matter, `set_metadata.R`, Preface callout) are in `other/agent_context/archive/pending_tasks_full_2026-12-15.md` on branch `archive/pre-cleanup-2026-12`.

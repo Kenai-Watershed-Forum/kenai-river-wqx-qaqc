@@ -1,6 +1,6 @@
 # Kenai River WQX QAQC: Project Memory (core)
 
-Core memory loads every session; keep it near 9 KB. Details live in `other/agent_context/topics/` (read on demand, see "Topic index"). Put new detail, test-fixture counts and validation narratives in a topic file, never here. Finished work goes to `topics/qaqc_question_notes.md` or `other/agent_context/archive/`; do not read `archive/` unless asked.
+Core memory loads every session; keep it near 9 KB. Details live in `other/agent_context/topics/` (read on demand, see "Topic index"). Put new detail, test-fixture counts and validation narratives in a topic file, never here. Finished work goes to `topics/qaqc_question_notes.md`. Older material (plans, session logs, AGENTS.md snapshots, 2023 files, past CDX upload records) lives only on git branch `archive/pre-cleanup-2026-12`; do not read it unless asked.
 
 ## Which repo am I in?
 
@@ -13,7 +13,7 @@ A year repo starts with the template's example outputs (`output/`, 2025 example)
 
 Kenai Watershed Forum (KWF) Baseline Water Quality Monitoring. This repo is a **single-year template**: one year's raw lab files go through ingestion, 42 QA/QC questions (`chapters/qaqc.qmd`, Q1-Q42), WQX formatting, CDX export (`output/cdx/`) and a preliminary report (`chapters/prelim_report/`). The standalone report repo `kenai-river-wqx` (https://github.com/Kenai-Watershed-Forum/kenai-river-wqx) holds multi-year trends and reads EPA's Water Quality Portal (WQP); its `chapters/appendix_a.qmd` is the canonical text of the 42 questions.
 
-Flow: this repo submits to EPA WQX via CDX, EPA publishes to WQP, the report repo reads WQP; ADEC reads WQP (`topics/adec_and_docs.md`). After a year is uploaded as "Final", also fill out ADEC's Integrated Report form (README step 9). `other/agent_context/session_log.md` is auto-synced from the report repo; edit it only from there.
+Flow: this repo submits to EPA WQX via CDX, EPA publishes to WQP, the report repo reads WQP; ADEC reads WQP (`topics/adec_and_docs.md`). After a year is uploaded as "Final", also fill out ADEC's Integrated Report form (README step 9). EPA submission records (Import Logs, upload files) are kept only in each year repo, not in the template.
 
 ## Layout
 
@@ -22,13 +22,13 @@ config.yml        Year settings; blank in the template (comments show each field
 data/<year>/      Raw lab files, TRACKED in git (never add data/* to .gitignore; only data/wqx_downloads/, an optional WQP cache, is ignored)
 year_files/       Year inputs: planned_samples.xlsx, sampled_locations.csv, unit_scale_reviewed.csv, _TEMPLATE_data_flag_decisions.csv, images/
 functions/        ingest_*.R, format_wqx.R, apply_qaqc_flags.R, generate_cdx_export.R, check_*.R, show_table.R, prelim_helpers.R, pdf_extract/
-reference/        dat_contract.md, wqx_templates/, wqx_domains/, baseline_sites.csv, wqx_station_snapshot.csv, thresholds, acronyms.csv, docx helpers
+reference/        dat_contract.md, wqx_templates/, wqx_domains/, baseline_sites.csv, wqx_station_snapshot.csv, thresholds, acronyms.csv, docx helpers, qapp_and_sops/ (QAPP v3 PDF, SOPs, DL/LOD/LOQ guidance)
 chapters/         qaqc.qmd (pipeline + report), cdx_upload.qmd, intro.qmd, acronyms.qmd, references.qmd, prelim_report/
 output/           cdx/ (upload files), qaqc/ (assessed_results.csv, tables/), intermediate/, report/ (HTML), report_docx/ (Word); all TRACKED
 example_2025/     Filled-in example (config, year_files, 7 lab spreadsheets); README says how to recover the full 2025 set (commit 6ea0ae3)
 render_example.R  render_example(publish = FALSE, force = FALSE) swaps the example in, renders HTML then docx, restores the blanks
 tests/            testthat (run `testthat::test_dir("tests")`)
-other/            agent_context/ (topics/, plans/, lessons_learned/, archive/), documents/, misc/ (stale, do not edit)
+other/            agent_context/ (topics/, lessons_learned/), documents/ (md/, images/, wqx_documents/)
 ```
 
 Render from `executeCode` with `system2("quarto", ...)`: `--to html` first, then `--profile docx --to docx` (the docx step copies the Word file into `output/report/`; an HTML render clears that folder). Details: README step 6. Pages: `quarto publish gh-pages --no-render` (README "Publishing the website"); a push never updates the site. Governance PDFs stay in the report repo; text versions are in `other/documents/md/`. WQX Web import walkthrough: `cdx_upload.qmd`.
@@ -49,13 +49,12 @@ Never include the `KENAI_WQX-` prefix in any ID column (WQX Web prepends it; WQP
 | `topics/qapp_revision_notes.md` | Porting any QAPP-based question; every QAPP interpolation gets a row |
 | `topics/adec_and_docs.md` | ADEC/Integrated Report context, book and docs |
 | `topics/pdf_extraction.md` | PDF extraction, 2014-2018 reconcile |
-| `topics/pending_tasks_done.md` | History of a finished item |
 | `lessons_learned/README.md` | User points to a `{year}_lessons_learned.md` to apply to the template |
 
 ## Style Preferences
 
 - Git: never commit or push; the user does it. Remind the user when a commit is due (finished Qs or cleanups; leave regenerated `output/` out unless asked).
-- Token use: suggest the `explore` subagent for broad discovery and `/compact` or a fresh session after each finished Q. Do not read `archive/` or `session_log*.md` unless asked.
+- Token use: suggest the `explore` subagent for broad discovery and `/compact` or a fresh session after each finished Q.
 - Year-agnostic everywhere (code, report prose, MANUAL lines, suggestions, design examples): never write findings, values, sites, row counts or fixes from the 2025 example data into `qaqc.qmd` text, proposals or tests as expectations; label 2025 numbers as example results. Use invented examples (2030 values). Checks test structure and rules.
 - Approval of a design is the go-ahead to write it. Before implementing code, explain what it does and why, and wait for confirmation. Present decisions one at a time. Work through the QA/QC questions in numeric order, including manual ones.
 - No em-dashes; use a colon, comma, semicolon or parentheses. Minimal AI-writing tropes. Do not interpret trends in text.
