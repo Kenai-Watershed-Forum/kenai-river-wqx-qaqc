@@ -402,7 +402,7 @@ Site names and dates are not left to a visual check alone. The pipeline enforces
 <summary>Review functions: where site names, dates and times are enforced</summary>
 
 | Stage | What it enforces | Where |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | Label mapping | Every sample label from a laboratory file maps to a `monitoring_location_id` through the lab's matching table (`sgs_site_names_matching_table.xlsx`) or the label mapping in `config.yml`. An unmapped label stops the run. | `functions/ingest_*.R` |
 | Data contract | IDs are bare digits and exist in `reference/baseline_sites.csv`; the site code agrees with the reference river mile and mainstem or tributary class; collection dates fall on the configured sampling dates and in the configured year; run and receipt dates are not before the collection date. Errors stop the run. | `check_dat_contract()` |
 | Label audit | A river mile written in a lab's label is compared with the mapped site (Q4). | `audit_site_labels()` |
